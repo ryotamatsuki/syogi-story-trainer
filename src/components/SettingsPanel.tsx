@@ -137,34 +137,42 @@ export function SettingsPanel({
     }
   ];
 
+  const isDesktop = isEngineBridgeAvailable();
+
   return (
     <section className="panel settingsPanel">
       <div className="panelTitle">エンジン設定</div>
       <div className="settingsGrid">
-        <label>
-          エンジン実行ファイル
-          <input
-            value={draft.enginePath}
-            onChange={(event) => update("enginePath", event.target.value)}
-            placeholder={defaultEngineSettings.enginePath}
-          />
-        </label>
-        <label>
-          作業ディレクトリ
-          <input
-            value={draft.workingDirectory}
-            onChange={(event) => update("workingDirectory", event.target.value)}
-            placeholder={defaultEngineSettings.workingDirectory}
-          />
-        </label>
-        <label>
-          評価関数フォルダ
-          <input
-            value={draft.evalDirectory ?? ""}
-            onChange={(event) => update("evalDirectory", event.target.value)}
-            placeholder={defaultEngineSettings.evalDirectory}
-          />
-        </label>
+        {isDesktop && (
+          <label>
+            エンジン実行ファイル
+            <input
+              value={draft.enginePath}
+              onChange={(event) => update("enginePath", event.target.value)}
+              placeholder={defaultEngineSettings.enginePath}
+            />
+          </label>
+        )}
+        {isDesktop && (
+          <label>
+            作業ディレクトリ
+            <input
+              value={draft.workingDirectory}
+              onChange={(event) => update("workingDirectory", event.target.value)}
+              placeholder={defaultEngineSettings.workingDirectory}
+            />
+          </label>
+        )}
+        {isDesktop && (
+          <label>
+            評価関数フォルダ
+            <input
+              value={draft.evalDirectory ?? ""}
+              onChange={(event) => update("evalDirectory", event.target.value)}
+              placeholder={defaultEngineSettings.evalDirectory}
+            />
+          </label>
+        )}
         <label>
           プリセット
           <select
@@ -190,26 +198,30 @@ export function SettingsPanel({
             }
           />
         </label>
-        <label>
-          Threads
-          <input
-            type="number"
-            min={1}
-            max={16}
-            value={draft.threads}
-            onChange={(event) => update("threads", Number(event.target.value))}
-          />
-        </label>
-        <label>
-          Hash MB
-          <input
-            type="number"
-            min={16}
-            max={4096}
-            value={draft.hashMB}
-            onChange={(event) => update("hashMB", Number(event.target.value))}
-          />
-        </label>
+        {isDesktop && (
+          <label>
+            Threads
+            <input
+              type="number"
+              min={1}
+              max={16}
+              value={draft.threads}
+              onChange={(event) => update("threads", Number(event.target.value))}
+            />
+          </label>
+        )}
+        {isDesktop && (
+          <label>
+            Hash MB
+            <input
+              type="number"
+              min={16}
+              max={4096}
+              value={draft.hashMB}
+              onChange={(event) => update("hashMB", Number(event.target.value))}
+            />
+          </label>
+        )}
         <label>
           MultiPV
           <input
@@ -310,18 +322,18 @@ export function SettingsPanel({
       </div>
 
       <div className="toolbar">
-        <button onClick={handleDiscover}>候補を探す</button>
+        {isDesktop && <button onClick={handleDiscover}>候補を探す</button>}
         <button onClick={handleTest} disabled={testing}>
           {testing ? "テスト中" : "接続テスト"}
         </button>
         <button onClick={handleSave}>保存</button>
       </div>
 
-      <div className={`statusBox ${isEngineBridgeAvailable() ? "success" : "warning"}`}>
+      <div className={`statusBox success`}>
         <strong>
-          {isEngineBridgeAvailable()
+          {isDesktop
             ? "Tauri実行中: やねうら王を起動できます。"
-            : "ブラウザ開発モード: 外部エンジン起動はTauri起動時のみ有効です。"}
+            : "ブラウザ版はやねうら王 Wasm で対局・検討できます。"}
         </strong>
       </div>
 
@@ -349,20 +361,22 @@ export function SettingsPanel({
         </div>
       )}
 
-      <div className="distributionSection">
-        <h3>初回設定ウィザード</h3>
-        <ol className="setupChecklist">
-          {setupChecks.map((item) => (
-            <li className={item.ok ? "done" : ""} key={item.label}>
-              <span>{item.ok ? "完了" : "未完了"}</span>
-              <strong>{item.label}</strong>
-            </li>
-          ))}
-        </ol>
-        <p className="muted">
-          上から順に設定し、「接続テスト」が完了すれば対局・検討・レビューでやねうら王を使えます。
-        </p>
-      </div>
+      {isDesktop && (
+        <div className="distributionSection">
+          <h3>初回設定ウィザード</h3>
+          <ol className="setupChecklist">
+            {setupChecks.map((item) => (
+              <li className={item.ok ? "done" : ""} key={item.label}>
+                <span>{item.ok ? "完了" : "未完了"}</span>
+                <strong>{item.label}</strong>
+              </li>
+            ))}
+          </ol>
+          <p className="muted">
+            上から順に設定し、「接続テスト」が完了すれば対局・検討・レビューでやねうら王を使えます。
+          </p>
+        </div>
+      )}
 
       <div className="distributionSection">
         <h3>配布準備</h3>
@@ -397,8 +411,10 @@ export function SettingsPanel({
       <div className="distributionSection">
         <h3>ライセンス表示</h3>
         <p className="muted">
-          本体は学習アプリとして配布し、やねうら王本体・評価ファイルは同梱せず利用者が指定します。
-          詳細は <code>LICENSE_NOTICES.md</code> を確認してください。
+          {isDesktop && "デスクトップ版で使うエンジン実行ファイルと評価フォルダは、上の設定から指定できます。"}
+          <a href={`${import.meta.env.BASE_URL}yaneuraou/SOURCE.md`}>
+            ブラウザ版やねうら王のライセンスと対応ソース
+          </a>
         </p>
       </div>
     </section>

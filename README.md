@@ -67,3 +67,11 @@ C:/Users/Owner/Desktop/workspace_new/proj_4_syogi/yaneuraou-V900-git-win64-all
 - 更新マニフェスト: `release/latest.json`
 - 配布設定: `release-config.json`
 - やねうら王本体と評価ファイルはインストーラに同梱せず、初回設定ウィザードから利用者が指定します。
+
+## ブラウザ版
+
+[GitHub Pages で遊ぶ](https://ryotamatsuki.github.io/syogi-story-trainer/)
+
+ブラウザの CPU 対戦・検討では、Web Worker 内のやねうら王 Wasm（単一スレッド版）が思考します。初回利用時にエンジンと評価データを読み込みます。起動できない環境では練習 CPU で対局を続けられます。
+
+[やねうら王 Wasm の対応ソースとライセンス](public/yaneuraou/SOURCE.md)

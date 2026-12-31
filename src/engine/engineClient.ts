@@ -7,8 +7,10 @@ import {
   isInCheck,
   moveToUsi,
   otherColor,
-  parseUsiMove
+  parseUsiMove,
+  toSfen
 } from "../domain/shogi";
+import { searchBrowserEngine, testBrowserEngine } from "./browserEngine";
 
 export interface EngineSettings {
   enginePath: string;
@@ -135,13 +137,7 @@ export async function discoverEngines(): Promise<EngineCandidate[]> {
       return [];
     }
   }
-  return [
-    {
-      path: defaultEngineSettings.enginePath,
-      workingDirectory: defaultEngineSettings.workingDirectory,
-      label: "既定候補: NNUE halfkp AVX2"
-    }
-  ];
+  return [];
 }
 
 export async function testEngine(
@@ -156,21 +152,24 @@ export async function testEngine(
     return result;
   }
 
-  const browserOnlySettings: EngineSettings = {
+  let errorMessage: string | undefined;
+  try {
+    await testBrowserEngine();
+  } catch (error) {
+    errorMessage = String(error);
+  }
+  const browserSettings: EngineSettings = {
     ...settings,
-    connectionStatus: "warning",
+    connectionStatus: errorMessage ? "error" : "ok",
     lastConnectionTestAt: new Date().toISOString()
   };
-  saveLocalEngineSettings(browserOnlySettings);
+  saveLocalEngineSettings(browserSettings);
   return {
-    ok: false,
-    severity: "warning",
-    message: "ブラウザ開発モードでは外部エンジンを起動できません。",
-    details: [
-      "Tauriで起動すると、Rust側のUSI接続テストを実行できます。",
-      "いまは練習CPUフォールバックで対局できます。"
-    ],
-    settings: browserOnlySettings
+    ok: !errorMessage,
+    severity: errorMessage ? "error" : "success",
+    message: errorMessage ? "やねうら王 Wasm を起動できません。" : "やねうら王 Wasm に接続しました。",
+    details: errorMessage ? [errorMessage] : [],
+    settings: browserSettings
   };
 }
 
@@ -198,6 +197,22 @@ export async function requestBestMove(
           error instanceof Error
             ? error.message
             : `エンジン呼び出しに失敗したため、練習CPUで指しました。${String(error)}`
+      };
+    }
+  }
+
+  if (!isTauriRuntime()) {
+    try {
+      return await searchBrowserEngine(
+        `position sfen ${toSfen(state)}`,
+        settings.moveTimeMs,
+        settings.multiPV
+      );
+    } catch {
+      return {
+        bestmove: moveToUsi(chooseFallbackMove(state, settings)),
+        source: "fallback",
+        message: "やねうら王 Wasm を利用できなかったため、練習CPUが指しました。"
       };
     }
   }
@@ -232,11 +247,19 @@ export async function requestEngineAnalysis(
     };
   }
 
+  if (!isTauriRuntime()) {
+    if (!moves.every((move) => /^(?:[1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i])$/.test(move))) {
+      throw new Error("棋譜に不正な指し手が含まれています。");
+    }
+    const position = moves.length ? `position startpos moves ${moves.join(" ")}` : "position startpos";
+    return searchBrowserEngine(position, moveTimeMs, analysisSettings.multiPV);
+  }
+
   return {
     bestmove: "resign",
     source: "fallback",
     info: [],
-    message: "Tauri起動時だけ、やねうら王の解析を使えます。"
+    message: "設定画面でやねうら王の実行ファイルを指定してください。"
   };
 }
 
