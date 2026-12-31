@@ -8,11 +8,11 @@ let count=0;
 for(const l of d.boginLines){
   let s=d.initialState();
   for(const [i,p] of l.plies.entries()){
-    const m=d.legalAnswer(s,p.usi);assert(m,l.id+":"+i+" "+p.usi);assert(p.note);if(i%2===0)assert(p.goal);
+    const m=d.legalAnswer(s,p.usi);assert(m,l.id+":"+i+" "+p.usi);assert(p.note);if(i%2===0 && i>=l.fork)assert(p.goal,l.id+":"+i);
     s=d.applyMove(s,m);assert(!s.result,l.id+":"+i);count++;
   }
   assert.equal(s.turn,"black");assert.equal(l.fork%2,0);
-  if(l.id!=="breakthrough"){assert.deepEqual(d.boginMoves(l.id,l.fork-1),d.boginMoves("breakthrough",l.fork-1));assert.notEqual(l.plies[l.fork-1].usi,d.boginLine("breakthrough").plies[l.fork-1].usi);}
+  if(["bishop","counter","block"].includes(l.id)){assert.deepEqual(d.boginMoves(l.id,l.fork-1),d.boginMoves("breakthrough",l.fork-1));assert.notEqual(l.plies[l.fork-1].usi,d.boginLine("breakthrough").plies[l.fork-1].usi);}
 }
 const end=d.replayUsi(d.boginMoves("breakthrough",21));
 assert.equal(end.board[2][7].kind,"R");assert.equal(end.board[2][7].promoted,true);assert.equal(end.hands.black.G,1);assert.equal(end.hands.white.S,1);

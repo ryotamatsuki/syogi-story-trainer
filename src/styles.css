@@ -2201,3 +2201,5 @@ progress {
 @media (prefers-reduced-motion: reduce) {
   .boginCelebration .boardGrid::after, .mateCelebration .boardGrid::after { animation: none; }
 }
+
+.boginMore > summary { min-height: 44px; align-content: center; cursor: pointer; }

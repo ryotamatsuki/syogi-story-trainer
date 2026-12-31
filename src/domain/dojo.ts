@@ -1,5 +1,5 @@
 import lessons from "../data/lessons.json";
-import { boginLines, boginTaskId } from "./bogin";
+import { beginnerBoginTopics, boginLines, boginTaskId } from "./bogin";
 import {
   applyMove, describeMove, GameState, generateLegalMoves, initialState,
   Move, moveToUsi, parseUsiMove, toSfen, Color, pieceLabels, getPiece, squareLabel, isInCheck, otherColor
@@ -185,7 +185,11 @@ export function pathDone(progress: DojoProgress, course: Course, kind:PathKind) 
 }
 export function chapterDone(p:DojoProgress, c:Course) {
   const old=pathDone(p,c,"basic") && pathDone(p,c,"branch");
-  const model=c.id==="bogin"&&modelTasks.every(t=>(p.recall[t.id]?.independent??0)+(p.recall[t.id]?.assisted??0)>0);
+  const answered = (task: Task) => (p.recall[task.id]?.independent ?? 0) + (p.recall[task.id]?.assisted ?? 0) > 0;
+  const legacyIds = ["breakthrough", "bishop", "counter", "block"];
+  const passedTopic = (id: string) => modelTasks.filter(task => task.id.startsWith(`bogin:model:${id}:`)).every(answered);
+  const model = c.id === "bogin" &&
+    (beginnerBoginTopics.every(topic => passedTopic(topic.id)) || legacyIds.every(passedTopic));
   return (old||model) && (p.guides[c.id] ?? 0)>0;
 }
 export function courseUnlocked(p:DojoProgress,index:number) { return courses.slice(0,index).every(c=>chapterDone(p,c)); }

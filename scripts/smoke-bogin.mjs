@@ -39,7 +39,28 @@ try{
  const c=await browser.newContext(opts),p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(String(e)));
  await p.goto(root+"?mode=learn",{waitUntil:"domcontentloaded"});
  await p.getByRole("button",{name:"棒銀を学ぶ",exact:true}).click();
- await p.getByRole("heading",{name:"棒銀で敵陣を突破せよ"}).waitFor();assert.equal(await board(p).locator(".square").count(),81);
+ await p.getByRole("heading",{name:"棒銀で敵陣を突破せよ"}).waitFor();
+ const starter=p.getByRole("region",{name:"入門の3題"});
+ for(const [width,height] of [[320,568],[390,844],[430,932]]) {
+  await p.setViewportSize({width,height});
+  assert.equal(await starter.getByRole("button").count(),3);
+  assert.equal(await p.getByRole("button",{name:"初手からお手本を見る"}).isVisible(),false);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ for(const topic of d.beginnerBoginTopics){
+  await starter.getByRole("button",{name:new RegExp(topic.label)}).click();
+  const line=d.boginLine(topic.id);
+  assert.equal((await get(p)).cursor,line.fork);
+  await checkWidth(p,390);
+  if(topic.id==="hold"){
+   await move(p,line.plies[line.fork].usi);
+   await p.getByText(/見送り成功/).first().waitFor();
+   await waitCursor(p,line.fork+2);
+   await doLine(p,topic.id,line.fork+2);
+  }else await doLine(p,topic.id,line.fork);
+  await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();
+ }
+ await p.locator(".boginMore summary").click();
  await p.getByRole("button",{name:"初手からお手本を見る"}).click();
  await p.getByRole("button",{name:"一手進む",exact:true}).click();await waitCursor(p,1);
  await p.getByRole("button",{name:"一手進む",exact:true}).click();await waitCursor(p,2);
@@ -66,7 +87,7 @@ try{
  assert.equal((await get(p,pk)).recall["bogin:model:breakthrough:0"].mistakes,1);assert((await get(p,pk)).recall["bogin:model:breakthrough:2"].independent>0);
  await p.locator(".boginNotes").getByRole("button",{name:"相手の変化に対応",exact:true}).click();
  for(const l of d.boginLines.filter(l=>l.id!=="breakthrough")){
-  const card=p.locator(".boginBranch").filter({has:p.getByRole("heading",{name:l.title,exact:true})});await card.getByRole("button",{name:"分岐を指す"}).click();
+  const card=p.locator(".boginBranch").filter({has:p.getByRole("heading",{name:l.title,exact:true})});await card.getByRole("button",{name:/分岐を指す|もう一度/}).click();
   assert.equal((await get(p)).cursor,l.fork);await doLine(p,l.id,l.fork);
   await p.getByRole("button",{name:"他の変化を見る"}).click();
  }
@@ -80,9 +101,9 @@ try{
  await p.getByRole("button",{name:"復習ノートへ",exact:true}).click();
  await p.getByRole("heading",{name:"復習ノート",exact:true}).waitFor();assert(await p.getByRole("button",{name:"復習を始める"}).isEnabled());
  assert(d.chapterDone(await get(p,pk),d.courses[0]));
- await p.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await stage(p,"見本").click();
+ await p.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await p.locator(".boginMore summary").click();await p.getByRole("button",{name:"初手からお手本を見る"}).click();
  const sizes=[];for(const [w,h] of [[320,568],[390,844],[430,932],[768,1024],[1440,900]])sizes.push(await checkWidth(p,w,h));
  if(process.env.SCREENSHOT_DIR){await p.setViewportSize({width:390,height:844});await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-player.png"});await stage(p,"全体像").click();await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-overview.png"});}
- assert.equal(errors.length,0,errors.join("\n"));console.log("PASS full study / 18 tasks / 3 branches / arrows / rewind / auto / persistent board / resume / assessment / practice-to-review / chapter / review",JSON.stringify(sizes));await c.close();
+ assert.equal(errors.length,0,errors.join("\n"));console.log("PASS 3 beginner topics / all optional lines / arrows / rewind / auto / persistent board / resume / assessment / practice-to-review / chapter / review",JSON.stringify(sizes));await c.close();
  const real=await browser.newContext(opts),rp=await real.newPage();await rp.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await stage(rp,"実戦").click();await rp.getByRole("button",{name:"5手の実戦稽古を始める"}).click();await guideMove(rp);await rp.waitForFunction(()=>document.querySelector(".dojoAction")?.textContent.includes("やねうら王"),undefined,{timeout:60000});console.log("PASS genuine YaneuraOu", (await get(rp,gkey)).response);await real.close();
 }finally{await browser.close();}
