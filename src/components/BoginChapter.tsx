@@ -104,7 +104,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
   const [replyShown,setReplyShown] = useState(false);
   const [rehearsal,setRehearsal] = useState<typeof emptyDrill>();
   const [difficulty,setDifficulty] = useState<"intro"|"easy"|"normal">("intro");
-  const [profile,setProfile] = useState<BoginProfile>("attack");
+  const [profile,setProfile] = useState<BoginProfile>("balanced");
   const results = chapterResults(progress);
   const drill = chapterDrills[progress.cursor];
   const record = rehearsal ?? progress.drills[drill?.id] ?? emptyDrill;
@@ -233,10 +233,10 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
       <div><h1>道場主との一局</h1><p>「今度は私が相手だ。途中で作戦を変えてもいい。指した手は、あとで一緒に見直そう」</p>
         <label>開始局面 <select value={trialStart} onChange={e=>setTrialStart(e.target.value as BoginStart)}><option value="before">仕掛けの直前</option><option value="counter">8筋を受けた後</option><option value="block">飛車を遮られた局面</option></select></label>
         <label>難易度 <select value={difficulty} onChange={e=>setDifficulty(e.target.value as typeof difficulty)}><option value="intro">入門（練習CPU）</option><option value="easy">やさしい</option><option value="normal">標準</option></select></label>
-        {difficulty==="easy"&&<label>道場主の棋風 <select value={profile} onChange={e=>setProfile(e.target.value as BoginProfile)}>
+        {difficulty!=="intro"&&<label>道場主の棋風 <select value={profile} onChange={e=>setProfile(e.target.value as BoginProfile)}>
           {Object.entries(boginProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>}
-        {difficulty==="easy"&&<p className="silverProfileNote">{{
+        {difficulty!=="intro"&&<p className="silverProfileNote">{{
           attack:"しのび丸「さあ、仕掛けの前に私の反撃も見てごらん」",
           defense:"しのび丸「受けを固めたら、別の道を探せるかな？」",
           balanced:"しのび丸「攻めも受けも、いまの盤から決めよう」"

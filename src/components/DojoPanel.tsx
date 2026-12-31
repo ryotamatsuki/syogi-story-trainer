@@ -16,6 +16,7 @@ import { applyMove, describeMove, GameState, isInCheck, Move, moveToUsi, toSfen,
 import { chooseFallbackMove, EngineSettings, findEasyEngineMove, requestBestMove } from "../engine/engineClient";
 import { getBrowserEngineStatus } from "../engine/browserEngine";
 import { BoginProfile, boginProfiles, chooseBoginReply } from "../engine/boginOpponent";
+import { boginSearchSettings } from "../engine/boginDifficulty";
 
 const BOGIN_LAST_KEY = "syogi-story-trainer.bogin-last-game-v1";
 const BOGIN_TRIAL_KEY = "syogi-story-trainer.bogin-chapter-trial-v1";
@@ -295,12 +296,15 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
   useEffect(()=>{
     if(session.complete||state.turn!=="white"||state.result)return;
     let live=true;
+    const settings = session.chapterTrial
+      ? boginSearchSettings(engineSettings,session.difficulty)
+      : {...engineSettings,multiPV:session.difficulty==="easy"?3:1};
     if(session.difficulty==="intro"){
-      applyReply(chooseFallbackMove(state,engineSettings),"入門・練習CPU");
+      applyReply(chooseFallbackMove(state,settings),"入門・練習CPU");
       return;
     }
     if(pending.current?.key!==key){
-      pending.current={key,promise:requestBestMove(state,{...engineSettings,multiPV:session.difficulty==="easy"?3:1})};
+      pending.current={key,promise:requestBestMove(state,settings)};
     }
     pending.current.promise.then(result=>{
       if(!live||current.current.moves.join(" ")!==key)return;
@@ -312,8 +316,8 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       }
       let move=legalAnswer(state,result.bestmove);
       let source=result.source==="usi"?"やねうら王":"練習CPU";
-      if(result.source==="usi"&&session.difficulty==="easy"){
-        const profile=session.profile;
+      if(move&&result.source==="usi"&&(session.chapterTrial||session.difficulty==="easy")){
+        const profile=session.chapterTrial?session.profile??"balanced":undefined;
         const alternative=profile?chooseBoginReply(state,result,profile):findEasyEngineMove(state,result);
         if(alternative){move=alternative;source=profile?`やねうら王（${boginProfiles[profile]}）`:"やねうら王（稽古候補）";}
       }
