@@ -90,3 +90,23 @@ RUNS=3 node scripts/benchmark-browser-engine.mjs
 ```
 
 ベンチマークは各試行で新しいブラウザーコンテキストを作り、キャッシュを無効にして、盤面表示、初手反映、USI準備完了、初回応手、エンジン関連レスポンスのボディ転送量を記録します。
+
+## スマホファースト学習道場
+
+[学習道場を開く](https://ryotamatsuki.github.io/syogi-story-trainer/?mode=learn)（通常対局は従来のURLから）。
+駒の動きを知っている初級者向けに、相掛かり棒銀・四間飛車・美濃囲い・矢倉を収録。基本と異なる相手応手の練習、盤面タップによる一手問題、段階ヒント、やねうら王または練習CPUとの5手の実戦稽古・終局までの指導対局、章解放、日替わり3問、戦法当て、間隔復習・実戦棋譜からの個別課題を提供します。端末内に進捗を保存し、途中から再開できます。
+
+- [詳細開発ロードマップ（P0〜P6）](MOBILE_LEARNING_ROADMAP.md)
+- 基本の型は [既存教材の出典](LESSON_SOURCES.md) を参照。練習分岐は独自に構成した合法局面であり、プロの最善定跡の証明ではありません。
+- 習熟度は学習課題の独力正答数と復習時期であり、棋力・レーティングではありません。
+- 実戦からの個別問題は、本人が動かした駒を次の手で取られた局面を対象に、その直後に取られない代替手を練習します。駒の犠牲・交換が悪いという判定ではありません。
+
+### 検証
+
+```sh
+node scripts/test-dojo-domain.mjs
+npm run build:pages
+# dist を /syogi-story-trainer/ にマウントした静的サーバーを起動する
+APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-dojo.mjs
+APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-engine.mjs
+```

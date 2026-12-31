@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Board } from "./components/Board";
 import { AnalysisPanel } from "./components/AnalysisPanel";
 import { AssetPanel } from "./components/AssetPanel";
@@ -43,7 +43,11 @@ import {
 
 import { getBrowserEngineStatus, startBrowserEngine, subscribeBrowserEngine } from "./engine/browserEngine";
 
+const DojoPanel = lazy(() => import("./components/DojoPanel").then(m=>({default:m.DojoPanel})));
+
 type View =
+  | "dojo"
+  | "dojo-review"
   | "play"
   | "story"
   | "lesson"
@@ -60,7 +64,8 @@ interface PendingPromotion {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>("play");
+  const [view, setView] = useState<View>(() => new URLSearchParams(window.location.search).get("mode")==="learn"?"dojo":"play");
+  const [mobileMore,setMobileMore]=useState(false);
   const [state, setState] = useState(() => initialState());
   const [playMode, setPlayMode] = useState<PlayMode>("cpu");
   const [humanColor, setHumanColor] = useState<Color>("black");
@@ -152,6 +157,16 @@ export default function App() {
         }
       });
   }, [engineSettings, humanColor, isCpuTurn, state]);
+
+  useEffect(()=>{
+    const history=state.history;
+    if(playMode==="cpu"&&history.length>=2) {
+      const own=history[history.length-2],reply=history[history.length-1];
+      if(own.color===humanColor&&reply.captured&&own.move.to.x===reply.move.to.x&&own.move.to.y===reply.move.to.y) {
+        void import("./domain/dojo").then(m=>m.capturePersonalReview(state,humanColor)).catch(()=>{}); // Never block normal play.
+      }
+    }
+  },[state,playMode,humanColor]);
 
   const startNewGame = (mode: PlayMode = playMode, color: Color = humanColor) => {
     cpuRequestSeqRef.current += 1;
@@ -341,10 +356,12 @@ export default function App() {
           <img src={assets.fuPontaPortrait} alt="" />
           <div>
             <span>将棋ストーリー道場</span>
-            <strong>Phase 0-6 MVP</strong>
+            <strong>定跡から実戦へ</strong>
           </div>
         </div>
-        <nav className="tabs" aria-label="画面切り替え">
+        <nav className="tabs desktopTabs" aria-label="画面切り替え">
+          <button className={view === "dojo" ? "active" : ""} onClick={() => setView("dojo")}>学習道場</button>
+          <button className={view === "dojo-review" ? "active" : ""} onClick={() => setView("dojo-review")}>復習ノート</button>
           <button className={view === "play" ? "active" : ""} onClick={() => setView("play")}>
             対局
           </button>
@@ -371,6 +388,17 @@ export default function App() {
           </button>
         </nav>
       </header>
+      <nav className="mobileNav" aria-label="スマホ用画面切り替え">
+        <button className={view==="play"?"active":""} onClick={()=>{setView("play");setMobileMore(false);}}>対局</button>
+        <button className={view==="dojo"?"active":""} onClick={()=>{setView("dojo");setMobileMore(false);}}>学習道場</button>
+        <button className={view==="dojo-review"?"active":""} onClick={()=>{setView("dojo-review");setMobileMore(false);}}>復習</button>
+        <button className={view==="tsume"?"active":""} onClick={()=>{setView("tsume");setMobileMore(false);}}>詰将棋</button>
+        <button aria-expanded={mobileMore} onClick={()=>setMobileMore(v=>!v)}>その他</button>
+      </nav>
+      {mobileMore&&<div className="mobileMore" role="group" aria-label="その他の機能">
+        {([["story","従来のストーリー"],["lesson","解説教材"],["review","対局レビュー"],["analysis","検討"],["settings","設定"],["assets","アセット"]] as [View,string][]).map(([id,label])=><button key={id} onClick={()=>{setView(id);setMobileMore(false);}}>{label}</button>)}
+      </div>}
+      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")}/></Suspense></main>}
 
       {view === "play" && (
         <main className="playLayout">
@@ -455,6 +483,7 @@ export default function App() {
           </section>
 
           <section className="boardColumn">
+            <button className="dojoEntry" onClick={()=>setView("dojo")}>定跡を学ぶ・学習道場へ</button>
             {browserRuntime && playMode === "cpu" && (
               <p className="engineStatus" role="status" aria-live="polite"
                 data-engine-phase={browserEngine.phase}

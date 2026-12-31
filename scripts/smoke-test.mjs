@@ -11,7 +11,7 @@ await mkdir("reports", { recursive: true });
 
 const server = process.env.APP_URL ? null : await startStaticServer(port);
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE_PATH || undefined });
 const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
 
 await page.goto(baseUrl, { waitUntil: "networkidle" });
@@ -104,8 +104,9 @@ await page.screenshot({ path: "reports/analysis-smoke.png", fullPage: true });
 
 await page.getByRole("button", { name: "レッスン" }).click();
 await page.waitForSelector(".lessonHero");
+await page.getByRole("tab", { name: "相掛かり棒銀", exact: true }).click();
 const lessonTitle = await page.locator(".lessonHero h2").textContent();
-if (lessonTitle !== "棒銀の里") {
+if (lessonTitle !== "相掛かり棒銀") {
   throw new Error(`Unexpected lesson title: ${lessonTitle}`);
 }
 
@@ -134,7 +135,7 @@ await page.waitForFunction(() => {
   const options = [...document.querySelectorAll(".optionGrid button")].map((button) =>
     button.textContent?.trim()
   );
-  return options.includes("3八銀");
+  return options.includes("2五歩");
 });
 await page.screenshot({ path: "reports/lesson-smoke.png", fullPage: true });
 

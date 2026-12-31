@@ -49,7 +49,7 @@ const server = http.createServer((request, response) => {
 server.listen(port, "127.0.0.1", async () => {
   let browser;
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE_PATH || undefined });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(`http://127.0.0.1:${port}`, { waitUntil: "networkidle" });
 

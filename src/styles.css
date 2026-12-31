@@ -1679,3 +1679,104 @@ progress {
     min-height: auto;
   }
 }
+
+/* Learning Dojo: board-first, mobile-friendly, existing art and shogi board. */
+.mobileNav,.mobileMore{display:none}
+.dojoEntry,.dojoBtn,.dojoSwitch button,.mobileMore button{min-height:44px;border-radius:9px;background:#f7f5eb;border:1px solid #a9beb1;color:#21483e;padding:10px 14px;font-weight:700;line-height:1.3}
+.dojoEntry{background:#317d70;color:#fff;align-self:stretch;border:0}
+.dojoMain{width:min(100%,1100px);margin:0 auto;padding:20px;min-width:0}
+.dojo{--dojo-green:#246e5e;--dojo-muted:#58675b;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dojo h1,.dojo h2,.dojo h3,.dojo p{margin:0;overflow-wrap:anywhere}
+.dojo h1{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.2}
+.dojo h2{font-size:clamp(1.08rem,3vw,1.35rem);line-height:1.4}
+.dojo h3{font-size:1.3rem}
+.dojo p{line-height:1.6}
+.dojoHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dojoHeader img{width:75px;height:75px;object-fit:contain}
+.dojoHeader p,.dojoMuted,.dojoFoot{font-size:.88rem;color:var(--dojo-muted)}
+.dojoCard,.dojoCourse{background:#fffdf7;border:1px solid #ccd7cb;border-radius:13px;box-shadow:0 4px 16px #31523d0e}
+.dojoCard{padding:16px;display:flex;flex-direction:column;gap:12px}
+.dojoDaily,.dojoResume{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.dojoDaily>div,.dojoResume>div{flex:1;min-width:0}
+.dojoEyebrow{font-size:.78rem;color:#547259;font-weight:700}
+.dojoSwitch{display:flex;gap:8px}
+.dojoSwitch button{flex:1;min-width:0}
+.dojoSwitch button.active,.dojoBtn.primary{background:var(--dojo-green,#246e5e);color:#fff;border:1px solid var(--dojo-green,#246e5e)}
+.dojoBtn.full{width:100%}
+.dojoBtn:focus-visible,.dojoSwitch button:focus-visible,.mobileNav button:focus-visible{outline:3px solid #bf891f;outline-offset:2px}
+.dojoSectionTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dojoCourseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dojoCourse{overflow:hidden;min-width:0}
+.dojoCourse.recommended{border-color:#6a9c78}
+.dojoCourseArt{width:100%;height:118px;object-fit:cover;display:block}
+.dojoCourseBody{display:flex;flex-direction:column;gap:9px;padding:14px}
+.dojoCourseKicker,.dojoCriteria{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem;color:#4e6755}
+.dojoChip{border-radius:100px;background:#e0ecdf;padding:4px 8px;font-weight:700}
+.dojoChip[data-unlocked=false]{color:#6a6255;background:#ede9e1}
+.dojoScene{padding:8px;background:#e5f0dd;border-radius:7px}
+.dojoFree summary,.dojoAction summary{cursor:pointer;padding:10px 0;color:#345d52;font-weight:700;min-height:44px}
+.dojoPathButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dojoPathButtons button{font-size:.86rem;padding:9px}
+.dojoSkill{display:flex;flex-direction:column;gap:5px;border-top:1px solid #e1e9df;padding-top:9px}
+.dojoSkill>div{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.dojoSkill small{color:#5e695e}
+.dojo progress{width:100%;height:9px;accent-color:#3d876d;border:0;border-radius:8px;overflow:hidden}
+.dojoPersonal{display:flex;flex-direction:column;gap:8px;border-top:1px solid #e1e9df;padding-top:10px}
+.dojoSession{width:min(100%,620px);margin:auto}
+.dojoSessionHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dojoSessionHeader strong{flex:1;text-align:center;font-size:clamp(.83rem,3vw,1.1rem);overflow-wrap:anywhere}
+.dojoSessionHeader>span{white-space:nowrap;font-weight:700}
+.dojoSessionHeader button{padding:8px;white-space:nowrap}
+.dojoExercise{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dojoPrompt{display:flex;align-items:center;gap:8px;background:#fffdf7;border:1px solid #cfdbce;border-radius:10px;padding:8px}
+.dojoPrompt img{width:48px;height:54px;object-fit:contain;flex-shrink:0}
+.dojoPrompt h2{font-size:clamp(.95rem,3.7vw,1.15rem)}
+.dojoContext{font-size:.82rem;color:#58675b}
+.trainingBoard{display:flex;flex-direction:column;gap:5px;min-width:0}
+.trainingBoard .stand{padding:5px 8px}
+.trainingBoard .standHeader{margin-bottom:3px;font-size:.75rem}
+.trainingBoard .handGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.trainingBoard .handPiece{min-height:30px;padding:3px;display:flex;justify-content:center;font-size:.76rem}
+.trainingBoard .boardWrap{width:100%;margin:0 auto;grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:18px auto;gap:2px}
+.trainingBoard .square{padding:0;touch-action:manipulation;min-width:0;font-size:clamp(.94rem,4vw,1.8rem)}
+.trainingBoard .boardGrid{min-width:0}
+.dojoAction{display:flex;flex-direction:column;gap:7px}
+.dojoFeedback,.dojoHint{border-radius:9px;padding:10px 12px;font-size:.9rem;line-height:1.55;background:#fff9e6;border:1px solid #dbc68c}
+.dojoFeedback.solved{background:#e4f1df;border-color:#91b58b}
+.dojoFeedback.tryAgain{background:#ffefd9;border-color:#dbb77c}
+.dojoComplete{text-align:center;align-items:center;padding:32px 14px}
+.dojoComplete img{width:115px;height:125px;object-fit:contain}
+.desktopTabs{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:780px){
+  .appShell{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .topbar{position:static;padding:7px 12px;min-height:48px;gap:6px}
+  .brand{min-width:0;gap:8px}
+  .brand img{width:37px;height:37px}
+  .brand span{font-size:.98rem}.brand strong{font-size:.68rem}
+  .desktopTabs{display:none}
+  .mobileNav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fbfff9;border-top:1px solid #c1d4c6;z-index:25;box-shadow:0 -4px 18px #284a2915}
+  .mobileNav button{min-height:48px;border-radius:7px;padding:3px 1px;background:transparent;color:#345449;font-weight:700;font-size:clamp(.7rem,3.1vw,.86rem)}
+  .mobileNav button.active{background:#d4e7d7;color:#154b3d}
+  .mobileMore{position:fixed;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;bottom:calc(65px + env(safe-area-inset-bottom));right:8px;left:8px;z-index:26;background:#fffdf7;border:1px solid #c1d4c6;border-radius:10px;padding:10px;box-shadow:0 4px 20px #0c302936}
+  .dojoMain{padding:9px 8px 12px}
+  .dojo{gap:10px}.dojoHeader img{width:55px;height:55px}
+  .dojoCourseGrid{grid-template-columns:1fr;gap:10px}
+  .dojoCourseArt{height:88px}
+  .dojoCourseBody{padding:11px}
+  .dojoCard{padding:12px}
+  .dojoPathButtons button{min-height:44px}
+  .dojoSessionHeader button{min-height:44px}
+  .dojoSessionHeader{gap:3px}
+  .dojoExercise{gap:6px}
+  .dojoSession .dojoPrompt{padding:5px}
+  .dojoPrompt img{width:41px;height:43px}
+  .playLayout{gap:8px;padding:8px}
+  .playLayout .boardColumn,.playLayout .leftRail,.playLayout .rightRail{width:100%;min-width:0}
+  .playLayout .boardColumn{gap:5px}
+  .playLayout .handGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .playLayout .handPiece{min-height:35px;padding:3px;font-size:.82rem}
+  .playLayout .stand{padding:5px}
+  .playLayout .standHeader{margin-bottom:3px;font-size:.8rem}
+  .playLayout .square{padding:0;touch-action:manipulation}
+  .singleLayout{width:100%;min-width:0}
+}
