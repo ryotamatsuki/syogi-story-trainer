@@ -120,6 +120,51 @@ button:disabled {
   color: #fffaf0;
 }
 
+.cpuDifficulty {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 6px 10px 8px;
+  border: 1px solid #a9beb1;
+  border-radius: 8px;
+}
+
+.cpuDifficulty legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.cpuDifficultyOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cpuDifficultyOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  border-radius: 6px;
+  background: #e7efe5;
+  cursor: pointer;
+}
+
+.cpuDifficultyOptions label:has(:checked) {
+  background: #246e5e;
+  color: white;
+  font-weight: 700;
+}
+
+.cpuDifficultyOptions label:has(:disabled) {
+  cursor: default;
+}
+
+.cpuDifficulty p {
+  margin: 5px 0 0;
+  font-size: 0.9rem;
+}
+
 .toolbar.vertical {
   align-items: stretch;
   flex-direction: column;

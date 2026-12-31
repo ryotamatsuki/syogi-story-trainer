@@ -36,6 +36,8 @@ import { recordGameResult } from "./domain/progress";
 import {
   EngineSettings,
   bestMoveResultToMove,
+  chooseFallbackMove,
+  findEasyEngineMove,
   isEngineBridgeAvailable,
   loadLocalEngineSettings,
   requestBestMove
@@ -58,6 +60,13 @@ type View =
   | "settings";
 type PlayMode = "cpu" | "human";
 
+const cpuDifficulties = [
+  { id: "intro", label: "入門", description: "練習 CPU が指します。" },
+  { id: "easy", label: "やさしい", description: "やねうら王が、最善手に近い別の手を優先します。" },
+  { id: "normal", label: "標準", description: "やねうら王が、探索で見つけた最善手を指します。" }
+] as const;
+type CpuDifficulty = typeof cpuDifficulties[number]["id"];
+
 interface PendingPromotion {
   moves: Move[];
   piece: string;
@@ -68,6 +77,7 @@ export default function App() {
   const [mobileMore,setMobileMore]=useState(false);
   const [state, setState] = useState(() => initialState());
   const [playMode, setPlayMode] = useState<PlayMode>("cpu");
+  const [cpuDifficulty, setCpuDifficulty] = useState<CpuDifficulty>("normal");
   const [humanColor, setHumanColor] = useState<Color>("black");
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [selectedDrop, setSelectedDrop] = useState<PieceKind | null>(null);
@@ -120,10 +130,30 @@ export default function App() {
     const requestTurn = state.turn;
     setCpuThinking(true);
     setNotice("CPUが考えています。");
-    requestBestMove(state, engineSettings)
+    const request = async () => {
+      if (cpuDifficulty === "intro") {
+        return {
+          move: chooseFallbackMove(state, engineSettings),
+          message: "練習 CPU が指しました。"
+        };
+      }
+      const result = await requestBestMove(state, {
+        ...engineSettings,
+        multiPV: cpuDifficulty === "easy" ? 3 : 1
+      });
+      if (result.bestmove === "resign") return { message: result.message };
+      const easyMove = cpuDifficulty === "easy" && result.source === "usi"
+        ? findEasyEngineMove(state, result)
+        : undefined;
+      return {
+        move: easyMove ?? bestMoveResultToMove(state, result),
+        message: easyMove ? "やねうら王が稽古向けの候補手を指しました。" : result.message
+      };
+    };
+    request()
       .then((result) => {
         if (cpuRequestSeqRef.current !== requestSeq) return;
-        if (result.bestmove === "resign") {
+        if (!result.move) {
           setState((current) => ({
             ...current,
             result: `${colorLabels[humanColor]}の勝ち`
@@ -131,7 +161,7 @@ export default function App() {
           recordGameResult(`${colorLabels[humanColor]}の勝ち`, state.history.length);
           return;
         }
-        const move = bestMoveResultToMove(state, result);
+        const move = result.move;
         setState((current) => {
           if (
             cpuRequestSeqRef.current !== requestSeq ||
@@ -156,7 +186,7 @@ export default function App() {
           setCpuThinking(false);
         }
       });
-  }, [engineSettings, humanColor, isCpuTurn, state]);
+  }, [cpuDifficulty, engineSettings, humanColor, isCpuTurn, state]);
 
   useEffect(()=>{
     const history=state.history;
@@ -484,7 +514,26 @@ export default function App() {
 
           <section className="boardColumn">
             <button className="dojoEntry" onClick={()=>setView("dojo")}>定跡を学ぶ・学習道場へ</button>
-            {browserRuntime && playMode === "cpu" && (
+            {playMode === "cpu" && (
+              <fieldset className="cpuDifficulty" disabled={cpuThinking}
+                aria-describedby="cpu-difficulty-description">
+                <legend>CPUの難易度</legend>
+                <div className="cpuDifficultyOptions">
+                  {cpuDifficulties.map(({ id, label }) => (
+                    <label key={id}>
+                      <input type="radio" name="cpu-difficulty" value={id}
+                        checked={cpuDifficulty === id}
+                        onChange={() => setCpuDifficulty(id)} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+                <p id="cpu-difficulty-description">
+                  {cpuDifficulties.find(({ id }) => id === cpuDifficulty)?.description}
+                </p>
+              </fieldset>
+            )}
+            {browserRuntime && playMode === "cpu" && cpuDifficulty !== "intro" && (
               <p className="engineStatus" role="status" aria-live="polite"
                 data-engine-phase={browserEngine.phase}
                 data-engine-metrics={browserEngine.metrics ? JSON.stringify(browserEngine.metrics) : undefined}>

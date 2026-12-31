@@ -354,6 +354,17 @@ export function chooseFallbackMove(
   return top[index].move;
 }
 
+export function findEasyEngineMove(state: GameState, result: EngineMoveResult): Move | undefined {
+  const [best, ...alternatives] = engineLinesToCandidates(state, result);
+  if (best?.scoreForMover === undefined || best.mate !== undefined) return;
+  const bestScore = best.scoreForMover;
+  return alternatives.find((candidate) =>
+    candidate.scoreForMover !== undefined &&
+    candidate.mate === undefined &&
+    bestScore - candidate.scoreForMover <= 180
+  )?.move;
+}
+
 export function bestMoveResultToMove(
   state: GameState,
   result: EngineMoveResult

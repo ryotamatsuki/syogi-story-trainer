@@ -11,7 +11,7 @@ import {
 } from "../domain/dojo";
 import { PROGRESS_EVENT, readJson, writeJson } from "../domain/progress";
 import { applyMove, describeMove, GameState, isInCheck, Move, moveToUsi, toSfen, generateLegalMoves } from "../domain/shogi";
-import { chooseFallbackMove, EngineSettings, engineLinesToCandidates, requestBestMove } from "../engine/engineClient";
+import { chooseFallbackMove, EngineSettings, findEasyEngineMove, requestBestMove } from "../engine/engineClient";
 import { getBrowserEngineStatus } from "../engine/browserEngine";
 
 const BOGIN_LAST_KEY = "syogi-story-trainer.bogin-last-game-v1";
@@ -267,10 +267,8 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       let move=legalAnswer(state,result.bestmove);
       let source=result.source==="usi"?"やねうら王":"練習CPU";
       if(result.source==="usi"&&session.difficulty==="easy"){
-        const candidates=engineLinesToCandidates(state,result);
-        const best=candidates[0];
-        const alt=candidates.slice(1).find(c=>best?.scoreForMover!==undefined&&c.scoreForMover!==undefined&&best.mate===undefined&&c.mate===undefined&&best.scoreForMover-c.scoreForMover<=180);
-        if(alt){move=alt.move;source="やねうら王（稽古候補）";}
+        const alternative=findEasyEngineMove(state,result);
+        if(alternative){move=alternative;source="やねうら王（稽古候補）";}
       }
       if(!move){move=chooseFallbackMove(state,engineSettings);source="練習CPU";}
       applyReply(move,source);
