@@ -1,0 +1,72 @@
+.silverChapter {
+  --paper: #f7f3e8;
+  --ink: #252821;
+  --pine: #245c4b;
+  --line: #b8c9b5;
+  color: var(--ink);
+}
+
+.silverChapter h1 {
+  font-family: "Noto Serif JP", "Yu Mincho", serif;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.silverChapter p { margin: 0; line-height: 1.55; }
+.silverChapter .dojoBtn { min-height: 44px; }
+.silverChapter .dojoCard { background: var(--paper); border-color: var(--line); }
+.silverChapter .dojoBtn.primary { background: var(--pine); color: white; }
+.silverChapter .dojoBtn[aria-pressed="true"] { box-shadow: inset 0 -3px var(--pine); }
+
+.silverHero {
+  background-size: cover;
+  background-position: center;
+  min-height: clamp(235px, 34vw, 375px);
+  border-radius: 16px;
+  padding: clamp(18px, 5vw, 58px);
+  color: #fff8e8;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  overflow: hidden;
+}
+.silverHero h1 { font-size: clamp(2.1rem, 7vw, 4.8rem); margin-block: .13em; }
+.silverHero p { max-width: 23ch; }
+.silverHero img { width: 100%; max-height: 265px; object-fit: contain; }
+.silverHero .dojoBtn { margin-top: 13px; background: #f7e7be; color: #253c2f; border-color: #d5b77d; }
+.silverMap { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.silverMap button { min-width: 0; display: flex; text-align: start; align-items: center; gap: 7px; }
+.silverMap button span { display: grid; place-items: center; flex: 0 0 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid currentColor; }
+.silverMap button:disabled { opacity: .62; }
+
+.silverLessonHeading { display: grid; gap: 4px; }
+.silverLessonHeading small { color: var(--pine); font-weight: 700; }
+.silverLessonHeading h1 { font-size: clamp(1.3rem, 4vw, 2rem); }
+.silverCoach { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.silverCoach img { width: 43px; height: 46px; object-fit: contain; flex-shrink: 0; }
+.silverCoach p { font-size: .9rem; }
+.silverChoices { display: flex; gap: 8px; flex-wrap: wrap; }
+.silverChoices button { flex: 1 1 auto; }
+.silverChapter .trainingBoard .handPiece:not(:disabled) { min-height: 44px; }
+.silverChapter .trainingBoard .handPiece:not(:disabled)[aria-pressed="true"] { outline: 2px solid var(--pine); }
+
+.silverChapter .silverTrial { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; }
+.silverTrial img { width: 100%; max-height: 245px; object-fit: contain; }
+.silverTrial div { display: grid; gap: 10px; }
+.silverTrial select { min-height: 44px; max-width: 100%; font: inherit; color: inherit; }
+.silverEnding { text-align: center; align-items: center; }
+.silverEnding img { width: 105px; }
+.silverEnding dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; text-align: left; }
+.silverEnding dd { margin: 0; }
+.silverBreakthrough { animation: silver-shine .45s ease-out; }
+@keyframes silver-shine { 30% { filter: drop-shadow(0 0 8px #ce9b38); } }
+.silverReduced .silverBreakthrough { animation: none; }
+
+@media (max-width: 700px) {
+  .silverMap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .silverChapter .silverTrial { grid-template-columns: 1fr; }
+  .silverTrial img { width: 125px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silverBreakthrough { animation: none; }
+}

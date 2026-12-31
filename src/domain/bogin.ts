@@ -145,6 +145,6 @@ export const boginLine=(id:BoginLineId)=>boginLines.find(l=>l.id===id)!;
 export const boginMoves=(id:BoginLineId,cursor?:number)=>boginLine(id).plies.slice(0,cursor??boginLine(id).plies.length).map(p=>p.usi);
 export const boginTaskId=(id:BoginLineId,cursor:number)=>"bogin:model:"+id+":"+cursor;
 export const boginMilestones=[{title:"準備",cursor:6},{title:"銀の進出",cursor:14},{title:"仕掛け",cursor:18},{title:"突破",cursor:21}];
-export const BOGIN_STARTS=[{id:"before" as const,label:"仕掛け直前（おすすめ）",line:"breakthrough" as const,cursor:14},{id:"after" as const,label:"突破後の中盤",line:"breakthrough" as const,cursor:22},{id:"bishop" as const,label:"角で受けられた局面",line:"bishop" as const,cursor:12},{id:"counter" as const,label:"相手の反撃を受けた後",line:"counter" as const,cursor:18},{id:"block" as const,label:"飛車を歩で止められた局面",line:"block" as const,cursor:18}];
+export const BOGIN_STARTS=[{id:"before" as const,label:"仕掛け直前（おすすめ）",line:"breakthrough" as const,cursor:14},{id:"after" as const,label:"突破後の中盤",line:"breakthrough" as const,cursor:22},{id:"bishop" as const,label:"角で受けられた局面",line:"bishop" as const,cursor:12},{id:"counter" as const,label:"相手の反撃を受けた後",line:"counter" as const,cursor:18},{id:"block" as const,label:"飛車を歩で止められた局面",line:"block" as const,cursor:18},{id:"initial" as const,label:"初期局面",line:"breakthrough" as const,cursor:0}];
 export type BoginStart=typeof BOGIN_STARTS[number]["id"];
 export const boginStart=(id:BoginStart)=>{const s=BOGIN_STARTS.find(x=>x.id===id)!;return boginMoves(s.line,s.cursor);};

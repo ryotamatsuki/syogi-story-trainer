@@ -113,6 +113,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [sfenText, setSfenText] = useState("");
   const [returnToStory, setReturnToStory] = useState(false);
+  const [boginFromStory,setBoginFromStory]=useState(false);
   const [effectsEnabled, setEffectsEnabled] = useState(moveEffectsEnabled);
   const { active: mateEffect, play: playMateEffect } = useMoveEffect(750);
   const [requestedLessonId, setRequestedLessonId] = useState<string | undefined>();
@@ -490,7 +491,7 @@ export default function App() {
       {mobileMore&&<div className="mobileMore" role="group" aria-label="その他の機能">
         {([["story","従来のストーリー"],["lesson","解説教材"],["review","対局レビュー"],["analysis","検討"],["settings","設定"],["assets","アセット"]] as [View,string][]).map(([id,label])=><button key={id} onClick={()=>{setView(id);setMobileMore(false);}}>{label}</button>)}
       </div>}
-      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")} onOpenStory={()=>setView("story")}/></Suspense></main>}
+      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")} onOpenStory={()=>setView("story")} openBogin={boginFromStory} onReturnToStory={boginFromStory?()=>{setBoginFromStory(false);setView("story");}:undefined}/></Suspense></main>}
 
       {view === "play" && (
         <main className="playLayout">
@@ -702,6 +703,7 @@ export default function App() {
       {view === "story" && (
         <main className="singleLayout wideSingle">
           <StoryPanel
+            onStartBogin={()=>{setBoginFromStory(true);setView("dojo");}}
             onStartLesson={(lessonId) => {
               setReturnToStory(true);
               setRequestedLessonId(lessonId);

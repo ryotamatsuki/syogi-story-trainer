@@ -39,7 +39,9 @@ await page.locator('.square[aria-label^="7六"]').click();
 await page.waitForFunction(() => document.querySelectorAll(".moveList li").length >= 3);
 await page.screenshot({ path: "reports/play-smoke.png", fullPage: true });
 
-await page.getByRole("button", { name: "後手", exact: true }).click();
+await page.getByRole("button", { name: "新しい対局", exact: true }).click();
+await page.getByLabel("あなたの手番").selectOption("white");
+await page.getByRole("button", { name: "対局開始", exact: true }).click();
 await page.waitForFunction(() => {
   const status = document.querySelector(".statusPanel")?.textContent ?? "";
   return (
