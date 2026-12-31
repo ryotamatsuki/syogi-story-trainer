@@ -67,7 +67,7 @@ python -m pip install python-shogi==1.1.1
 python scripts/audit-bogin-independent.py
 npm run build:pages
 npx playwright install chromium
-node node_modules/vite/bin/vite.js preview --base=/syogi-story-trainer/ --port 4173
+node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --base=/syogi-story-trainer/ --port 4173
 ```
 
 別のシェルで `APP_URL=http://127.0.0.1:4173/syogi-story-trainer/` を設定し、`node scripts/smoke-bogin-chapter.mjs` を実行する。 `BOGIN_EVIDENCE_DIR` を省略すると `reports/bogin-chapter/` に出力する。 `BROWSER_EXECUTABLE_PATH` を設定するとローカルの Edge 等を指定できる。 `node scripts/benchmark-bogin-entry.mjs` で390pxの同一ブラウザについて cold/warm を各10回計測する。改善前ビルドには `BOGIN_BASELINE=1` を設定する。
