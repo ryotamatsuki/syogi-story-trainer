@@ -78,6 +78,8 @@ GitHub Pages 用のビルドでは評価ファイルを可逆 gzip 圧縮して�
 
 [やねうら王 Wasm の対応ソースとライセンス](public/yaneuraou/SOURCE.md)
 
+[通常対局の棋力ベンチマークと棋譜](docs/validation/browser-strength-benchmark.md)
+
 ### ブラウザ起動の再現・回帰テスト
 
 ```sh
