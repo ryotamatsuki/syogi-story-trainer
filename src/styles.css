@@ -1985,3 +1985,118 @@ progress {
  .boginPlaying .trainingBoard .turnPill{font-size:.62rem;padding:1px 3px}
 }
 .boginFork{font-size:.86rem;color:#2b684f;font-weight:700;background:#edf4e6;padding:6px 8px;border-radius:6px}
+
+/* Ordinary play: keep the board and both hands together. */
+.playLayout {
+  --play-paper: #f7f3e8;
+  --play-green: #245c4b;
+  --play-ink: #252821;
+  color: var(--play-ink);
+  background: var(--play-paper);
+  font-family: "Noto Sans JP", system-ui, sans-serif;
+}
+
+.gameHeader,
+.gameMoveStatus,
+.gameDialogActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gameHeader h1 { margin: 0; font-size: 1.15rem; }
+.gameConditions, .gameMoveStatus { margin: 0; font-size: .88rem; }
+.gameMoveStatus { padding: 4px 2px; justify-content: flex-start; }
+.playLayout .newGameAction { background: var(--play-green); color: white; }
+.playLayout .newGameAction, .gameActions button, .gameDialog button,
+.gameDialog select, .gameActionsMenu summary { min-height: 44px; }
+
+.playLayout .compactStand { padding: 4px 6px; }
+.playLayout .compactStand .standHeader { min-height: 20px; margin-bottom: 2px; font-size: .8rem; }
+.playLayout .compactStand .handGrid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  min-height: 44px;
+}
+.playLayout .compactStand .handPiece { padding: 2px; min-height: 44px; }
+.compactStand .emptyHand { grid-column: 1 / -1; align-self: center; color: #5c5d51; font-size: .84rem; }
+.playLayout .handPiece.selected { outline: 3px solid var(--play-green); outline-offset: -3px; }
+
+.playLayout .boardGrid { border-color: #674d34; box-shadow: none; }
+.playLayout .square {
+  background: #e4c28c;
+  color: var(--play-ink);
+  border-color: #947149;
+  min-width: 0;
+}
+.playLayout .square span:not(.moveDot) { background: #fff0cb; }
+.playLayout .square.last { background: #efc16f; }
+.playLayout .square.lastDestination::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto auto 2px;
+  border-top: 6px solid #815017;
+  border-right: 6px solid transparent;
+}
+.playLayout .square.selected { outline: 3px solid var(--play-green); outline-offset: -3px; z-index: 1; }
+.playLayout .square.target::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--play-green);
+}
+.playLayout .square.target:has(span:not(.moveDot))::after {
+  inset: auto 3px 3px auto;
+  box-shadow: 0 0 0 1px #fff0cb;
+}
+.playLayout .moveDot { visibility: hidden; }
+
+.gameActions { display: flex; align-items: flex-start; gap: 6px; }
+.gameActions > * { flex: 1; }
+.gameActions button { width: 100%; }
+.gameActionsMenu summary {
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  border: 1px solid #b9ad96;
+  background: #fffdf7;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.gameActionsMenu[open] summary { margin-bottom: 4px; }
+.gameDialog {
+  width: min(calc(100% - 24px), 420px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #b9ad96;
+  border-radius: 12px;
+  background: var(--play-paper);
+  color: var(--play-ink);
+}
+.gameDialog::backdrop { background: #25282188; }
+.gameDialog form { display: grid; gap: 10px; }
+.gameDialog form > label { display: grid; gap: 4px; }
+.gameDialog h2, .gameDialog p { margin: 0; }
+.gameDialog select { width: 100%; }
+.gameDialog .cpuDifficulty { margin: 0; }
+.gameDialog .cpuDifficultyOptions label { min-height: 44px; }
+.gameDialogActions { justify-content: flex-end; }
+
+@media (max-width: 780px) {
+  .playLayout .boardColumn { max-width: 460px; margin-inline: auto; }
+  .playLayout .boardWrap {
+    grid-template-columns: minmax(0, 1fr) 15px;
+    grid-template-rows: 16px auto;
+    gap: 3px;
+  }
+  .playLayout .boardGrid { border-width: 2px; }
+  .playLayout .square { font-size: clamp(1rem, 4.8vw, 1.55rem); }
+}
+
+@media (max-width: 780px) and (max-height: 720px) {
+  .playLayout .boardColumn { max-width: min(460px, max(304px, calc(100dvh - 360px))); }
+}

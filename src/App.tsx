@@ -85,6 +85,15 @@ export default function App() {
   const [playMode, setPlayMode] = useState<PlayMode>("cpu");
   const [cpuDifficulty, setCpuDifficulty] = useState<CpuDifficulty>("normal");
   const [coachEnabled, setCoachEnabled] = useState(false);
+  const [gameSetup, setGameSetup] = useState({
+    mode: "cpu" as PlayMode,
+    color: "black" as Color,
+    difficulty: "normal" as CpuDifficulty,
+    handicap: "none" as EngineSettings["handicap"]
+  });
+  const [activeHandicap, setActiveHandicap] = useState<EngineSettings["handicap"]>("none");
+  const setupDialog = useRef<HTMLDialogElement>(null);
+  const resignDialog = useRef<HTMLDialogElement>(null);
   const [nextGameFocus, setNextGameFocus] = useState(() => readJson(progressKeys.nextGameFocus, ""));
   const [humanColor, setHumanColor] = useState<Color>("black");
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
@@ -123,7 +132,17 @@ export default function App() {
     return [];
   }, [selectedDrop, selectedSquare, state]);
 
-  const lastMove = state.history[state.history.length - 1]?.move;
+  const lastRecord = state.history[state.history.length - 1];
+  const lastMove = lastRecord?.move;
+  const bottomColor = playMode === "cpu" ? humanColor : "black";
+  const topColor = otherTurn(bottomColor);
+  const describeSetup = ({ mode, color, difficulty, handicap }: typeof gameSetup) =>
+    mode === "human" ? "人対人" : [
+      "CPU",
+      cpuDifficulties.find(item => item.id === difficulty)?.label,
+      handicapOptions.find(([id]) => id === handicap)?.[1],
+      handicap === "none" ? `あなたは${colorLabels[color]}` : "あなたは下手"
+    ].join("・");
   const lightweightScore = useMemo(() => materialScore(state), [state]);
   const positionHint = useMemo(() => makePositionHint(state), [state]);
   const isCpuTurn =
@@ -213,11 +232,22 @@ export default function App() {
     }
   },[state,playMode,humanColor]);
 
-  const startNewGame = (mode: PlayMode = playMode, color: Color = humanColor) => {
+  const openGameSetup = () => {
+    setGameSetup({ mode: playMode, color: humanColor, difficulty: cpuDifficulty, handicap: engineSettings.handicap });
+    setupDialog.current?.showModal();
+  };
+
+  const startNewGame = () => {
+    const { mode, color, difficulty, handicap: configuredHandicap } = gameSetup;
+    const settings = { ...engineSettings, handicap: configuredHandicap };
+    saveLocalEngineSettings(settings);
+    setEngineSettings(settings);
+    setCpuDifficulty(difficulty);
     cpuRequestSeqRef.current += 1;
     cpuInFlightRef.current = false;
     setCpuThinking(false);
-    const handicap = mode === "cpu" ? engineSettings.handicap : "none";
+    const handicap = mode === "cpu" ? configuredHandicap : "none";
+    setActiveHandicap(handicap);
     const player = handicap === "none" ? color : "black";
     setState(startHandicapGame(handicap, player));
     setPlayMode(mode);
@@ -458,60 +488,8 @@ export default function App() {
               </div>
             </div>
             <div className="panel">
-              <div className="panelTitle">対局設定</div>
-              <div className="segmented">
-                <button
-                  className={playMode === "cpu" ? "active" : ""}
-                  onClick={() => startNewGame("cpu", humanColor)}
-                >
-                  CPU
-                </button>
-                <button
-                  className={playMode === "human" ? "active" : ""}
-                  onClick={() => startNewGame("human", humanColor)}
-                >
-                  人対人
-                </button>
-              </div>
-              {playMode === "cpu" && (
-                <label className="playHandicap">
-                  手合割
-                  <select value={engineSettings.handicap} onChange={(event) => {
-                    const handicap = handicapOptions.find(([id]) => id === event.target.value)?.[0];
-                    if (!handicap) return;
-                    const settings = { ...engineSettings, handicap };
-                    saveLocalEngineSettings(settings);
-                    setEngineSettings(settings);
-                  }}>
-                    {handicapOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                  </select>
-                  <small>「新しい対局」で反映。駒落ちは上手のCPUから指します。</small>
-                </label>
-              )}
-              {playMode === "cpu" && engineSettings.handicap === "none" && (
-                <div className="segmented">
-                  <button
-                    className={humanColor === "black" ? "active" : ""}
-                    onClick={() => startNewGame("cpu", "black")}
-                  >
-                    先手
-                  </button>
-                  <button
-                    className={humanColor === "white" ? "active" : ""}
-                    onClick={() => startNewGame("cpu", "white")}
-                  >
-                    後手
-                  </button>
-                </div>
-              )}
+              <div className="panelTitle">棋譜・局面</div>
               <div className="toolbar vertical">
-                <button onClick={() => startNewGame()}>新しい対局</button>
-                <button onClick={handleUndo} disabled={!state.history.length}>
-                  待った
-                </button>
-                <button onClick={resign} disabled={cpuThinking || Boolean(state.result)}>
-                  投了
-                </button>
                 <button onClick={() => downloadGameFile(state, "json")} disabled={!state.history.length}>
                   JSON保存
                 </button>
@@ -545,28 +523,58 @@ export default function App() {
           </section>
 
           <section className="boardColumn">
-            <button className="dojoEntry" onClick={()=>setView("dojo")}>定跡を学ぶ・学習道場へ</button>
+            <div className="gameHeader">
+              <h1>通常対局</h1>
+              <button className="newGameAction" onClick={openGameSetup}>新しい対局</button>
+            </div>
+            <p className="gameConditions">{describeSetup({
+              mode: playMode, color: humanColor, difficulty: cpuDifficulty, handicap: activeHandicap
+            })}</p>
+            <PieceStand
+              state={state}
+              color={topColor}
+              active={!state.result && state.turn === topColor && playMode === "human"}
+              selectedDrop={state.turn === topColor ? selectedDrop : null}
+              onSelectDrop={handleSelectDrop}
+              label={playMode === "cpu" ? `相手（${colorLabels[topColor]}）` : colorLabels[topColor]}
+              turnLabel={playMode === "cpu" ? (cpuThinking ? "CPU思考中" : "相手の番") : undefined}
+              compact
+            />
+            <Board
+              state={state}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={lastMove}
+              onSquareClick={handleSquareClick}
+              flipped={bottomColor === "white"}
+            />
+            <PieceStand
+              state={state}
+              color={bottomColor}
+              active={!state.result && state.turn === bottomColor}
+              selectedDrop={state.turn === bottomColor ? selectedDrop : null}
+              onSelectDrop={handleSelectDrop}
+              label={playMode === "cpu" ? `あなた（${colorLabels[bottomColor]}）` : colorLabels[bottomColor]}
+              turnLabel={playMode === "cpu" ? "あなたの番" : undefined}
+              compact
+            />
+            <div className="gameMoveStatus">
+              <span>直前の一手</span>
+              <strong>{lastRecord?.label ?? "まだ指していません"}</strong>
+            </div>
+            <div className="gameActions">
+              <button onClick={handleUndo} disabled={cpuThinking || !state.history.length}>待った</button>
+              {playMode === "cpu" && (
+                <button aria-pressed={coachEnabled} onClick={() => setCoachEnabled(!coachEnabled)}>ヒント</button>
+              )}
+              <details className="gameActionsMenu">
+                <summary>対局操作</summary>
+                <button onClick={() => resignDialog.current?.showModal()} disabled={cpuThinking || Boolean(state.result)}>投了</button>
+              </details>
+            </div>
+            {notice && <p className="gameConditions" role="status">{notice}</p>}
             {playMode === "cpu" && nextGameFocus && !state.result && (
               <p className="engineStatus"><strong>今回の目標</strong>　{nextGameFocus}</p>
-            )}
-            {playMode === "cpu" && (
-              <fieldset className="cpuDifficulty" disabled={cpuThinking}
-                aria-describedby="cpu-difficulty-description">
-                <legend>CPUの難易度</legend>
-                <div className="cpuDifficultyOptions">
-                  {cpuDifficulties.map(({ id, label }) => (
-                    <label key={id}>
-                      <input type="radio" name="cpu-difficulty" value={id}
-                        checked={cpuDifficulty === id}
-                        onChange={() => setCpuDifficulty(id)} />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </div>
-                <p id="cpu-difficulty-description">
-                  {cpuDifficulties.find(({ id }) => id === cpuDifficulty)?.description}
-                </p>
-              </fieldset>
             )}
             {browserRuntime && playMode === "cpu" && cpuDifficulty !== "intro" && (
               <p className="engineStatus" role="status" aria-live="polite"
@@ -581,50 +589,81 @@ export default function App() {
                 )}
               </p>
             )}
-            <PieceStand
-              state={state}
-              color="white"
-              active={state.turn === "white" && !(playMode === "cpu" && humanColor !== "white")}
-              selectedDrop={state.turn === "white" ? selectedDrop : null}
-              onSelectDrop={handleSelectDrop}
-            />
-            <Board
-              state={state}
-              selectedSquare={selectedSquare}
-              legalTargets={legalTargets}
-              lastMove={lastMove}
-              onSquareClick={handleSquareClick}
-            />
-            <PieceStand
-              state={state}
-              color="black"
-              active={state.turn === "black" && !(playMode === "cpu" && humanColor !== "black")}
-              selectedDrop={state.turn === "black" ? selectedDrop : null}
-              onSelectDrop={handleSelectDrop}
-            />
-            {playMode === "cpu" && (
-              <div className="playCoachControls">
-                <label>
-                  <input type="checkbox" checked={coachEnabled}
-                    onChange={(event) => setCoachEnabled(event.target.checked)} />
-                  対局コーチ
-                </label>
-              </div>
-            )}
             {coachEnabled && playMode === "cpu" && state.turn === humanColor && !state.result && (
               <Suspense fallback={null}>
                 <PlayCoach key={toSfen(state)} position={state} settings={engineSettings} prompt={positionHint} />
               </Suspense>
             )}
+            <button className="dojoEntry" onClick={() => setView("dojo")}>定跡を学ぶ・学習道場へ</button>
           </section>
 
+          <dialog className="gameDialog" ref={setupDialog} aria-labelledby="new-game-title">
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              startNewGame();
+              setupDialog.current?.close();
+            }}>
+              <h2 id="new-game-title">新しい対局</h2>
+              <label>対局相手
+                <select value={gameSetup.mode} onChange={(event) => setGameSetup({ ...gameSetup, mode: event.target.value as PlayMode })}>
+                  <option value="cpu">CPU</option>
+                  <option value="human">人対人</option>
+                </select>
+              </label>
+              {gameSetup.mode === "cpu" && (
+                <>
+                  <fieldset className="cpuDifficulty">
+                    <legend>CPUの難易度</legend>
+                    <div className="cpuDifficultyOptions">
+                      {cpuDifficulties.map(({ id, label }) => (
+                        <label key={id}>
+                          <input type="radio" name="cpu-difficulty" value={id}
+                            checked={gameSetup.difficulty === id}
+                            onChange={() => setGameSetup({ ...gameSetup, difficulty: id })} />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p>{cpuDifficulties.find(({ id }) => id === gameSetup.difficulty)?.description}</p>
+                  </fieldset>
+                  <label>手合割
+                    <select value={gameSetup.handicap} onChange={(event) => setGameSetup({
+                      ...gameSetup, handicap: event.target.value as EngineSettings["handicap"]
+                    })}>
+                      {handicapOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                    </select>
+                  </label>
+                  {gameSetup.handicap === "none" ? (
+                    <label>あなたの手番
+                      <select value={gameSetup.color} onChange={(event) => setGameSetup({ ...gameSetup, color: event.target.value as Color })}>
+                        <option value="black">先手</option>
+                        <option value="white">後手</option>
+                      </select>
+                    </label>
+                  ) : <p>上手のCPUが先に指します。</p>}
+                </>
+              )}
+              <p className="gameConditions">{describeSetup(gameSetup)}</p>
+              {state.history.length > 0 && !state.result && <p>開始すると、いまの対局は終了します。</p>}
+              <div className="gameDialogActions">
+                <button type="button" onClick={() => setupDialog.current?.close()}>戻る</button>
+                <button className="newGameAction" type="submit">対局開始</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog className="gameDialog" ref={resignDialog} aria-labelledby="resign-title">
+            <h2 id="resign-title">投了しますか？</h2>
+            <div className="gameDialogActions">
+              <button autoFocus onClick={() => resignDialog.current?.close()}>対局に戻る</button>
+              <button onClick={() => { resignDialog.current?.close(); resign(); }}>投了する</button>
+            </div>
+          </dialog>
           <aside className="rightRail">
             <div className="statusPanel">
               <span>手番</span>
               <strong>{colorLabels[state.turn]}</strong>
               {cpuThinking && <p>{browserRuntime && (browserEngine.phase === "loading" || browserEngine.phase === "initializing" || browserEngine.phase === "idle") ? "CPU準備中（読み込み完了後に応手します）" : "CPU思考中"}</p>}
               {state.result && <p>{state.result}</p>}
-              {notice && <p>{notice}</p>}
               {engineSettings.showEvalDuringGame && engineSettings.lightweightEval && (
                 <p>
                   形勢: {lightweightScore === 0 ? "互角" : lightweightScore > 0 ? `先手 +${lightweightScore}` : `後手 +${Math.abs(lightweightScore)}`}

@@ -13,6 +13,9 @@ interface PieceStandProps {
   color: Color;
   selectedDrop: PieceKind | null;
   active: boolean;
+  compact?: boolean;
+  label?: string;
+  turnLabel?: string;
   onSelectDrop: (kind: PieceKind) => void;
 }
 
@@ -21,16 +24,21 @@ export function PieceStand({
   color,
   selectedDrop,
   active,
+  compact = false,
+  label = colorLabels[color],
+  turnLabel = "手番",
   onSelectDrop
 }: PieceStandProps) {
+  const pieces = compact ? order.filter(kind => (state.hands[color][kind] ?? 0) > 0) : order;
   return (
-    <section className={`stand ${color === "white" ? "standTop" : ""}`}>
+    <section className={`stand ${!compact && color === "white" ? "standTop" : ""}${compact ? " compactStand" : ""}`}>
       <div className="standHeader">
-        <span>{colorLabels[color]} 駒台</span>
-        {active && <span className="turnPill">手番</span>}
+        <span>{label} {compact ? "持ち駒" : "駒台"}</span>
+        {(compact ? state.turn === color && !state.result : active) && <span className="turnPill">{turnLabel}</span>}
       </div>
       <div className="handGrid">
-        {order.map((kind) => {
+        {pieces.length === 0 && <span className="emptyHand">持ち駒なし</span>}
+        {pieces.map((kind) => {
           const count = state.hands[color][kind] ?? 0;
           return (
             <button

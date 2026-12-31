@@ -1,4 +1,4 @@
-import { Move, colorLabels, pieceLabels } from "../domain/shogi";
+import { Move, colorLabels, squareLabel } from "../domain/shogi";
 
 interface PromotionDialogProps {
   moves: Move[];
@@ -23,7 +23,7 @@ export function PromotionDialog({
       <div className="modal">
         <h2>成りますか？</h2>
         <p>
-          {colorLabels[turnLabel]}の{piece}を成るか選んでください。
+          {colorLabels[turnLabel]}の{piece}を{moves[0] ? squareLabel(moves[0].to) : ""}で成るか選んでください。
         </p>
         <div className="modalActions">
           {promote && <button onClick={() => onChoose(promote)}>成る</button>}

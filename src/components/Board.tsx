@@ -19,6 +19,7 @@ interface BoardProps {
   focusSquares?: Square[];
   readOnly?: boolean;
   animateMove?: boolean;
+  flipped?: boolean;
 }
 
 export function Board({
@@ -26,19 +27,20 @@ export function Board({
   selectedSquare,
   legalTargets,
   lastMove,
-  onSquareClick, guideMove, focusSquares = [], readOnly = false, animateMove = false
+  onSquareClick, guideMove, focusSquares = [], readOnly = false, animateMove = false, flipped = false
 }: BoardProps) {
+  const displayIndex = (index: number) => flipped ? 8 - index : index;
   const grid=useRef<HTMLDivElement>(null);
   const prev=useRef(state.history.length);
   useEffect(()=>{
     const before=prev.current;prev.current=state.history.length;
     if(!animateMove||state.history.length!==before+1||!lastMove||!grid.current||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const square=grid.current.querySelectorAll<HTMLButtonElement>(".square")[lastMove.to.y*9+lastMove.to.x];
+    const square=grid.current.querySelectorAll<HTMLButtonElement>(".square")[flipped ? 80 - (lastMove.to.y * 9 + lastMove.to.x) : lastMove.to.y * 9 + lastMove.to.x];
     const piece=square?.querySelector("span");
     if(!piece||!square)return;
     const rect=square.getBoundingClientRect(), dx=lastMove.from?(lastMove.from.x-lastMove.to.x)*rect.width:0,dy=lastMove.from?(lastMove.from.y-lastMove.to.y)*rect.height:0;
-    if(typeof piece.animate==="function")piece.animate([{translate:`${dx}px ${dy}px`,opacity:lastMove.from?0.85:0.3},{translate:"0 0",opacity:1}],{duration:220,easing:"ease-out"});
-  },[state.history.length,animateMove,lastMove]);
+    if(typeof piece.animate==="function")piece.animate([{translate:`${flipped ? -dx : dx}px ${flipped ? -dy : dy}px`,opacity:lastMove.from?0.85:0.3},{translate:"0 0",opacity:1}],{duration:220,easing:"ease-out"});
+  },[state.history.length,animateMove,lastMove,flipped]);
   const isTarget = (square: Square) =>
     legalTargets.some((move) => move.to.x === square.x && move.to.y === square.y);
   const isSelected = (square: Square) =>
@@ -52,19 +54,23 @@ export function Board({
     <div className="boardWrap" aria-label="将棋盤">
       <div className="fileLabels">
         {Array.from({ length: 9 }, (_, x) => (
-          <span key={x}>{9 - x}</span>
+          <span key={x}>{9 - displayIndex(x)}</span>
         ))}
       </div>
       <div className="boardGrid" ref={grid}>
-        {state.board.flatMap((row, y) =>
-          row.map((piece, x) => {
+        {state.board.flatMap((row, rowIndex) =>
+          row.map((_, columnIndex) => {
+            const x = displayIndex(columnIndex);
+            const y = displayIndex(rowIndex);
+            const piece = state.board[y][x];
             const square = { x, y };
             const classes = [
               "square",
               isSelected(square) ? "selected" : "",
               isTarget(square) ? "target" : "",
               isLast(square) ? "last" : "",
-              piece?.color === "white" ? "gotePiece" : "",
+              piece && piece.color === (flipped ? "black" : "white") ? "gotePiece" : "",
+              lastMove?.to.x === x && lastMove.to.y === y ? "lastDestination" : "",
               focusSquares.some(p=>p.x===x&&p.y===y)?"studyFocus":"",
               guideMove?.from?.x===x&&guideMove.from.y===y?"studyFrom":"",
               guideMove?.to.x===x&&guideMove.to.y===y?"studyTo":""
@@ -93,12 +99,12 @@ export function Board({
         )}
         {guideMove?.from&&<svg className="studyArrow" viewBox="0 0 9 9" aria-hidden="true">
           <defs><marker id="study-arrowhead" markerWidth="4" markerHeight="4" refX="2.7" refY="1.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L3 1.5 L0 3 Z" fill="#176b58"/></marker></defs>
-          <line x1={guideMove.from.x+.5} y1={guideMove.from.y+.5} x2={guideMove.to.x+.5} y2={guideMove.to.y+.5} stroke="#176b58" strokeWidth=".12" strokeLinecap="round" markerEnd="url(#study-arrowhead)" opacity=".87"/>
+          <line x1={displayIndex(guideMove.from.x)+.5} y1={displayIndex(guideMove.from.y)+.5} x2={displayIndex(guideMove.to.x)+.5} y2={displayIndex(guideMove.to.y)+.5} stroke="#176b58" strokeWidth=".12" strokeLinecap="round" markerEnd="url(#study-arrowhead)" opacity=".87"/>
         </svg>}
       </div>
       <div className="rankLabels">
-        {"一二三四五六七八九".split("").map((rank) => (
-          <span key={rank}>{rank}</span>
+        {"一二三四五六七八九".split("").map((rank, index) => (
+          <span key={rank}>{"一二三四五六七八九"[displayIndex(index)]}</span>
         ))}
       </div>
     </div>

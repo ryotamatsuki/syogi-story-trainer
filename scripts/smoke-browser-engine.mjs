@@ -28,7 +28,7 @@ async function firstMove(page) {
 async function expectReply(page, source, plies) {
   await page.waitForFunction(({ source, plies }) => (
     document.querySelectorAll(".moveList li").length === plies &&
-    document.querySelector(".statusPanel")?.textContent?.includes(source)
+    document.querySelector(".boardColumn [role=status]:not([data-engine-phase])")?.textContent?.includes(source)
   ), { source, plies }, { timeout });
 }
 
@@ -83,6 +83,7 @@ try {
     await failed.page.getByRole("button", { name: "再試行", exact: true }).click();
     await failed.page.locator('[data-engine-phase="ready"]').waitFor({ timeout });
     await failed.page.getByRole("button", { name: "新しい対局", exact: true }).click();
+    await failed.page.getByRole("button", { name: "対局開始", exact: true }).click();
     await firstMove(failed.page);
     await expectReply(failed.page, "やねうら王 Wasm が指しました。", 2);
     assert.equal(failed.requests.filter(url => url.includes("engine-worker.js")).length, 2);
