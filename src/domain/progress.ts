@@ -36,8 +36,8 @@ export function writeJson<T>(key: string, value: T) {
   window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: { key } }));
 }
 
-export function recordGameResult(result: string | undefined, moveCount: number) {
-  if (!result) return;
+export function recordGameResult(result: string, moveCount: number, player?: string, noMoveWinner?: string) {
+  if (!result || !moveCount) return;
   const current = readJson<GameStats>(progressKeys.gameStats, {
     games: 0,
     wins: 0,
@@ -45,12 +45,15 @@ export function recordGameResult(result: string | undefined, moveCount: number) 
     resigns: 0,
     totalMoves: 0
   });
-  const isWin = result.includes("先手") || result.includes("後手");
+  // Human-vs-human games and repetitions don't identify a personal win.
+  const winner = result==="合法手なし" ? noMoveWinner : /^(先手|後手)の勝ち/.exec(result)?.[1];
+  const isWin = Boolean(player && winner===player);
+  const isLoss = Boolean(player && winner && winner!==player);
   const next: GameStats = {
     ...current,
     games: current.games + 1,
     wins: current.wins + (isWin ? 1 : 0),
-    losses: current.losses + (isWin ? 0 : 1),
+    losses: current.losses + (isLoss ? 1 : 0),
     resigns: current.resigns + (result.includes("投了") ? 1 : 0),
     totalMoves: current.totalMoves + moveCount,
     firstWinAt: current.firstWinAt ?? (isWin ? new Date().toISOString() : undefined),

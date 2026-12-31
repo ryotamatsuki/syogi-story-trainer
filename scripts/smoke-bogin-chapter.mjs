@@ -57,13 +57,13 @@ async function run(width) {
     await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:oldKey,value:oldStudy});
     await capture(page,width,"map");
     const start=performance.now();
-    await click(page,"里の門へ");
+    await click(page,width===430?"対局経験あり":"駒の動きから");
     if (width===390) {
       await move(page,"7g7f");
       await page.getByText(/合法手です/).waitFor();
       await click(page,"ヒント 0/3");
       await page.reload();
-      await click(page,"里の門へ");
+      await click(page,"駒の動きから");
       await page.getByRole("button",{name:"ヒント 1/3",exact:true}).waitFor();
     }
     for (const drill of d.chapterDrills) {
@@ -189,7 +189,7 @@ try {
     },d.chapterKey);
     const page=await context.newPage();
     await page.goto(base+"?mode=learn&course=bogin");
-    await click(page,"里の門へ");
+    await click(page,"駒の動きから");
     await page.getByRole("alert").filter({hasText:/進捗を保存できません/}).waitFor();
     await move(page,"2g2f");
     await click(page,"次へ進む");

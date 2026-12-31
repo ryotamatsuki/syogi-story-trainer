@@ -14,7 +14,7 @@ async function measure(page,temperature) {
   if (baseline) await page.evaluate(()=>localStorage.removeItem("syogi-story-trainer.bogin-study-v1"));
   const chapterStart=performance.now();
   await page.goto(url,{waitUntil:"domcontentloaded"});
-  await page.getByRole("button",{name:baseline?/^棒銀を組む/:"里の門へ"}).click();
+  await page.getByRole("button",{name:baseline?/^棒銀を組む/:"対局経験あり"}).click();
   const square=page.locator(".trainingBoard .square:not([aria-disabled=true])").last();
   await square.waitFor();
   const firstDrillMs=performance.now()-chapterStart;

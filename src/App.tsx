@@ -111,6 +111,19 @@ export default function App() {
     if (browserRuntime) void startBrowserEngine().catch(() => {});
   }, [browserRuntime]);
   const [notice, setNotice] = useState("");
+  const resultRecorded = useRef(false);
+  useEffect(() => {
+    if (!state.result || resultRecorded.current) return;
+    // Only commit statistics after React commits a game, never in a
+    // state updater that React may replay. A finished import is read-only.
+    resultRecorded.current=true;
+    try {
+      recordGameResult(state.result,state.history.length,playMode==="cpu"?colorLabels[humanColor]:undefined,
+        colorLabels[otherTurn(state.turn)]);
+    } catch {
+      setNotice("対局結果を保存できませんでした。この画面では棋譜を確認できます。");
+    }
+  },[state,playMode,humanColor]);
   const [sfenText, setSfenText] = useState("");
   const [returnToStory, setReturnToStory] = useState(false);
   const [boginFromStory,setBoginFromStory]=useState(false);
@@ -195,9 +208,8 @@ export default function App() {
         if (!result.move) {
           setState((current) => ({
             ...current,
-            result: `${colorLabels[humanColor]}の勝ち`
+            result: `${colorLabels[humanColor]}の勝ち（投了）`
           }));
-          recordGameResult(`${colorLabels[humanColor]}の勝ち`, state.history.length);
           return;
         }
         const move = result.move;
@@ -210,9 +222,7 @@ export default function App() {
           ) {
             return current;
           }
-          const next = applyMove(current, move);
-          if (next.result) recordGameResult(next.result, next.history.length);
-          return next;
+          return applyMove(current, move);
         });
         setNotice(result.message ?? "");
       })
@@ -245,7 +255,9 @@ export default function App() {
   const startNewGame = () => {
     const { mode, color, difficulty, handicap: configuredHandicap } = gameSetup;
     const settings = { ...engineSettings, handicap: configuredHandicap };
-    saveLocalEngineSettings(settings);
+    let saved = true;
+    try {saveLocalEngineSettings(settings);} catch {saved=false;}
+    resultRecorded.current=false;
     setEngineSettings(settings);
     setCpuDifficulty(difficulty);
     cpuRequestSeqRef.current += 1;
@@ -260,7 +272,7 @@ export default function App() {
     setSelectedSquare(null);
     setSelectedDrop(null);
     setPendingPromotion(null);
-    setNotice("");
+    setNotice(saved?"":"端末に設定を保存できませんでした。対局は続けられます。");
     setView("play");
   };
 
@@ -284,7 +296,6 @@ export default function App() {
       setPendingPromotion(null);
       setNotice("");
       if (next.result) {
-        recordGameResult(next.result, next.history.length);
         setView("review");
       }
     } catch (error) {
@@ -360,14 +371,8 @@ export default function App() {
   };
 
   const resign = () => {
-    setState((current) => {
-      const next = {
-        ...current,
-        result: `${colorLabels[otherTurn(current.turn)]}の勝ち（投了）`
-      };
-      recordGameResult(next.result, next.history.length);
-      return next;
-    });
+    if (state.result || isCpuTurn) return;
+    setState({...state,result:`${colorLabels[otherTurn(state.turn)]}の勝ち（投了）`});
     setView("review");
   };
 
@@ -382,6 +387,7 @@ export default function App() {
 
     try {
       const loaded = importGameFileContent(await file.text(), file.name);
+      resultRecorded.current = Boolean(loaded.result);
       cpuRequestSeqRef.current += 1;
       cpuInFlightRef.current = false;
       setCpuThinking(false);
@@ -406,6 +412,7 @@ export default function App() {
     }
     try {
       const loaded = importSfen(sfenText);
+      resultRecorded.current = Boolean(loaded.result);
       cpuRequestSeqRef.current += 1;
       cpuInFlightRef.current = false;
       setCpuThinking(false);

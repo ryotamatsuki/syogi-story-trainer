@@ -199,6 +199,7 @@ export function ReviewPanel({ state, engineSettings }: ReviewPanelProps) {
         <small>登録: {openingLines().map((line) => line.name).join(" / ")}</small>
       </div>
 
+      <p className="muted">形勢グラフは端末内の簡易評価です。短時間のエンジン解析とは尺度が異なります。</p>
       <EvaluationLineGraph scores={review.scores} />
 
       {review.trainingTarget && (
@@ -213,14 +214,14 @@ export function ReviewPanel({ state, engineSettings }: ReviewPanelProps) {
 
       <div className="reviewColumns">
         <ReviewList
-          title="よかった手"
+          title="手の狙いを振り返る"
           empty="大きな好手はまだありません。"
           kind="good"
           moves={review.goodMoves}
           tone={tone}
         />
         <ReviewList
-          title="もったいない手"
+          title="別の一手と比べる"
           empty="大きく崩れた手は見つかりませんでした。"
           kind="missed"
           moves={review.missedMoves}
@@ -265,7 +266,7 @@ function updateWeaknesses(review: GameReview) {
   const current = readJson<Record<string, number>>(progressKeys.weaknesses, {});
   const next = { ...current };
   for (const move of review.missedMoves) {
-    const key = move.openingNote ? "序盤定跡" : move.tags.includes("engine-missed") ? "読み比べ" : "駒損";
+    const key = move.openingNote ? "序盤定跡" : move.tags.includes("engine-missed") ? "読み比べ" : "候補の比較";
     next[key] = (next[key] ?? 0) + 1;
   }
   writeJson(progressKeys.weaknesses, next);
@@ -340,8 +341,8 @@ function MoveTable({ moves }: { moves: MoveReview[] }) {
                 {move.color} {move.label}
               </td>
               <td>{move.parentLabel}</td>
-              <td>{move.actualRank}</td>
-              <td>{move.bestGap}</td>
+              <td>{move.tags.includes("engine-unavailable")?"—":move.actualRank}</td>
+              <td>{move.tags.includes("engine-unavailable")?"—":move.bestGap}</td>
               <td>
                 {move.bestMove ? (
                   <>

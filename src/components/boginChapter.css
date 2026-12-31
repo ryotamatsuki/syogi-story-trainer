@@ -14,6 +14,8 @@
 
 .silverChapter p { margin: 0; line-height: 1.55; }
 .silverChapter .dojoBtn { min-height: 44px; }
+.silverChapter .boginTop { flex-wrap:wrap; }
+.silverChapter .boginTop>div { min-width:4.2em; }
 .silverChapter .dojoCard { background: var(--paper); border-color: var(--line); }
 .silverChapter .dojoBtn.primary { background: var(--pine); color: white; }
 .silverChapter .dojoBtn[aria-pressed="true"] { box-shadow: inset 0 -3px var(--pine); }
@@ -34,6 +36,30 @@
 .silverHero p { max-width: 23ch; }
 .silverHero img { width: 100%; max-height: 265px; object-fit: contain; }
 .silverHero .dojoBtn { margin-top: 13px; background: #f7e7be; color: #253c2f; border-color: #d5b77d; }
+.silverEntry { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+.silverChapter .silverHero .dojoBtn { margin:0; min-width:8em; padding-inline:14px; color:#18372f; background:#ffe6ab; }
+.silverChapter .silverHero .silverExperienced { color:#fff9ea; background:#143a35da; border-color:#f7e7beaa; }
+.silverChapter .silverHero .dojoBtn:hover { color:#132e28; background:white; }
+.silverHero p + .dojoBtn { margin-top:16px !important; }
+.silverNext { width:min(100%,36rem); display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.silverNext button { min-width:0; text-wrap:balance; }
+.silverInstruction { background:#fff5d3; border-inline-start:4px solid #a97428; padding:7px 11px; }
+.silverPrivacy { font-size:.85rem; color:#475d52; }
+.silverChapter summary { display:list-item; cursor:pointer; min-height:44px; padding:10px 0; }
+.silverChapter .dojoCard label { min-height:44px; align-items:center; }
+.silverChapter :is(button,summary,select):focus-visible { outline:3px solid #b67a13; outline-offset:2px; }
+.boginStudy .dojoSwitch button,.boginStudy .practiceControls button { min-height:44px; }
+.silverChapter .silverEnding { justify-items:center; gap:14px; }
+.silverEnding dl { max-width:32rem; margin:0; }
+.silverAward { display:flex; align-items:center; justify-content:center; gap:14px; text-align:start; flex-wrap:wrap; }
+.silverChapter .silverAward dl { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; margin-top:6px; font-size:.9rem; color:var(--pine); }
+.silverAward dd { font-weight:750; padding-inline-end:6px; }
+.silverEnding dl dt { font-weight:600; }
+.silverLedger { display:grid; gap:10px; width:min(100%,34rem); text-align:start; padding-block:1rem; border-block:1px solid #c5c2aa; }
+.silverLedger h2 { margin:0; font-family:"Yu Mincho",serif; color:#1c493a; }
+.silverLevel { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#e4eddc; border-radius:8px; padding:10px; }
+.silverLevel small { display:block; margin-top:4px; }
+.silverLevel button { flex-shrink:0; }
 .silverMap { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .silverMap button { min-width: 0; display: flex; text-align: start; align-items: center; gap: 7px; }
 .silverMap button span { display: grid; place-items: center; flex: 0 0 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid currentColor; }
@@ -58,17 +84,56 @@
 .silverEnding img { width: 105px; }
 .silverEnding dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; text-align: left; }
 .silverEnding dd { margin: 0; }
-.silverSkills { display: grid; width: min(100%, 28rem); gap: 4px; padding: 0; }
+.silverSkills { display: grid; width: min(100%, 28rem); gap: 4px; padding: 0; margin:0; }
 .silverSkills li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 7px 10px; background: #e7ebde; border-radius: 6px; text-align: start; }
 .silverProfileNote { padding: 10px; border-inline-start: 3px solid var(--pine); background: #e7ebde; }
-@media (max-height: 650px) and (orientation: landscape) {
-  .silverChapter .boginBoardArea { width: min(100%, 65dvh); margin-inline: auto; }
+/* Size the glyphs against the actual board, not the width of the window.
+   In a short landscape viewport the board occupies just one column. */
+.dojo .trainingBoard .boardGrid {
+  container-type:inline-size;
+  width:100%; aspect-ratio:1;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  grid-template-rows:repeat(9,minmax(0,1fr));
+}
+.dojo .trainingBoard .square { min-height:0; line-height:1; font-size:clamp(12px,4.8cqi,29px); }
+.dojo .trainingBoard .square span:not(.moveDot) { width:86%; height:88%; padding-top:6%; }
+.dojo .trainingBoard .fileLabels, .dojo .trainingBoard .rankLabels { font-size:clamp(11px,.82rem,15px); line-height:1; }
+.dojo .trainingBoard .handPiece:enabled { min-height:44px; }
+.dojo .trainingBoard .stand:has(.handPiece:enabled) .handGrid { grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); }
+.dojo .trainingBoard .handPiece { font-size:clamp(12px,.76rem,16px); }
+.dojo .trainingBoard .handPiece:enabled[aria-pressed="true"] { outline:2px solid var(--pine,#245c4b); }
+.silverChapter .silverHero .dojoBtn { min-width:min(8em,100%); }
+.silverChapter :is(.silverEntry,.silverEntry button,.silverLessonHeading,.silverTrial,.silverAward,.silverLevel,.silverLedger,.silverSkills,.silverChoices,.silverEnding,.silverNext,.silverHero>div) {
+  min-inline-size:0; overflow-wrap:anywhere;
+}
+.silverChapter :is(.silverLedger,.silverLevel) button { max-width:100%; }
+.silverChapter .silverLevel { flex-wrap:wrap; }
+@media (min-width:560px) and (max-width:1024px) and (max-height:550px) and (orientation:landscape) {
+  .appShell:has(.silverChapter.boginPlaying) :is(.topbar,.mobileNav,.mobileMore) { display:none; }
+  .appShell:has(.silverChapter.boginPlaying) .dojoMain { padding-block:5px; }
+  .silverChapter.boginPlaying {
+    display:grid; grid-template-columns:minmax(0,min(49%,max(280px,74dvh))) minmax(0,1fr);
+    align-items:start; align-content:start; gap:6px 14px;
+  }
+  .silverChapter.boginPlaying .boginPlayerLayout { display:contents; }
+  .silverChapter.boginPlaying .boginBoardArea { grid-column:1; grid-row:1 / span 7; position:sticky; top:4px; }
+  .silverChapter.boginPlaying > :not(.boginPlayerLayout), .silverChapter.boginPlaying .silverActions { grid-column:2; }
+  .silverChapter.boginPlaying .silverLessonHeading h1 { font-size:1.3rem; }
+  .silverChapter.boginPlaying .trainingBoard .stand { display:flex; gap:5px; align-items:center; padding:2px 4px; }
+  .silverChapter.boginPlaying .trainingBoard .standHeader { flex:0 0 38px; flex-direction:column; line-height:1; margin:0; }
+  .silverChapter.boginPlaying .trainingBoard .handGrid { flex:auto; min-width:0; }
+  .silverChapter.boginPlaying .turnPill { font-size:11px; padding:1px 3px; }
 }
 .silverBreakthrough { animation: silver-shine .45s ease-out; }
 @keyframes silver-shine { 30% { filter: drop-shadow(0 0 8px #ce9b38); } }
 .silverReduced .silverBreakthrough { animation: none; }
 
 @media (max-width: 700px) {
+  .silverEntry { display:grid; max-width:13rem; }
+  .silverHero { padding:18px; }
+  .silverNext { grid-template-columns:1fr; }
+  .silverChapter .silverEnding img { width:75px; }
+  .silverChapter .silverEnding dl { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
   .silverMap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .silverChapter .silverTrial { grid-template-columns: 1fr; }
   .silverTrial img { width: 125px; margin-inline: auto; }

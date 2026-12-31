@@ -165,14 +165,23 @@ export interface DojoProgress {
   version: 1;
   recall: Record<string, Recall>;
   guides: Partial<Record<CourseId, number>>;
+  creditedGames?: string[];
   personal: Task[];
   daily: Record<string,string[]>;
 }
 export const emptyProgress = (): DojoProgress => ({ version: 1, recall:{}, guides:{}, personal:[], daily:{} });
+export function creditGame(p:DojoProgress,course:CourseId,id:string):DojoProgress {
+  const credits=Array.isArray(p.creditedGames)?p.creditedGames:[];
+  if(credits.includes(id))return p;
+  return {...p,creditedGames:[id,...credits].slice(0,100),guides:{...p.guides,[course]:(p.guides[course]??0)+1}};
+}
 export function loadDojo(): DojoProgress {
   const p = readJson<DojoProgress>(DOJO_KEY,emptyProgress());
   const existing=p?.version === 1 && p.recall && p.guides && Array.isArray(p.personal) && p.daily ? p : emptyProgress();
-  return enrollChapterReviews(existing,restoreChapter(readJson(chapterKey,null)));
+  // The notebook only reads drill results. Replaying every certified game
+  // while advancing a single task would block the UI on mobile.
+  const drills=readJson<Partial<ChapterProgress>|null>(chapterKey,null)?.drills;
+  return enrollChapterReviews(existing,restoreChapter({drills}));
 }
 export function saveDojo(progress: DojoProgress) { writeJson(DOJO_KEY,progress); }
 const day = 86400000;

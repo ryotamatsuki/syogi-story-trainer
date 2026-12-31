@@ -1,4 +1,5 @@
 import { boginMoves } from "./bogin";
+import { Mastery, rankStatus, restoreMastery } from "./boginMastery";
 import { applyMove, GameState, generateLegalMoves, getPiece, Move, moveToUsi, parseUsiMove, usiToSquare } from "./shogi";
 
 export const chapterKey = "syogi-story-trainer.bogin-chapter-v1";
@@ -34,8 +35,8 @@ export const chapterDrills: Drill[] = [
   {id:"counter",name:"8筋の反撃",scene:3,moves:at("counter",14),goal:"相手が先にぶつけた歩に対応しよう。",answers:["8g8f"],strategy:"受ける",hints:["2筋と8筋のどちらが先に動いた？","8七の歩が8六の歩を取れる。"],reply:"8b8f",lesson:"相手が飛車で取り返したら、8七に持ち歩を打つ受けがある。"},
   {id:"block",name:"飛車の通り道",scene:4,moves:at("block",18),goal:"2三より手前に目を向け、飛車の利きを取り戻そう。",answers:["2h2f"],strategy:"待つ",hints:["2八の飛車と2四の銀の間を見よう。","2六の垂れ歩を取り除こう。"],reply:"8e8f",lesson:"銀の形が同じでも飛車が遮られれば攻めの条件は変わる。"},
   {id:"clear",name:"同じ銀、開いた道",scene:4,moves:at("breakthrough",18),goal:"今度は飛車の前が空いている。2三にいる歩へ対処しよう。",answers:["2d2c+","2d2c"],strategy:"攻める",hints:["前の局面と2六を比べよう。","2四の銀で2三の歩を取れる。"],reply:"3b2c",lesson:"2六が空いているので、銀を交換すれば飛車を通せる。"},
-  {id:"exam-defend",name:"旅人の盤・一",scene:5,moves:[...at("counter",14),"8g8f","8b8f","P*8g","8f8d","9g9f","8d8g+"],goal:examPrompt,answers:["7h8g"],strategy:"受ける",hints:["敵陣より先に、自陣に入った大駒を見よう。","7八の金が8七を守る。"],lesson:"金で侵入した龍を取れる。2筋を攻める前に、相手の即時の脅威を確認できた。"},
-  {id:"exam-attack",name:"旅人の盤・二",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:examPrompt,answers:["2f2c+","2f2c","1c2c"],strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で金を取れた。飛車が成れば斜め一升にも利く。",
+  {id:"exam-defend",name:"旅人の盤・一",scene:5,moves:[...at("counter",14),"8g8f","8b8f","P*8g","8f8d","9g9f","8d8g+"],goal:examPrompt,answers:["7h8g"],reply:"2b3c",strategy:"受ける",hints:["敵陣より先に、自陣に入った大駒を見よう。","7八の金が8七を守る。"],lesson:"金で侵入した龍を取れる。2筋を攻める前に、相手の即時の脅威を確認できた。"},
+  {id:"exam-attack",name:"旅人の盤・二",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:examPrompt,answers:["2f2c+","2f2c","1c2c"],reply:"8e8f",strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で金を取れた。飛車が成れば斜め一升にも利く。",
     lessonByAnswer:{"1c2c":"成銀で金を取り、飛車が後ろから成銀を支えた。同じ地点に二枚が利いていたから、取る駒を選べた。"}},
   {id:"exam-wait",name:"旅人の盤・三",scene:5,moves:[...at("hold",22),"5i6h","3a2b"],goal:examPrompt,answers:["4i5h","4i5i"],strategy:"待つ",hints:["銀の進出先と、玉のそばの金を比べよう。","3四の歩が狙う3五を避け、6八の玉に4九の金を近づけよう。"],reply:"5a4b",lesson:"銀を急いで前に出さず、金を玉の隣に寄せる。相手も玉を寄せたところで、次の仕掛けを見直せる。",
     lessonByAnswer:{"4i5i":"5九の金は斜め前の6八に利く。玉の後ろから支え、銀の前進は見送れた。"},
@@ -53,6 +54,10 @@ export type DrillRecord = {
   firstIndependent?: boolean;
 };
 export type ChapterProgress = {
+  mastery?: Mastery;
+  entry?: "first" | "experienced";
+  version?: 2;
+  legacyComplete?: boolean;
   cursor: number;
   drills: Record<string, DrillRecord>;
   practice: boolean;
@@ -82,10 +87,16 @@ export function restoreChapter(raw: unknown): ChapterProgress {
       strategy: item.strategy === drill.strategy ? item.strategy : undefined,
       solved,
       ...(solved && Number.isSafeInteger(item.solvedAt) && item.solvedAt! > 0 ? {solvedAt:item.solvedAt} : {}),
-      firstIndependent: Boolean(solved && drill.id !== "silver" && item.firstIndependent === true)
+      firstIndependent: Boolean(solved && drill.id !== "silver" && item.firstIndependent === true && !item.maxHint && !hint && !item.mistakes)
     };
   }
   return {
+    ...(saved.entry==="first"||saved.entry==="experienced"?{entry:saved.entry}:{}),
+    ...(saved.mastery?{mastery:restoreMastery(saved.mastery)}:{}),
+    ...(saved.version===2?{version:2 as const}:{}),
+    ...((saved.legacyComplete===true || (saved.version!==2 && !drills["exam-wait"]?.solved)) &&
+      saved.practice===true && saved.review===true && chapterDrills.every(d=>d.id==="exam-wait"||drills[d.id]?.solved)
+      ? {legacyComplete:true} : {}),
     cursor: Number.isInteger(saved.cursor) ? Math.max(0,Math.min(chapterDrills.length,saved.cursor!)) : 0,
     drills,
     practice: saved.practice === true,
@@ -103,13 +114,15 @@ export function chapterResults(progress: ChapterProgress) {
   const basic = chapterDrills.filter(d => d.scene <= 2 && d.id !== "silver");
   const basicIndependent = independent.filter(d => basic.includes(d)).length;
   // The original twelve drills still establish completion for existing saves.
-  const complete = chapterDrills.every(d=>d.id==="exam-wait"||progress.drills[d.id]?.solved) && progress.practice && progress.review;
+  const complete = chapterDrills.every(d=>(d.id==="exam-wait"&&progress.legacyComplete)||progress.drills[d.id]?.solved) && progress.practice && progress.review;
+  const basicFinished=basic.every(d=>progress.drills[d.id]?.solved);
+  const baseTitle = basicFinished && basic.length>=5 && basicIndependent / basic.length >= .8 ? "銀" :
+    progress.practice && chapterDrills.filter(d=>d.scene<=2).every(d=>progress.drills[d.id]?.solved) ? "銅" : null;
   return {
     solved, independent, review: chapterDrills.filter(d => !progress.drills[d.id]?.firstIndependent && d.id !== "silver"),
     percent: complete ? 100 : Math.floor(100 * (solved.length + Number(progress.practice) + Number(progress.review)) / (chapterDrills.length + 2)),
     complete, basicIndependent, basicTotal:basic.length,
-    title: basicIndependent / basic.length >= .8 ? "銀" :
-      progress.practice && chapterDrills.filter(d=>d.scene<=2).every(d=>progress.drills[d.id]?.solved) ? "銅" : null
+    title: complete && progress.mastery ? rankStatus(progress.mastery,baseTitle).title : baseTitle
   };
 }
 
@@ -117,7 +130,7 @@ export function answerDrill(drill: Drill, previous: DrillRecord, move: Move, now
   if (previous.solved || (drill.strategy && previous.strategy !== drill.strategy)) return previous;
   const usi = moveToUsi(move);
   if (!drill.answers.includes(usi)) return {...previous,attempted:true,mistakes:previous.mistakes+1};
-  return {...previous,attempted:true,solved:usi,solvedAt:now,firstIndependent:!previous.attempted && previous.hint === 0 && drill.id !== "silver"};
+  return {...previous,attempted:true,solved:usi,solvedAt:now,firstIndependent:!previous.attempted && !previous.mistakes && !previous.maxHint && previous.hint === 0 && drill.id !== "silver"};
 }
 
 export function showReply(state: GameState, usi: string, reply?: string): GameState {
