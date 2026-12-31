@@ -149,7 +149,7 @@ export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
         style={{ backgroundImage: `url(${assets[activeChapter.backgroundId]})` }}
       >
         <div>
-          <span className="eyebrow">Story Chapter {activeChapter.order}</span>
+          <span className="eyebrow">第{activeChapter.order}章</span>
           <h2>{activeChapter.title}</h2>
           <strong>{activeChapter.subtitle}</strong>
           <p>{activeChapter.summary}</p>
@@ -168,6 +168,12 @@ export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
         </div>
       )}
 
+      <button onClick={startChapterWork} className="storyPrimaryAction">
+            {activeChapter.requirements?.tsumeSolved !== undefined
+              ? "詰将棋道場へ"
+              : "章の教材を開く"}
+          </button>
+
       <div className="storyProgressPanel panel">
         <div>
           <div className="panelTitle">ストーリー進行</div>
@@ -182,11 +188,6 @@ export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
           ))}
         </div>
         <div className="toolbar">
-          <button onClick={startChapterWork} className="storyPrimaryAction">
-            {activeChapter.requirements?.tsumeSolved !== undefined
-              ? "詰将棋道場へ"
-              : "章の教材を開く"}
-          </button>
           <button onClick={completeActive} disabled={progress.completed[activeChapter.id]}>
             章を完了
           </button>

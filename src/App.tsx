@@ -111,6 +111,7 @@ export default function App() {
   }, [browserRuntime]);
   const [notice, setNotice] = useState("");
   const [sfenText, setSfenText] = useState("");
+  const [returnToStory, setReturnToStory] = useState(false);
   const [requestedLessonId, setRequestedLessonId] = useState<string | undefined>();
   const gameFileInputRef = useRef<HTMLInputElement | null>(null);
   const cpuInFlightRef = useRef(false);
@@ -475,7 +476,7 @@ export default function App() {
       {mobileMore&&<div className="mobileMore" role="group" aria-label="その他の機能">
         {([["story","従来のストーリー"],["lesson","解説教材"],["review","対局レビュー"],["analysis","検討"],["settings","設定"],["assets","アセット"]] as [View,string][]).map(([id,label])=><button key={id} onClick={()=>{setView(id);setMobileMore(false);}}>{label}</button>)}
       </div>}
-      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")}/></Suspense></main>}
+      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")} onOpenStory={()=>setView("story")}/></Suspense></main>}
 
       {view === "play" && (
         <main className="playLayout">
@@ -679,6 +680,7 @@ export default function App() {
 
       {view === "lesson" && (
         <main className="singleLayout">
+          {returnToStory && <button className="dojoBtn" onClick={() => { setReturnToStory(false); setView("story"); }}>物語に戻る</button>}
           <LessonPanel requestedLessonId={requestedLessonId} />
         </main>
       )}
@@ -687,16 +689,18 @@ export default function App() {
         <main className="singleLayout wideSingle">
           <StoryPanel
             onStartLesson={(lessonId) => {
+              setReturnToStory(true);
               setRequestedLessonId(lessonId);
               setView("lesson");
             }}
-            onStartTsume={() => setView("tsume")}
+            onStartTsume={() => { setReturnToStory(true); setView("tsume"); }}
           />
         </main>
       )}
 
       {view === "tsume" && (
         <main className="singleLayout wideSingle">
+          {returnToStory && <button className="dojoBtn" onClick={() => { setReturnToStory(false); setView("story"); }}>物語に戻る</button>}
           <TsumePanel />
         </main>
       )}

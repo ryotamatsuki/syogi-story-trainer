@@ -53,6 +53,14 @@ try{
   const context=await browser.newContext(ctxOptions),page=await context.newPage(),errors=[];
   page.on("pageerror",e=>errors.push(String(e)));
   await learn(page);await waitTitle(page,"学習道場");
+  await page.getByRole("button",{name:"物語を読む・続きから"}).click();
+  const story = page.locator(".storyLayout");
+  const chapter = await story.locator(".storyHero h2").textContent();
+  await noOverflow(page);
+  await story.getByRole("button",{name:"章の教材を開く"}).click();
+  await page.getByRole("button",{name:"物語に戻る",exact:true}).click();
+  assert.equal(await story.locator(".storyHero h2").textContent(),chapter);
+  await learn(page);await waitTitle(page,"学習道場");
   assert.equal(await page.locator(".dojoCourse").count(),4);
   await noOverflow(page);
   const c=d.courses[0];assert(await courseCard(page,d.courses[1]).getByRole("button",{name:"前の章を修得しよう"}).isDisabled());
@@ -63,7 +71,7 @@ try{
   await page.getByRole("button",{name:"ヒント 0/3"}).click();await page.locator(".dojoHint").waitFor();
   await move(page,d.pathTasks(c,"basic")[0].answers[0]);await page.locator(".dojoFeedback.solved").waitFor();
   await page.getByRole("button",{name:"次の問題",exact:true}).click();
-  await page.reload({waitUntil:"domcontentloaded"});await page.getByRole("button",{name:"再開する"}).click();
+  await page.reload({waitUntil:"domcontentloaded"});await page.getByRole("button",{name:"続きから",exact:true}).click();
   assert.equal((await getSession(page)).index,1);
   await solve(page,d.pathTasks(c,"basic"),1);
   await startPath(page,c,"branch");await solve(page,d.pathTasks(c,"branch"));

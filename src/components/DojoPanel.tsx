@@ -38,8 +38,8 @@ function loadSession():Session|null{
 }
 function findTask(id:string,p=loadDojo()):Task|undefined{return tasks.find(t=>t.id===id)??p.personal.find(t=>t.id===id);}
 
-export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson}:{
-  engineSettings:EngineSettings;reviewOnly?:boolean;onLegacyLesson:()=>void;
+export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpenStory}:{
+  engineSettings:EngineSettings;reviewOnly?:boolean;onLegacyLesson:()=>void;onOpenStory:()=>void;
 }){
   const [p,setP]=useState(loadDojo);
   const [session,setSession]=useState<Session|null>(null);
@@ -149,6 +149,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson}:{
         <div><span className="dojoEyebrow">今日の3問</span><h2>{dailyCount===3?"今日の稽古、達成！":"すきま時間に一手ずつ"}</h2><p>約3分 · {dailyCount}/3問</p><progress max={3} value={dailyCount}/></div>
         <button className="dojoBtn primary" onClick={()=>startQuiz(today.filter(t=>!(p.daily[day]??[]).includes(t.id)).length?today.filter(t=>!(p.daily[day]??[]).includes(t.id)):today,"今日の3問",day)}>{dailyCount===3?"もう一度":"挑戦する"}</button>
       </div>
+      <button className="dojoBtn dojoStoryEntry" onClick={onOpenStory}>物語を読む・続きから</button>
       <div className="dojoCard dojoDaily"><div><h2>戦法当てチャレンジ</h2><p>約1分 · 盤面から攻め方と囲いを見分ける</p></div><button className="dojoBtn" onClick={()=>{
         const c=courses[Math.floor(Math.random()*courses.length)];persist({type:"identify",courseId:c.id,wrong:false});window.scrollTo(0,0);
       }}>挑戦する</button></div>
