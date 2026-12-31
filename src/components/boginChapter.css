@@ -58,6 +58,12 @@
 .silverEnding img { width: 105px; }
 .silverEnding dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; text-align: left; }
 .silverEnding dd { margin: 0; }
+.silverSkills { display: grid; width: min(100%, 28rem); gap: 4px; padding: 0; }
+.silverSkills li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 7px 10px; background: #e7ebde; border-radius: 6px; text-align: start; }
+.silverProfileNote { padding: 10px; border-inline-start: 3px solid var(--pine); background: #e7ebde; }
+@media (max-height: 650px) and (orientation: landscape) {
+  .silverChapter .boginBoardArea { width: min(100%, 65dvh); margin-inline: auto; }
+}
 .silverBreakthrough { animation: silver-shine .45s ease-out; }
 @keyframes silver-shine { 30% { filter: drop-shadow(0 0 8px #ce9b38); } }
 .silverReduced .silverBreakthrough { animation: none; }

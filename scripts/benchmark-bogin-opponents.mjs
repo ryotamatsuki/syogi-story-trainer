@@ -9,7 +9,7 @@ try {
   const harness=new URL("/bogin-benchmark.html",process.env.BOGIN_DEV_URL??"http://127.0.0.1:5173/");
   await page.route(harness.href,route=>route.fulfill({contentType:"text/html",body:"<!doctype html><title>Bogin benchmark</title>"}));
   await page.goto(harness.href,{waitUntil:"domcontentloaded"});
-  const rows=await page.evaluate(async()=>{
+  const rows=await page.evaluate(async(expanded)=>{
     const model=await import("/src/domain/bogin.ts");
     const shogi=await import("/src/domain/shogi.ts");
     const dojo=await import("/src/domain/dojo.ts");
@@ -28,11 +28,13 @@ try {
     const reference=Array.from({length:20},(_,index)=>pool[Math.floor(index*(pool.length-1)/19)]);
     const unused=pool.filter(entry=>!reference.includes(entry));
     const holdout=Array.from({length:12},(_,index)=>unused[Math.floor(index*(unused.length-1)/11)]);
-    const selected=[...reference.map(entry=>({...entry,set:"reference"})),...holdout.map(entry=>({...entry,set:"holdout"}))];
+    const extra=unused.filter(entry=>!holdout.includes(entry)).slice(0,20);
+    const selected=[...reference.map(entry=>({...entry,set:"reference"})),...holdout.map(entry=>({...entry,set:"holdout"})),
+      ...(expanded?extra.map(entry=>({...entry,set:"additional"})):[])];
     const results=[];
     for(const {line,ply,state,sfen,set} of selected) {
       const start=performance.now();
-      const result=await engine.requestBestMove(state,{...engine.defaultEngineSettings,multiPV:3,moveTimeMs:500});
+      const result=await engine.requestBestMove(state,{...engine.defaultEngineSettings,multiPV:expanded?5:3,moveTimeMs:expanded?700:500});
       const original=dojo.legalAnswer(state,result.bestmove);
       if(!original||result.source!=="usi")throw new Error("USI result required for "+line+":"+ply);
       const row={line,ply,sfen,set,best:result.bestmove,source:result.source,elapsedMs:Math.round(performance.now()-start),lines:result.info??[],choices:{}};
@@ -49,12 +51,12 @@ try {
       results.push(row);
     }
     return results;
-  });
-  assert.equal(rows.length,32);
-  assert.equal(new Set(rows.map(row=>row.sfen.split(" ").slice(0,3).join(" "))).size,32);
+  },process.env.BOGIN_EXPANDED==="1");
+  assert(rows.length>=32);
+  assert.equal(new Set(rows.map(row=>row.sfen.split(" ").slice(0,3).join(" "))).size,rows.length);
   await mkdir("reports",{recursive:true});
-  await writeFile("reports/bogin-opponents.jsonl",rows.map(row=>JSON.stringify(row)).join("\n")+"\n");
-  for(const set of ["reference","holdout"]) for(const style of ["attack","defense","balanced"]) {
+  await writeFile("reports/bogin-opponents-"+(process.env.BOGIN_BATCH??0)+".jsonl",rows.map(row=>JSON.stringify(row)).join("\n")+"\n");
+  for(const set of new Set(rows.map(row=>row.set))) for(const style of ["attack","defense","balanced"]) {
     const group=rows.filter(row=>row.set===set);
     const choices=group.map(row=>row.choices[style]);
     assert(choices.every(move=>move.chosenScore>=move.originalScore));
@@ -63,28 +65,35 @@ try {
       featureAfter:choices.filter(move=>move.chosenScore>0).length}));
   }
   if(process.env.BOGIN_DIFFICULTY==="1") {
-    const games=await page.evaluate(async()=>{
+    const games=await page.evaluate(async(batch)=>{
       const shogi=await import("/src/domain/shogi.ts");
       const dojo=await import("/src/domain/dojo.ts");
       const model=await import("/src/domain/bogin.ts");
       const engine=await import("/src/engine/engineClient.ts");
       const profile=await import("/src/engine/boginOpponent.ts");
       const games=[];
-      for(const start of ["before","counter"]) for(const difficulty of ["intro","easy"]) for(const assigned of ["black","white"]){
-        let state=dojo.replayUsi(model.boginStart(start));
+      const starts=new Map();
+      for(const line of model.boginLines) for(let ply=12;ply<line.plies.length;ply+=4){
+        const moves=model.boginMoves(line.id,ply); const position=shogi.toSfen(dojo.replayUsi(moves)).split(" ").slice(0,3).join(" ");
+        if(!starts.has(position))starts.set(position,{start:line.id+":"+ply,moves});
+      }
+      const pool=[...starts.values()];
+      const fixed=Array.from({length:18},(_,i)=>pool[Math.floor(i*(pool.length-1)/17)]);
+      for(const {start,moves} of fixed.slice(batch*3,batch*3+3)) for(const [difficulty,opponent] of [["intro","normal"],["easy","normal"],["intro","easy"]]) for(const assigned of ["black","white"]){
+        let state=dojo.replayUsi(moves);
         const initial=shogi.toSfen(state);
         const log=[];
         let outcome="ply-cap";
-        for(let ply=0;ply<60;ply++){
+        for(let ply=0;ply<40;ply++){
           const side=state.turn;
-          const level=side===assigned?difficulty:"normal";
+          const level=side===assigned?difficulty:opponent;
           const then=performance.now();
           let move,source;
           if(level==="intro"){
             move=engine.chooseFallbackMove(state,{...engine.defaultEngineSettings,randomness:0});
             source="fallback";
           }else{
-            const result=await engine.requestBestMove(state,{...engine.defaultEngineSettings,moveTimeMs:80,multiPV:level==="easy"?3:1});
+            const result=await engine.requestBestMove(state,{...engine.defaultEngineSettings,moveTimeMs:40,multiPV:level==="easy"?3:1});
             source=result.source;
             if(source!=="usi"){outcome="engine-unavailable";break;}
             if(result.bestmove==="resign"){outcome=shogi.otherColor(side)+"-resignation";break;}
@@ -96,11 +105,11 @@ try {
           state=shogi.applyMove(state,move);
           if(state.result){outcome=state.result;break;}
         }
-        games.push({start,initial,difficulty,assigned,outcome,engineMoveTimeMs:80,cap:60,log});
+        games.push({start,initial,difficulty,opponent,assigned,outcome,engineMoveTimeMs:40,cap:40,log});
       }
       return games;
-    });
-    await writeFile("reports/bogin-difficulty.jsonl",games.map(game=>JSON.stringify(game)).join("\n")+"\n");
+    }, Number(process.env.BOGIN_BATCH??0));
+    await writeFile("reports/bogin-difficulty-batch-"+(process.env.BOGIN_BATCH??0)+".jsonl",games.map(game=>JSON.stringify(game)).join("\n")+"\n");
     console.log(JSON.stringify(games.map(({start,difficulty,assigned,outcome,log})=>({start,difficulty,assigned,outcome,plies:log.length}))));
   }
 } finally {

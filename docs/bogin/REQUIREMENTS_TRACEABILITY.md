@@ -1,5 +1,7 @@
 # 要件対応表
 
+今回の追加証拠は [通し試遊](GAMEPLAY_REVIEW.md)、[棋風・難度](OPPONENT_BENCHMARK.md)、[評価問題](ASSESSMENT_BANK.md)、[独立査読](INDEPENDENT_REVIEW_CHECKLIST.md)、[実機チェック](DEVICE_TEST_CHECKLIST.md)。G7は参加者12人以上の募集と7日追跡が必要で未受入。
+
 正本は [ゲーム品質80点達成ロードマップ](../../GAME_QUALITY_80_ROADMAP.md)。補助資料は [棒銀教材](../../BOGIN_MODEL_ROADMAP.md)、[視覚刷新](../../VISUAL_REFRESH_ROADMAP.md)、[スマホ学習](../../MOBILE_LEARNING_ROADMAP.md)。
 
 | 条項 | 実装・証跡 | フェーズ受入 |

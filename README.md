@@ -136,3 +136,4 @@ APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-en
 - [QA結果と画面証拠](docs/bogin/QA_REPORT.md) · [品質評価と独立査読項目](docs/bogin/QUALITY_SCORE.md) · [リリースノート](docs/bogin/RELEASE_NOTES.md)
 - [独立試遊と教材査読の手順](docs/bogin/PLAYTEST_PROTOCOL.md)
 - [応用試験の査読台帳](docs/bogin/EXAM_REVIEW.md)
+- [通し試遊の改善記録](docs/bogin/GAMEPLAY_REVIEW.md) · [対戦ベンチマーク](docs/bogin/OPPONENT_BENCHMARK.md) · [評価問題](docs/bogin/ASSESSMENT_BANK.md)

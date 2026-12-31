@@ -1,0 +1,322 @@
+[
+  {
+    "id": "D01",
+    "sfen": "8k/9/7s1/9/9/7R1/9/9/4K4 b - 1",
+    "skill": "飛車の成り込み",
+    "prompt": "飛車で駒を取り、敵陣で成れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2f2c+"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "飛車の筋が空き、着地点が成り区域にある。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E01",
+    "sfen": "8k/2g6/9/9/2R6/9/9/9/4K4 b - 1",
+    "skill": "飛車の成り込み",
+    "prompt": "飛車で駒を取り、敵陣で成れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7e7b+"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "飛車の筋が空き、着地点が成り区域にある。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D02",
+    "sfen": "8k/9/9/6p2/5S3/9/9/9/4K4 b - 1",
+    "skill": "斜めの進出",
+    "prompt": "銀を使って相手の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "4e3d"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "銀は斜めへ一升動ける。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E02",
+    "sfen": "8k/9/9/9/1g7/2S6/9/9/4K4 b - 1",
+    "skill": "斜めの進出",
+    "prompt": "銀を使って相手の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7f8e"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "銀は斜めへ一升動ける。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D03",
+    "sfen": "8k/9/9/4r4/9/9/1B7/9/4K4 b - 1",
+    "skill": "角の利き",
+    "prompt": "角で駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "8g5d"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "途中の升が空いており、角の斜線が通る。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E03",
+    "sfen": "8k/9/4s4/9/9/7B1/9/9/4K4 b - 1",
+    "skill": "角の利き",
+    "prompt": "角で駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2f5c"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "途中の升が空いており、角の斜線が通る。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D04",
+    "sfen": "8k/9/9/7s1/7P1/9/9/9/4K4 b - 1",
+    "skill": "歩による取り",
+    "prompt": "歩で相手の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2e2d"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩は正面の隣の駒を取る。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E04",
+    "sfen": "8k/9/9/9/9/3g5/3P5/9/4K4 b - 1",
+    "skill": "歩による取り",
+    "prompt": "歩で相手の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "6g6f"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩は正面の隣の駒を取る。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D05",
+    "sfen": "8k/9/9/9/9/7r1/6G2/9/4K4 b - 1",
+    "skill": "取り返し",
+    "prompt": "近くの金で敵の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "3g2f"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "金が前方に利き、相手の大駒を取れる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E05",
+    "sfen": "8k/9/9/9/9/2b6/2G6/9/4K4 b - 1",
+    "skill": "取り返し",
+    "prompt": "近くの金で敵の駒を取れるか。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7g7f"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "金が前方に利き、相手の大駒を取れる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D06",
+    "sfen": "4r3k/9/9/7B1/9/9/9/9/4K4 b - 1",
+    "skill": "王手への対応",
+    "prompt": "王手をかけた駒を取って玉を守る。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2d5a"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "王手をかけた駒を取れば、自玉への利きが消える。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E06",
+    "sfen": "8k/9/9/9/9/9/9/4r4/3GK4 b - 1",
+    "skill": "王手への対応",
+    "prompt": "王手をかけた駒を取って玉を守る。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "6i5h"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "王手をかけた駒を取れば、自玉への利きが消える。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D07",
+    "sfen": "8k/9/9/9/9/7p1/7R1/9/4K4 b - 1",
+    "skill": "放置できない反撃",
+    "prompt": "次に取られそうな大駒を安全な升へ。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2g3g"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩の正面の利きから大駒を外せる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E07",
+    "sfen": "8k/9/9/9/9/1p7/1B7/9/4K4 b - 1",
+    "skill": "放置できない反撃",
+    "prompt": "次に取られそうな大駒を安全な升へ。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "8g7h"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩の正面の利きから大駒を外せる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D08",
+    "sfen": "8k/9/7S1/9/9/7p1/9/7R1/4K4 b - 1",
+    "skill": "遮断への対応",
+    "prompt": "飛車と前線の間にいる駒を飛車で取る。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "2h2f"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "手前の駒が飛車の利きを遮っている。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E08",
+    "sfen": "8k/9/2P6/9/2g6/9/9/2R6/4K4 b - 1",
+    "skill": "遮断への対応",
+    "prompt": "飛車と前線の間にいる駒を飛車で取る。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7h7e"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "手前の駒が飛車の利きを遮っている。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D09",
+    "sfen": "8k/1s7/9/9/9/9/5G3/9/4K4 b - 1",
+    "skill": "玉に金を寄せる",
+    "prompt": "敵陣へ進む前に、金を玉の隣へ寄せる。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "4g4h"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "金を玉の隣に置くと玉の周りを支えられる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E09",
+    "sfen": "8k/9/7b1/9/9/9/9/2G6/4K4 b - 1",
+    "skill": "玉に金を寄せる",
+    "prompt": "敵陣へ進む前に、金を玉の隣へ寄せる。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7h6h"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "金を玉の隣に置くと玉の周りを支えられる。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "D10",
+    "sfen": "8k/9/9/9/6p2/6S2/9/9/4K4 b - 1",
+    "skill": "無理な前進を見送る",
+    "prompt": "銀を、相手の歩に取られない隣の升へ引く。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "3f2g"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩が次に取れる升から銀を外す。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  },
+  {
+    "id": "E10",
+    "sfen": "8k/9/9/2p6/2S6/9/9/9/4K4 b - 1",
+    "skill": "無理な前進を見送る",
+    "prompt": "銀を、相手の歩に取られない隣の升へ引く。",
+    "source": "内部作成の部分図",
+    "answers": [
+      "7e8f"
+    ],
+    "alternatives": "査読待ち",
+    "reason": "歩が次に取れる升から銀を外す。",
+    "responseNotes": "未規定・査読待ち",
+    "incorrectFeedback": "盤上の利きと設問の目標を確認",
+    "engine": "評価未使用",
+    "review": "未実施"
+  }
+]

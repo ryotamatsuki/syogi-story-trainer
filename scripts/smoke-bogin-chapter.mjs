@@ -82,7 +82,7 @@ async function run(width) {
         await page.getByText(/3五の銀を3四の歩で取られる/).waitFor();
         await click(page,"元の局面へ戻る");
       }
-      await move(page,drill.id==="open"?"2d2c":width===390&&drill.id==="exam-attack"?"2f2c":drill.answers[0]);
+      await move(page,drill.id==="open"?"2d2c":width===390&&drill.id==="exam-attack"?"1c2c":drill.answers[0]);
       await page.getByRole("button",{name:"次へ進む",exact:true}).waitFor();
       if (drill.id==="gate"&&width!==390) console.log(`Edge ${width}px first click through correct move ${Math.round(performance.now()-start)}ms`);
       if (drill.id==="open"&&width===390) {
@@ -130,6 +130,18 @@ async function run(width) {
     }
     const actual=await stored(page,sessionKey);
     await click(page,"感想戦へ進む");
+    if(width===390){
+      const link=page.getByRole("button",{name:/^関連稽古「/});
+      const title=(await link.innerText()).slice("関連稽古「".length,-1);
+      const task=d.chapterReviewTasks.find(item=>item.title===title);
+      assert(task);
+      await link.click();
+      await move(page,task.answers[0]);
+      await click(page,"稽古を完了");
+      await click(page,"学習道場に戻る");
+      await page.getByRole("heading",{name:"感想戦",exact:true}).waitFor();
+      assert.deepEqual(await stored(page,sessionKey),actual);
+    }
     await click(page,"この局面から指し直す");
     const initial=d.replayUsi(actual.moves.slice(0,actual.startLength));
     const first=d.generateLegalMoves(initial).find(candidate=>d.moveToUsi(candidate)!==actual.moves[actual.startLength]);

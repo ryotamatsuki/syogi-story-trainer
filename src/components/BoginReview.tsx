@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { candidateFeatures, legalAnswer, replayUsi } from "../domain/dojo";
+import { candidateFeatures, chapterReviewTasks, legalAnswer, replayUsi, Task } from "../domain/dojo";
 import { applyMove, describeMove, GameState, Move, moveToUsi, parseUsiMove } from "../domain/shogi";
 import { chooseFallbackMove, EngineSettings, engineLinesToCandidates, requestBestMove } from "../engine/engineClient";
 import { TrainingBoard } from "./TrainingBoard";
 
-export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onReviewNote,onComplete}:{
+export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onReviewNote,onPractice,onComplete}:{
   moves:string[];startLength:number;engineSettings:EngineSettings;onBack:()=>void;onRetry:()=>void;onReviewNote:()=>void;onComplete?:()=>void;
+  onPractice?:(task:Task)=>void;
 }){
   const own=useMemo(()=>Array.from({length:Math.max(0,moves.length-startLength)},(_,i)=>i+startLength).filter(i=>i%2===0),[moves,startLength]);
   const [index,setIndex]=useState(0),[view,setView]=useState<"before"|"actual"|"candidate"|"branch">("before");
@@ -23,6 +24,12 @@ export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onR
   const reply=moves[cursor+1]?parseUsiMove(moves[cursor+1]):undefined;
   const state=view==="branch"&&branch?branch.state:view==="candidate"&&candidate?applyMove(before,candidate):view==="actual"?(reply?applyMove(after,reply):after):before;
   const captured=actual&&reply&&actual.to.x===reply.to.x&&actual.to.y===reply.to.y;
+  const cue=reply?.to.x===1
+    ? {id:"counter",text:"相手は8筋へ指した。次の一手を決める前に、8筋で取られる駒があるか確かめよう。"}
+    : captured
+      ? {id:"block",text:"動かした駒が同じ升で取られた。交換後も飛車の道が通っているか、指し直して比べよう。"}
+      : {id:"push",text:"2筋の仕掛けを考えるなら、飛車と銀が同じ升に利くかを先に数えよう。"};
+  const practice=chapterReviewTasks.find(task=>task.id===`bogin:chapter:${cue.id}`);
   function select(i:number){token.current++;setIndex(i);setView("before");setBranch(undefined);setResult(null);setBusy(false);setError("");}
   function tryMove(move:Move) {
     if (moveToUsi(move)===moves[cursor]) {
@@ -59,7 +66,9 @@ export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onR
       <div className="boginTransport practiceControls"><button disabled={index===0} onClick={()=>select(index-1)}>前の手</button><button disabled={index>=own.length-1} onClick={()=>select(index+1)}>次の手</button></div>
       </div><div className="boginNotes"><div className="dojoCard"><h2>実戦で指した手</h2><p>{candidateFeatures(before,actual!)}</p>{reply&&<p>相手の応手：{describeMove(after,reply)}{captured?"（動かした駒を取られた。交換・犠牲の可能性も確認）":""}</p>}<button className="dojoBtn primary" disabled={busy} onClick={()=>void analyse()}>{busy?"探索中…":"AIの候補と比較"}</button>{error&&<p role="alert">{error}</p>}
         {result&&<div className="dojoFeedback solved"><strong>{result.source}：{result.label}</strong><p>{result.note}</p>{result.actualScore!==undefined&&result.candidateScore!==undefined?<p>今回の探索の評価（指し手側）：実戦手 {result.actualScore} ／候補手 {result.candidateScore}</p>:<p>実戦手と候補手の比較可能な評価値が未取得のため、評価差は表示しません。</p>}<button className="dojoBtn" onClick={()=>setView("candidate")}>候補手を盤面で見る</button></div>}
-        </div><div className="dojoCard"><h2>次の実戦で意識すること</h2><p>銀と飛車の利き、相手の8筋への反撃、玉の安全。攻めが通らなければ形を整え直す。</p></div></div></div>
+        </div><div className="dojoCard"><h2>次の実戦で意識すること</h2><p>{cue.text}</p>
+          {onPractice&&practice&&<button className="dojoBtn" onClick={()=>onPractice(practice)}>関連稽古「{practice.title}」</button>}
+        </div></div></div>
     </>:<p>まだ稽古で指した手がありません。</p>}
     {onComplete&&<button className="dojoBtn primary" disabled={!tried} onClick={onComplete}>感想戦を終えて章へ</button>}
     <div className="dojoSwitch"><button onClick={onRetry}>同じ局面から再挑戦</button><button onClick={onReviewNote}>復習ノートへ</button></div>

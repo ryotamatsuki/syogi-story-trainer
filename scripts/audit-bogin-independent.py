@@ -1,12 +1,13 @@
 """Compare the chapter's legal moves to python-shogi 1.1.1."""
 
 import json
+import sys
 from pathlib import Path
 
 import shogi
 
 
-rows = json.loads(Path(".tmp/bogin-content-audit.json").read_text(encoding="utf-8"))
+rows = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else ".tmp/bogin-content-audit.json").read_text(encoding="utf-8"))
 for row in rows:
     board = shogi.Board(row.get("sfen"))
     for usi in row["moves"]:

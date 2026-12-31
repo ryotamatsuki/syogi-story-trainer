@@ -13,6 +13,7 @@ type Drill = {
   answers: readonly string[];
   hints: [string, string];
   lesson: string;
+  lessonByAnswer?: Record<string,string>;
   strategy?: Strategy;
   reply?: string;
   counterexample?: { move: string; reply: string; explanation: string };
@@ -34,8 +35,10 @@ export const chapterDrills: Drill[] = [
   {id:"block",name:"飛車の通り道",scene:4,moves:at("block",18),goal:"2三より手前に目を向け、飛車の利きを取り戻そう。",answers:["2h2f"],strategy:"待つ",hints:["2八の飛車と2四の銀の間を見よう。","2六の垂れ歩を取り除こう。"],reply:"8e8f",lesson:"銀の形が同じでも飛車が遮られれば攻めの条件は変わる。"},
   {id:"clear",name:"同じ銀、開いた道",scene:4,moves:at("breakthrough",18),goal:"今度は飛車の前が空いている。2三にいる歩へ対処しよう。",answers:["2d2c+","2d2c"],strategy:"攻める",hints:["前の局面と2六を比べよう。","2四の銀で2三の歩を取れる。"],reply:"3b2c",lesson:"2六が空いているので、銀を交換すれば飛車を通せる。"},
   {id:"exam-defend",name:"旅人の盤・一",scene:5,moves:[...at("counter",14),"8g8f","8b8f","P*8g","8f8d","9g9f","8d8g+"],goal:examPrompt,answers:["7h8g"],strategy:"受ける",hints:["敵陣より先に、自陣に入った大駒を見よう。","7八の金が8七を守る。"],lesson:"金で侵入した龍を取れる。2筋を攻める前に、相手の即時の脅威を確認できた。"},
-  {id:"exam-attack",name:"旅人の盤・二",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:examPrompt,answers:["2f2c+","2f2c"],strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で金を取れた。飛車が成れば斜め一升にも利く。"},
-  {id:"exam-wait",name:"旅人の盤・三",scene:5,moves:[...at("hold",22),"5i6h","3a2b"],goal:examPrompt,answers:["4i5h"],strategy:"待つ",hints:["銀の進出先と、玉のそばの金を比べよう。","3四の歩が狙う3五を避け、6八の玉に4九の金を近づけよう。"],reply:"5a4b",lesson:"銀を急いで前に出さず、金を玉の隣に寄せる。相手も玉を寄せたところで、次の仕掛けを見直せる。",
+  {id:"exam-attack",name:"旅人の盤・二",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:examPrompt,answers:["2f2c+","2f2c","1c2c"],strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で金を取れた。飛車が成れば斜め一升にも利く。",
+    lessonByAnswer:{"1c2c":"成銀で金を取り、飛車が後ろから成銀を支えた。同じ地点に二枚が利いていたから、取る駒を選べた。"}},
+  {id:"exam-wait",name:"旅人の盤・三",scene:5,moves:[...at("hold",22),"5i6h","3a2b"],goal:examPrompt,answers:["4i5h","4i5i"],strategy:"待つ",hints:["銀の進出先と、玉のそばの金を比べよう。","3四の歩が狙う3五を避け、6八の玉に4九の金を近づけよう。"],reply:"5a4b",lesson:"銀を急いで前に出さず、金を玉の隣に寄せる。相手も玉を寄せたところで、次の仕掛けを見直せる。",
+    lessonByAnswer:{"4i5i":"5九の金は斜め前の6八に利く。玉の後ろから支え、銀の前進は見送れた。"},
     counterexample:{move:"3f3e",reply:"3d3e",explanation:"3五の銀を3四の歩で取られる。銀の行き先にある相手の利きを確認しよう。"}}
 ];
 

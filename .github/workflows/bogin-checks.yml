@@ -31,6 +31,8 @@ jobs:
           node scripts/test-bogin-domain.mjs
           node scripts/test-bogin-chapter.mjs
           python scripts/audit-bogin-independent.py
+          node scripts/audit-bogin-bank.mjs
+          python scripts/audit-bogin-independent.py .tmp/bogin-bank-audit.json
           node scripts/validate-learning-data.mjs
       - run: npm run build:pages
       - run: npx playwright install --with-deps chromium

@@ -14,7 +14,10 @@ export function boginStylePreference(state: GameState, move: Move, profile: Bogi
   if (profile === "attack") {
     const advances=move.from && (state.turn==="white"?move.to.y>move.from.y:move.to.y<move.from.y);
     const reachesFront=state.turn==="white"?move.to.y>=4:move.to.y<=4;
-    return Number(Boolean(advances && reachesFront && piece?.kind==="S"))*3+
+    const joinsAttack=advances&&reachesFront&&piece?.kind==="S"&&
+      generateLegalMoves(previewMove(state,move,state.turn),state.turn).some(next=>
+        next.from?.x===move.to.x&&next.from.y===move.to.y&&Boolean(getPiece(state.board,next.to)));
+    return Number(Boolean(joinsAttack))*3+
       Number(Boolean(getPiece(state.board,move.to)))*2+Number(Boolean(move.promote));
   }
   const protector=["G","S"].includes(piece?.kind??move.drop??"");
@@ -61,9 +64,13 @@ export function assessBoginReply(state: GameState, result: EngineMoveResult, pro
     if (candidate.scoreForMover===undefined) {excluded.score++;continue;}
     if (Math.abs(bestScore-candidate.scoreForMover)>100) {excluded.window++;continue;}
     const moved=candidate.move.from&&getPiece(state.board,candidate.move.from);
-    if ((moved?.kind==="R"||moved?.kind==="B") && !getPiece(state.board,candidate.move.to)) {
+    if (["R","B","G","S"].includes(moved?.kind??candidate.move.drop??"") && !getPiece(state.board,candidate.move.to)) {
       const after=previewMove(state,candidate.move,state.turn);
-      if (generateLegalMoves(after,after.turn).some(reply=>reply.to.x===candidate.move.to.x&&reply.to.y===candidate.move.to.y)) {
+      if (generateLegalMoves(after,after.turn).some(reply=>{
+        if(reply.to.x!==candidate.move.to.x||reply.to.y!==candidate.move.to.y)return false;
+        const taken=previewMove(after,reply,after.turn);
+        return !generateLegalMoves(taken,taken.turn).some(recapture=>recapture.to.x===reply.to.x&&recapture.to.y===reply.to.y);
+      })) {
         excluded.safety++;continue;
       }
     }
