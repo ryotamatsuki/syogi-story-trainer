@@ -87,13 +87,13 @@ async function initialize() {
 const engine = initialize();
 engine.catch((error) => self.postMessage({ type: "error", error: String(error) }));
 
-self.onmessage = async ({ data: { position, moveTimeMs, multiPV } }) => {
+self.onmessage = async ({ data: { position, moveTimeMs, multiPV, searchMove } }) => {
   try {
     const module = await engine;
     const lines = commandSession(module, (send, lines) => {
       send(`setoption name MultiPV value ${multiPV}`);
       send(position);
-      send(`go movetime ${moveTimeMs}`);
+      send(`go movetime ${moveTimeMs}${searchMove ? ` searchmoves ${searchMove}` : ""}`);
       if (!lines.some((line) => line.startsWith("bestmove "))) {
         throw new Error("やねうら王から指し手が返りませんでした。");
       }

@@ -1,10 +1,7 @@
 import {
-  Board,
   Color,
   GameState,
-  Hand,
   Move,
-  Piece,
   PieceKind,
   applyMove,
   exportGameJson,
@@ -12,6 +9,7 @@ import {
   importGameJson,
   initialState,
   moveToUsi,
+  parseSfenPosition,
   parseUsiMove,
   toSfen,
   usiToSquare
@@ -104,7 +102,7 @@ export function exportGameText(state: GameState, format: ExportFormat): string {
   if (format === "sfen") {
     const moves = state.history.map((record) => record.usi).join(" ");
     return moves.length > 0
-      ? `position startpos moves ${moves}\nsfen ${toSfen(state)}\n`
+      ? `position ${state.initialSfen ? `sfen ${state.initialSfen}` : "startpos"} moves ${moves}\n`
       : `sfen ${toSfen(state)}\n`;
   }
   if (format === "csa") return exportCsa(state);
@@ -128,7 +126,7 @@ export function downloadGameFile(state: GameState, format: ExportFormat) {
 }
 
 export function importSfen(text: string): GameState {
-  const normalized = text.trim();
+  const normalized = text.trim().split(/\r?\n/, 1)[0];
   if (normalized.startsWith("position startpos")) {
     const moves = normalized.split(/\s+moves\s+/)[1]?.trim().split(/\s+/) ?? [];
     return applyUsiMoves(initialState(), moves);
@@ -152,6 +150,10 @@ export function importCsa(text: string): GameState {
   let pendingComments: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
+    if (trimmed.startsWith("'SFEN ") && !state.history.length) {
+      state = parseSfenPosition(trimmed.slice(6));
+      continue;
+    }
     if (trimmed.startsWith("'")) {
       pendingComments.push(trimmed.slice(1).trim());
       continue;
@@ -183,6 +185,10 @@ export function importKif(text: string): GameState {
   let pendingComments: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
+    if (trimmed.startsWith("# SFEN ") && !state.history.length) {
+      state = parseSfenPosition(trimmed.slice(7));
+      continue;
+    }
     if (trimmed.startsWith("*") || trimmed.startsWith("#")) {
       pendingComments.push(trimmed.replace(/^[*#]\s?/, "").trim());
       continue;
@@ -196,63 +202,6 @@ export function importKif(text: string): GameState {
   return state;
 }
 
-function parseSfenPosition(sfen: string): GameState {
-  const [boardText, turnText, handsText = "-", moveNumberText = "1"] = sfen
-    .trim()
-    .split(/\s+/);
-  const rows = boardText.split("/");
-  if (rows.length !== 9) throw new Error("SFENの盤面が9段ではありません。");
-
-  const board: Board = rows.map((row) => {
-    const pieces: Array<Piece | null> = [];
-    let promoted = false;
-    for (const char of row) {
-      if (char === "+") {
-        promoted = true;
-        continue;
-      }
-      if (/\d/.test(char)) {
-        pieces.push(...Array.from({ length: Number(char) }, () => null));
-        continue;
-      }
-      const kind = char.toUpperCase() as PieceKind;
-      pieces.push({
-        kind,
-        color: char === char.toUpperCase() ? "black" : "white",
-        promoted
-      });
-      promoted = false;
-    }
-    if (pieces.length !== 9) throw new Error("SFENの段の長さが不正です。");
-    return pieces;
-  });
-
-  return {
-    board,
-    hands: parseSfenHands(handsText),
-    turn: turnText === "w" ? "white" : "black",
-    moveNumber: Number(moveNumberText) || 1,
-    history: []
-  };
-}
-
-function parseSfenHands(text: string): Record<Color, Hand> {
-  const hands: Record<Color, Hand> = { black: {}, white: {} };
-  if (!text || text === "-") return hands;
-  let countText = "";
-  for (const char of text) {
-    if (/\d/.test(char)) {
-      countText += char;
-      continue;
-    }
-    const count = countText ? Number(countText) : 1;
-    countText = "";
-    const kind = char.toUpperCase() as PieceKind;
-    const color: Color = char === char.toUpperCase() ? "black" : "white";
-    hands[color][kind] = (hands[color][kind] ?? 0) + count;
-  }
-  return hands;
-}
 
 function applyUsiMoves(state: GameState, moves: string[]): GameState {
   return moves
@@ -301,6 +250,7 @@ function parseKifMoveLine(state: GameState, line: string): Move | null {
 
 function exportKif(state: GameState): string {
   const lines = ["# Syogi Story Trainer KIF export"];
+  if (state.initialSfen) lines.push(`# SFEN ${state.initialSfen}`);
   state.history.forEach((record, index) => {
     const mark = record.color === "black" ? "▲" : "△";
     lines.push(`${index + 1} ${mark}${record.label} (${record.usi})`);
@@ -313,7 +263,26 @@ function exportKif(state: GameState): string {
 }
 
 function exportCsa(state: GameState): string {
-  const lines = ["V2.2", "N+Syogi Story Trainer", "N-Syogi Story Trainer", "PI"];
+  const lines = ["V2.2", "N+Syogi Story Trainer", "N-Syogi Story Trainer"];
+  if (state.initialSfen) {
+    const start = parseSfenPosition(state.initialSfen);
+    lines.push(`'SFEN ${state.initialSfen}`);
+    start.board.forEach((row, y) => {
+      const rank = row.map(piece => piece
+        ? `${piece.color === "black" ? "+" : "-"}${piece.promoted ? promotedCsaCode(piece.kind) : PIECE_TO_CSA[piece.kind]}`
+        : " * ").join("");
+      lines.push(`P${y + 1}${rank}`);
+    });
+    for (const color of ["black", "white"] as const) {
+      const holdings = Object.entries(start.hands[color]).map(([kind, count]) =>
+        `00${PIECE_TO_CSA[kind as PieceKind]}`.repeat(count)
+      ).join("");
+      if (holdings) lines.push(`P${color === "black" ? "+" : "-"}${holdings}`);
+    }
+    lines.push(start.turn === "black" ? "+" : "-");
+  } else {
+    lines.push("PI");
+  }
   for (const record of state.history) {
     const sign = record.color === "black" ? "+" : "-";
     lines.push(`${sign}${moveToCsa(record.move, record.piece)}`);

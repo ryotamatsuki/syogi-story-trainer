@@ -29,10 +29,12 @@ import {
   legalMovesForSquare,
   materialScore,
   pieceText,
+  toSfen,
   undoLastMove
 } from "./domain/shogi";
 import { downloadGameFile, importGameFileContent, importSfen } from "./domain/gameFormats";
-import { recordGameResult } from "./domain/progress";
+import { progressKeys, readJson, recordGameResult } from "./domain/progress";
+import { handicapOptions, startHandicapGame } from "./domain/handicap";
 import {
   EngineSettings,
   bestMoveResultToMove,
@@ -40,12 +42,15 @@ import {
   findEasyEngineMove,
   isEngineBridgeAvailable,
   loadLocalEngineSettings,
-  requestBestMove
+  requestBestMove,
+  saveLocalEngineSettings
 } from "./engine/engineClient";
 
 import { getBrowserEngineStatus, startBrowserEngine, subscribeBrowserEngine } from "./engine/browserEngine";
 
 const DojoPanel = lazy(() => import("./components/DojoPanel").then(m=>({default:m.DojoPanel})));
+const PlayCoach = lazy(() => import("./components/PlayCoach").then(m => ({ default: m.PlayCoach })));
+const EngineCoachReview = lazy(() => import("./components/EngineCoachReview").then(m => ({ default: m.EngineCoachReview })));
 
 type View =
   | "dojo"
@@ -79,6 +84,8 @@ export default function App() {
   const [state, setState] = useState(() => initialState());
   const [playMode, setPlayMode] = useState<PlayMode>("cpu");
   const [cpuDifficulty, setCpuDifficulty] = useState<CpuDifficulty>("normal");
+  const [coachEnabled, setCoachEnabled] = useState(false);
+  const [nextGameFocus, setNextGameFocus] = useState(() => readJson(progressKeys.nextGameFocus, ""));
   const [humanColor, setHumanColor] = useState<Color>("black");
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [selectedDrop, setSelectedDrop] = useState<PieceKind | null>(null);
@@ -99,6 +106,7 @@ export default function App() {
   const gameFileInputRef = useRef<HTMLInputElement | null>(null);
   const cpuInFlightRef = useRef(false);
   const cpuRequestSeqRef = useRef(0);
+  const openedReviewFor = useRef<GameState | undefined>(undefined);
 
   const guide = characters[0];
   const dialogue = state.result
@@ -120,6 +128,12 @@ export default function App() {
   const positionHint = useMemo(() => makePositionHint(state), [state]);
   const isCpuTurn =
     playMode === "cpu" && state.turn !== humanColor && !state.result;
+
+  useEffect(() => {
+    if (playMode !== "cpu" || !state.result || openedReviewFor.current === state) return;
+    openedReviewFor.current = state;
+    if (view === "play") setView("review");
+  }, [view, playMode, state]);
 
   useEffect(() => {
     if (!isCpuTurn || state.result || cpuInFlightRef.current) return;
@@ -203,9 +217,11 @@ export default function App() {
     cpuRequestSeqRef.current += 1;
     cpuInFlightRef.current = false;
     setCpuThinking(false);
-    setState(applyHandicap(initialState(), engineSettings.handicap, color));
+    const handicap = mode === "cpu" ? engineSettings.handicap : "none";
+    const player = handicap === "none" ? color : "black";
+    setState(startHandicapGame(handicap, player));
     setPlayMode(mode);
-    setHumanColor(color);
+    setHumanColor(player);
     setSelectedSquare(null);
     setSelectedDrop(null);
     setPendingPromotion(null);
@@ -458,6 +474,21 @@ export default function App() {
                 </button>
               </div>
               {playMode === "cpu" && (
+                <label className="playHandicap">
+                  手合割
+                  <select value={engineSettings.handicap} onChange={(event) => {
+                    const handicap = handicapOptions.find(([id]) => id === event.target.value)?.[0];
+                    if (!handicap) return;
+                    const settings = { ...engineSettings, handicap };
+                    saveLocalEngineSettings(settings);
+                    setEngineSettings(settings);
+                  }}>
+                    {handicapOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                  <small>「新しい対局」で反映。駒落ちは上手のCPUから指します。</small>
+                </label>
+              )}
+              {playMode === "cpu" && engineSettings.handicap === "none" && (
                 <div className="segmented">
                   <button
                     className={humanColor === "black" ? "active" : ""}
@@ -478,7 +509,7 @@ export default function App() {
                 <button onClick={handleUndo} disabled={!state.history.length}>
                   待った
                 </button>
-                <button onClick={resign} disabled={Boolean(state.result)}>
+                <button onClick={resign} disabled={cpuThinking || Boolean(state.result)}>
                   投了
                 </button>
                 <button onClick={() => downloadGameFile(state, "json")} disabled={!state.history.length}>
@@ -515,6 +546,9 @@ export default function App() {
 
           <section className="boardColumn">
             <button className="dojoEntry" onClick={()=>setView("dojo")}>定跡を学ぶ・学習道場へ</button>
+            {playMode === "cpu" && nextGameFocus && !state.result && (
+              <p className="engineStatus"><strong>今回の目標</strong>　{nextGameFocus}</p>
+            )}
             {playMode === "cpu" && (
               <fieldset className="cpuDifficulty" disabled={cpuThinking}
                 aria-describedby="cpu-difficulty-description">
@@ -568,6 +602,20 @@ export default function App() {
               selectedDrop={state.turn === "black" ? selectedDrop : null}
               onSelectDrop={handleSelectDrop}
             />
+            {playMode === "cpu" && (
+              <div className="playCoachControls">
+                <label>
+                  <input type="checkbox" checked={coachEnabled}
+                    onChange={(event) => setCoachEnabled(event.target.checked)} />
+                  対局コーチ
+                </label>
+              </div>
+            )}
+            {coachEnabled && playMode === "cpu" && state.turn === humanColor && !state.result && (
+              <Suspense fallback={null}>
+                <PlayCoach key={toSfen(state)} position={state} settings={engineSettings} prompt={positionHint} />
+              </Suspense>
+            )}
           </section>
 
           <aside className="rightRail">
@@ -582,7 +630,7 @@ export default function App() {
                   形勢: {lightweightScore === 0 ? "互角" : lightweightScore > 0 ? `先手 +${lightweightScore}` : `後手 +${Math.abs(lightweightScore)}`}
                 </p>
               )}
-              {engineSettings.showHintsDuringGame && <p>{positionHint}</p>}
+              {engineSettings.showHintsDuringGame && !(coachEnabled && playMode === "cpu") && <p>{positionHint}</p>}
             </div>
             <ReviewPanel state={state} engineSettings={engineSettings} />
           </aside>
@@ -615,6 +663,12 @@ export default function App() {
 
       {view === "review" && (
         <main className="singleLayout">
+          {playMode === "cpu" && state.result && state.history.some(record => record.color === humanColor) && (
+            <Suspense fallback={<p role="status">感想戦を準備中…</p>}>
+              <EngineCoachReview key={toSfen(state)} state={state} player={humanColor}
+                settings={engineSettings} onFocus={setNextGameFocus} />
+            </Suspense>
+          )}
           <ReviewPanel state={state} engineSettings={engineSettings} />
         </main>
       )}
@@ -660,46 +714,6 @@ export default function App() {
 
 function otherTurn(color: Color): Color {
   return color === "black" ? "white" : "black";
-}
-
-function applyHandicap(
-  state: GameState,
-  handicap: EngineSettings["handicap"],
-  humanColor: Color
-): GameState {
-  if (handicap === "none") return state;
-  const targetColor: Color = humanColor === "black" ? "white" : "black";
-  const next: GameState = {
-    ...state,
-    board: state.board.map((row) => row.map((piece) => (piece ? { ...piece } : null)))
-  };
-  const remove = (kind: PieceKind, fromRight = false) => {
-    for (let y = 0; y < next.board.length; y += 1) {
-      const xs = fromRight
-        ? [...next.board[y].keys()].reverse()
-        : [...next.board[y].keys()];
-      for (const x of xs) {
-        const piece = next.board[y][x];
-        if (piece?.color === targetColor && piece.kind === kind) {
-          next.board[y][x] = null;
-          return;
-        }
-      }
-    }
-  };
-  if (handicap === "rook" || handicap === "rook-bishop" || handicap === "six-piece") {
-    remove("R");
-  }
-  if (handicap === "bishop" || handicap === "rook-bishop" || handicap === "six-piece") {
-    remove("B");
-  }
-  if (handicap === "six-piece") {
-    remove("L");
-    remove("L", true);
-    remove("N");
-    remove("N", true);
-  }
-  return next;
 }
 
 function makePositionHint(state: GameState): string {

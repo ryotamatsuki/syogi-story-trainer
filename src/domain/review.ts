@@ -54,8 +54,8 @@ export interface GameReview {
   trainingTarget?: MoveReview;
 }
 
-export function buildReview(history: MoveRecord[]): GameReview {
-  let cursor: GameState = initialState();
+export function buildReview(history: MoveRecord[], start = initialState()): GameReview {
+  let cursor: GameState = start;
   const reviews: MoveReview[] = [];
   const scores: number[] = [evaluatePosition(cursor)];
 

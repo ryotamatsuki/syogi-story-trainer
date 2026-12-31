@@ -12,6 +12,7 @@ import {
   applyMove,
   colorLabels,
   describeMove,
+  getGameStart,
   moveToUsi,
   replay
 } from "../domain/shogi";
@@ -57,8 +58,8 @@ export function AnalysisPanel({
   }, [state.history.length]);
 
   const baseState = useMemo(
-    () => replay(state.history.slice(0, ply)),
-    [ply, state.history]
+    () => replay(state.history.slice(0, ply), getGameStart(state)),
+    [ply, state]
   );
 
   const variation = useMemo(() => {
@@ -110,7 +111,8 @@ export function AnalysisPanel({
         moves,
         engineSettings,
         Math.max(300, Math.min(engineSettings.moveTimeMs, 1200)),
-        Math.max(3, engineSettings.multiPV)
+        Math.max(3, engineSettings.multiPV),
+        state.initialSfen
       );
       const candidates = engineLinesToCandidates(variation.state, result);
       setEngineCandidates(candidates);

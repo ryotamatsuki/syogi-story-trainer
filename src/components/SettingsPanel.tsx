@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { handicapOptions } from "../domain/handicap";
 import presets from "../data/engine-presets.json";
 import releaseManifest from "../data/release-manifest.json";
 import {
@@ -264,11 +265,7 @@ export function SettingsPanel({
               update("handicap", event.target.value as EngineSettings["handicap"])
             }
           >
-            <option value="none">平手</option>
-            <option value="rook">飛車落ち</option>
-            <option value="bishop">角落ち</option>
-            <option value="rook-bishop">二枚落ち</option>
-            <option value="six-piece">六枚落ち</option>
+            {handicapOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         <label className="settingsCheckbox">

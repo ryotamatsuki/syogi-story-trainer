@@ -7,7 +7,8 @@ export const progressKeys = {
   gameStats: "syogi-story-trainer.game-stats",
   reviewTsume: "syogi-story-trainer.review-tsume",
   reviewArchive: "syogi-story-trainer.review-archive",
-  weaknesses: "syogi-story-trainer.weaknesses"
+  weaknesses: "syogi-story-trainer.weaknesses",
+  nextGameFocus: "syogi-story-trainer.next-game-focus"
 } as const;
 
 export interface GameStats {

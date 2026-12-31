@@ -39,6 +39,7 @@ export interface GameState {
   moveNumber: number;
   history: MoveRecord[];
   result?: string;
+  initialSfen?: string;
 }
 
 const BOARD_SIZE = 9;
@@ -114,6 +115,7 @@ export function cloneState(state: GameState): GameState {
     },
     turn: state.turn,
     moveNumber: state.moveNumber,
+    initialSfen: state.initialSfen,
     history: state.history.map((record) => ({
       ...record,
       move: {
@@ -612,13 +614,17 @@ export function canUndo(state: GameState): boolean {
   return state.history.length > 0;
 }
 
-export function replay(moves: MoveRecord[]): GameState {
-  return moves.reduce((state, record) => applyMove(state, record.move), initialState());
+export function getGameStart(state: GameState): GameState {
+  return state.initialSfen ? parseSfenPosition(state.initialSfen) : initialState();
+}
+
+export function replay(moves: MoveRecord[], start = initialState()): GameState {
+  return moves.reduce((state, record) => applyMove(state, record.move), start);
 }
 
 export function undoLastMove(state: GameState, count = 1): GameState {
   const keep = state.history.slice(0, Math.max(0, state.history.length - count));
-  return replay(keep);
+  return replay(keep, getGameStart(state));
 }
 
 export function toSfen(state: GameState): string {
@@ -664,9 +670,68 @@ function handsToSfen(hands: Record<Color, Hand>): string {
   return parts.length > 0 ? parts.join("") : "-";
 }
 
+export function parseSfenPosition(sfen: string): GameState {
+  const [boardText, turnText, handsText = "-", moveNumberText = "1"] = sfen
+    .trim()
+    .split(/\s+/);
+  const rows = boardText.split("/");
+  if (rows.length !== 9) throw new Error("SFENの盤面が9段ではありません。");
+
+  const board: Board = rows.map((row) => {
+    const pieces: Array<Piece | null> = [];
+    let promoted = false;
+    for (const char of row) {
+      if (char === "+") {
+        promoted = true;
+        continue;
+      }
+      if (/\d/.test(char)) {
+        pieces.push(...Array.from({ length: Number(char) }, () => null));
+        continue;
+      }
+      const kind = char.toUpperCase() as PieceKind;
+      pieces.push({
+        kind,
+        color: char === char.toUpperCase() ? "black" : "white",
+        promoted
+      });
+      promoted = false;
+    }
+    if (pieces.length !== 9) throw new Error("SFENの段の長さが不正です。");
+    return pieces;
+  });
+
+  const state: GameState = {
+    board,
+    hands: parseSfenHands(handsText),
+    turn: turnText === "w" ? "white" : "black",
+    moveNumber: Number(moveNumberText) || 1,
+    history: []
+  };
+  return { ...state, initialSfen: toSfen(state) };
+}
+
+function parseSfenHands(text: string): Record<Color, Hand> {
+  const hands: Record<Color, Hand> = { black: {}, white: {} };
+  if (!text || text === "-") return hands;
+  let countText = "";
+  for (const char of text) {
+    if (/\d/.test(char)) {
+      countText += char;
+      continue;
+    }
+    const count = countText ? Number(countText) : 1;
+    countText = "";
+    const kind = char.toUpperCase() as PieceKind;
+    const color: Color = char === char.toUpperCase() ? "black" : "white";
+    hands[color][kind] = (hands[color][kind] ?? 0) + count;
+  }
+  return hands;
+}
+
 export function exportGameJson(state: GameState) {
   return {
-    startedFrom: "startpos",
+    startedFrom: state.initialSfen ?? "startpos",
     sfen: toSfen(state),
     result: state.result ?? null,
     moves: state.history.map((record, index) => ({
@@ -686,11 +751,14 @@ export function importGameJson(payload: unknown): GameState {
     throw new Error("棋譜JSONの形式が正しくありません。");
   }
 
-  const data = payload as { moves?: unknown; result?: unknown };
+  const data = payload as { moves?: unknown; result?: unknown; startedFrom?: unknown };
   if (!Array.isArray(data.moves)) {
     throw new Error("棋譜JSONにmoves配列が見つかりません。");
   }
 
+  const start = typeof data.startedFrom === "string" && data.startedFrom !== "startpos"
+    ? parseSfenPosition(data.startedFrom)
+    : initialState();
   const imported = data.moves.reduce((cursor, entry, index) => {
     const usi =
       typeof entry === "string"
@@ -720,7 +788,7 @@ export function importGameJson(payload: unknown): GameState {
     } catch {
       throw new Error(`${index + 1}手目 ${usi} が合法手として読み込めません。`);
     }
-  }, initialState());
+  }, start);
 
   if (typeof data.result === "string" && data.result.length > 0) {
     return { ...imported, result: data.result };

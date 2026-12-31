@@ -44,6 +44,7 @@ struct EngineLine {
     mate: Option<i32>,
     pv: Option<Vec<String>>,
     multipv: Option<u32>,
+    bound: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -125,14 +126,31 @@ fn get_bestmove(
     settings: EngineSettings,
     moves: Vec<String>,
     move_time_ms: Option<u64>,
+    position_sfen: Option<String>,
+    search_move: Option<String>,
 ) -> Result<EngineMoveResult, String> {
+    if let Some(sfen) = position_sfen.as_deref() {
+        if !sfen.bytes().all(|c| b"PLNSGBRKplnsgbrk0123456789+/ bw-".contains(&c))
+            || sfen.split(' ').count() != 4
+        {
+            return Err("SFENの形式が正しくありません。".into());
+        }
+    }
+    if let Some(mv) = search_move.as_deref() {
+        if !(4..=5).contains(&mv.len())
+            || !mv.bytes().all(|c| b"123456789abcdefghiPLNSGBR*+".contains(&c))
+        {
+            return Err("解析する指し手の形式が正しくありません。".into());
+        }
+    }
     let settings = normalize_settings(&settings);
     validate_settings(&settings, true)
         .filter(|result| !result.ok)
         .map(|result| format!("{} {}", result.message, result.details.join(" ")))
         .map_or(Ok(()), Err)?;
 
-    run_engine_bestmove(&settings, &moves, move_time_ms.unwrap_or(settings.move_time_ms))
+    run_engine_bestmove(&settings, &moves, move_time_ms.unwrap_or(settings.move_time_ms),
+        position_sfen.as_deref(), search_move.as_deref())
         .map_err(|error| error.to_user_message())
 }
 
@@ -320,13 +338,15 @@ fn eval_nn_path(settings: &EngineSettings) -> PathBuf {
 }
 
 fn run_engine_probe(settings: &EngineSettings, move_time_ms: u64) -> Result<EngineMoveResult, EngineError> {
-    run_engine_bestmove(settings, &[], move_time_ms)
+    run_engine_bestmove(settings, &[], move_time_ms, None, None)
 }
 
 fn run_engine_bestmove(
     settings: &EngineSettings,
     moves: &[String],
     move_time_ms: u64,
+    position_sfen: Option<&str>,
+    search_move: Option<&str>,
 ) -> Result<EngineMoveResult, EngineError> {
     let mut session = EngineSession::start(settings)?;
     session.send("usi")?;
@@ -347,12 +367,16 @@ fn run_engine_bestmove(
     session.send("isready")?;
     session.wait_for("readyok", Duration::from_secs(45))?;
     session.send("usinewgame")?;
-    if moves.is_empty() {
+    if let Some(sfen) = position_sfen {
+        let suffix = if moves.is_empty() { String::new() } else { format!(" moves {}", moves.join(" ")) };
+        session.send(&format!("position sfen {}{}", sfen, suffix))?;
+    } else if moves.is_empty() {
         session.send("position startpos")?;
     } else {
         session.send(&format!("position startpos moves {}", moves.join(" ")))?;
     }
-    session.send(&format!("go movetime {}", move_time_ms.clamp(100, 30_000)))?;
+    let search_moves = search_move.map_or_else(String::new, |mv| format!(" searchmoves {}", mv));
+    session.send(&format!("go movetime {}{}", move_time_ms.clamp(100, 30_000), search_moves))?;
     let lines = match session.wait_until_bestmove(Duration::from_secs(30)) {
         Ok(lines) => lines,
         Err(error) => {
@@ -527,6 +551,7 @@ fn parse_info_line(line: &str) -> Option<EngineLine> {
         mate: None,
         pv: None,
         multipv: None,
+        bound: false,
     };
 
     let mut index = 0;
@@ -555,6 +580,10 @@ fn parse_info_line(line: &str) -> Option<EngineLine> {
             "pv" => {
                 parsed.pv = Some(parts[index + 1..].iter().map(|value| value.to_string()).collect());
                 break;
+            }
+            "lowerbound" | "upperbound" => {
+                parsed.bound = true;
+                index += 1;
             }
             _ => index += 1,
         }

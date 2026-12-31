@@ -11,6 +11,7 @@ import {
   toSfen
 } from "../domain/shogi";
 import { searchBrowserEngine, testBrowserEngine } from "./browserEngine";
+import type { Handicap } from "../domain/handicap";
 
 export interface EngineSettings {
   enginePath: string;
@@ -24,7 +25,7 @@ export interface EngineSettings {
   randomness: number;
   ponder: boolean;
   characterStyle: "balanced" | "attack" | "defense";
-  handicap: "none" | "rook" | "bishop" | "rook-bishop" | "six-piece";
+  handicap: Handicap;
   lightweightEval: boolean;
   showHintsDuringGame: boolean;
   showEvalDuringGame: boolean;
@@ -46,6 +47,7 @@ export interface EngineLine {
   mate?: number;
   pv?: string[];
   multipv?: number;
+  bound?: boolean;
 }
 
 export interface EngineMoveResult {
@@ -185,7 +187,8 @@ export async function requestBestMove(
       const result = await invokeTauri<EngineMoveResult>("get_bestmove", {
         settings,
         moves,
-        moveTimeMs
+        moveTimeMs,
+        positionSfen: state.initialSfen
       });
       return {
         ...result,
@@ -227,11 +230,35 @@ export async function requestBestMove(
   };
 }
 
+export async function analyzeGamePosition(
+  state: GameState,
+  settings: EngineSettings,
+  moveTimeMs: number,
+  searchMove?: string
+): Promise<EngineMoveResult> {
+  if (searchMove && !generateLegalMoves(state).some(move => moveToUsi(move) === searchMove)) {
+    throw new Error("解析対象の指し手が合法手ではありません。");
+  }
+  const sfen = toSfen(state);
+  if (isTauriRuntime()) {
+    if (!settings.enginePath.trim()) throw new Error("設定でやねうら王を指定してください。");
+    return invokeTauri<EngineMoveResult>("get_bestmove", {
+      settings: { ...settings, multiPV: 1 },
+      moves: [],
+      positionSfen: sfen,
+      searchMove,
+      moveTimeMs
+    });
+  }
+  return searchBrowserEngine(`position sfen ${sfen}`, moveTimeMs, 1, undefined, searchMove);
+}
+
 export async function requestEngineAnalysis(
   moves: string[],
   settings: EngineSettings,
   moveTimeMs = Math.max(250, Math.min(settings.moveTimeMs, 1200)),
-  minimumMultiPV = 3
+  minimumMultiPV = 3,
+  initialSfen?: string
 ): Promise<EngineMoveResult> {
   const analysisSettings: EngineSettings = {
     ...settings,
@@ -242,7 +269,8 @@ export async function requestEngineAnalysis(
     const result = await invokeTauri<EngineMoveResult>("get_bestmove", {
       settings: analysisSettings,
       moves,
-      moveTimeMs
+      moveTimeMs,
+      positionSfen: initialSfen
     });
     return {
       ...result,
@@ -254,7 +282,8 @@ export async function requestEngineAnalysis(
     if (!moves.every((move) => /^(?:[1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i])$/.test(move))) {
       throw new Error("棋譜に不正な指し手が含まれています。");
     }
-    const position = moves.length ? `position startpos moves ${moves.join(" ")}` : "position startpos";
+    const base = initialSfen ? `sfen ${initialSfen}` : "startpos";
+    const position = `position ${base}${moves.length ? ` moves ${moves.join(" ")}` : ""}`;
     return searchBrowserEngine(position, moveTimeMs, analysisSettings.multiPV);
   }
 

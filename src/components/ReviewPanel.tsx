@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GameReview, MoveReview, ReviewTone, buildReview } from "../domain/review";
-import { GameState } from "../domain/shogi";
+import { GameState, getGameStart } from "../domain/shogi";
 import { detectStrategy, matchOpening, openingLines } from "../domain/openingBook";
 import { progressKeys, readJson, writeJson } from "../domain/progress";
 import { EngineSettings } from "../engine/engineClient";
@@ -20,7 +20,7 @@ export function ReviewPanel({ state, engineSettings }: ReviewPanelProps) {
   const [longAnalysis, setLongAnalysis] = useState(false);
   const [jobLog, setJobLog] = useState<Array<{ id: string; label: string; status: string }>>([]);
   const cancelReviewRef = useRef(false);
-  const localReview = useMemo(() => buildReview(state.history), [state.history]);
+  const localReview = useMemo(() => buildReview(state.history, getGameStart(state)), [state]);
   const review = engineReview ?? localReview;
   const openingMatch = useMemo(() => matchOpening(state.history), [state.history]);
   const strategy = useMemo(() => detectStrategy(state.history), [state.history]);
@@ -62,7 +62,8 @@ export function ReviewPanel({ state, engineSettings }: ReviewPanelProps) {
             )
           );
         },
-        () => cancelReviewRef.current
+        () => cancelReviewRef.current,
+        getGameStart(state)
       );
       setEngineReview(nextReview);
       archiveReview(nextReview, state);

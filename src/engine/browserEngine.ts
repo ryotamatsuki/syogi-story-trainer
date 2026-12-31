@@ -63,7 +63,7 @@ export function startBrowserEngine(retry = false): Promise<Worker> {
     };
     try {
       // Query flag distinguishes this protocol from a cached older Worker.
-      active = new Worker(`${import.meta.env.BASE_URL}yaneuraou/engine-worker.js?v=2&packed=${import.meta.env.MODE === "pages" ? 1 : 0}`);
+      active = new Worker(`${import.meta.env.BASE_URL}yaneuraou/engine-worker.js?v=3&packed=${import.meta.env.MODE === "pages" ? 1 : 0}`);
       worker = active;
       timeout = setTimeout(() => fail("やねうら王 Wasm の起動がタイムアウトしました。"), 45_000);
       active.onerror = ({ message }) => fail(message || "やねうら王 Wasm を起動できません。");
@@ -85,11 +85,11 @@ export function startBrowserEngine(retry = false): Promise<Worker> {
         }
       };
       // At most one command is in flight, enforced by the queue below.
-      workerSearch = (position, moveTimeMs, multiPV) => new Promise<string[]>((resolve, reject) => {
+      workerSearch = (position, moveTimeMs, multiPV, searchMove) => new Promise<string[]>((resolve, reject) => {
         const timer = setTimeout(() => fail("やねうら王 Wasm の応答がタイムアウトしました。"), 15_000);
         pending = { resolve, reject, timer };
         try {
-          active.postMessage({ position, moveTimeMs, multiPV });
+          active.postMessage({ position, moveTimeMs, multiPV, searchMove });
         } catch (error) {
           fail(String(error));
         }
@@ -102,15 +102,16 @@ export function startBrowserEngine(retry = false): Promise<Worker> {
   return startup;
 }
 
-let workerSearch: (position: string, moveTimeMs: number, multiPV: number) => Promise<string[]>;
+let workerSearch: (position: string, moveTimeMs: number, multiPV: number, searchMove?: string) => Promise<string[]>;
 
-function send(position: string, moveTimeMs: number, multiPV: number, maxMoveTimeMs: number): Promise<string[]> {
+function send(position: string, moveTimeMs: number, multiPV: number, maxMoveTimeMs: number, searchMove?: string): Promise<string[]> {
   const result = queue.then(async () => {
     await startBrowserEngine();
     if (status.phase !== "ready") throw new Error("やねうら王 Wasm を利用できません。");
     return workerSearch(position,
       Math.max(50, Math.min(maxMoveTimeMs, Math.round(moveTimeMs) || 800)),
-      Math.max(1, Math.min(10, Math.round(multiPV) || 1))
+      Math.max(1, Math.min(10, Math.round(multiPV) || 1)),
+      searchMove
     );
   });
   queue = result.catch(() => undefined);
@@ -125,9 +126,10 @@ export async function searchBrowserEngine(
   position: string,
   moveTimeMs: number,
   multiPV: number,
-  maxMoveTimeMs = 5000
+  maxMoveTimeMs = 5000,
+  searchMove?: string
 ): Promise<EngineMoveResult> {
-  const lines = await send(position, moveTimeMs, multiPV, maxMoveTimeMs);
+  const lines = await send(position, moveTimeMs, multiPV, maxMoveTimeMs, searchMove);
   const info: EngineLine[] = [];
   let bestmove = "";
   let ponder: string | undefined;
@@ -149,7 +151,8 @@ export async function searchBrowserEngine(
       depth: depthIndex < 0 ? undefined : Number(fields[depthIndex + 1]),
       multipv: multiPVIndex < 0 ? 1 : Number(fields[multiPVIndex + 1]),
       scoreCp: fields[scoreIndex + 1] === "cp" ? score : undefined,
-      mate: fields[scoreIndex + 1] === "mate" ? score : undefined
+      mate: fields[scoreIndex + 1] === "mate" ? score : undefined,
+      bound: fields[scoreIndex + 3] === "lowerbound" || fields[scoreIndex + 3] === "upperbound"
     });
   }
   return { bestmove, ponder, info, source: "usi", message: "やねうら王 Wasm が指しました。" };

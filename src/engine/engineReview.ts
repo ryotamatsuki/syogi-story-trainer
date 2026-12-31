@@ -10,14 +10,15 @@ export async function buildEngineReview(
   history: MoveRecord[],
   settings: EngineSettings,
   onProgress?: (done: number, total: number) => void,
-  shouldCancel?: () => boolean
+  shouldCancel?: () => boolean,
+  start = initialState()
 ): Promise<GameReview> {
-  const base = buildReview(history);
+  const base = buildReview(history, start);
   if (history.length === 0) return base;
 
   const scores = [...base.scores];
   const moves: MoveReview[] = [...base.moves];
-  let cursor = initialState();
+  let cursor = start;
   const total = history.length + 1;
 
   for (let index = 0; index < history.length; index += 1) {
@@ -30,7 +31,8 @@ export async function buildEngineReview(
       movesBefore,
       settings,
       Math.max(250, Math.min(settings.moveTimeMs, 700)),
-      Math.max(3, settings.multiPV)
+      Math.max(3, settings.multiPV),
+      start.initialSfen
     );
     const candidates = engineLinesToCandidates(cursor, result).map((candidate) => ({
       label: candidate.label,
@@ -55,7 +57,8 @@ export async function buildEngineReview(
       history.map((record) => record.usi),
       settings,
       Math.max(250, Math.min(settings.moveTimeMs, 700)),
-      Math.max(3, settings.multiPV)
+      Math.max(3, settings.multiPV),
+      start.initialSfen
     );
     const finalCandidates = engineLinesToCandidates(cursor, finalResult);
     if (finalCandidates[0]?.scoreBlack !== undefined) {
