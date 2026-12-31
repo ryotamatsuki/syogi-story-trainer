@@ -122,9 +122,15 @@ APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-en
 ```
 
 ### 棒銀モデル教材（連続型）
-[棒銀を学ぶ](https://ryotamatsuki.github.io/syogi-story-trainer/?mode=learn&course=bogin)
-では、全体像・見本22手・矢印付き練習・自力再現・3変化・実戦と感想戦の順で学べます。22手の成功例は後手の受けが遅れた練習棋譜であり、強制的な突破を保証するものではありません。モデルの18課題は日替わり・間隔復習に連動しています。従来の短い稽古は維持しています。
+[公開版の棒銀教材](https://ryotamatsuki.github.io/syogi-story-trainer/?mode=learn&course=bogin) では、基本の形・角の守り・8筋の反撃から学べます。章の改善ブランチでは、里の地図から短い稽古、作戦選択、応用試験、実戦、感想戦を順にプレイできます。「見本棋譜・定跡稽古へ」から連続棋譜を開けます。22手の突破は後手の受けが遅れた場合の練習例です。
 
 [詳細ロードマップと検証方法（P0–P6）](BOGIN_MODEL_ROADMAP.md)
 
 [第一章の商用品質化・受入基準（G0–G7）](GAME_QUALITY_80_ROADMAP.md) — 棒銀の章を先行して完成させる品質改善計画（既存教材を保全し、独立査読と試遊で検証する）。
+
+### 棒銀の里の開発資料
+
+- [競合研究](docs/bogin/COMPETITOR_RESEARCH.md) · [現行版の監査と改善前画像](docs/bogin/BASELINE_AUDIT.md)
+- [ゲーム設計](docs/bogin/GAME_DESIGN.md) · [教材設計](docs/bogin/LEARNING_DESIGN.md) · [物語](docs/bogin/SCENARIO.md) · [美術・演出](docs/bogin/ART_DIRECTION.md)
+- [実装計画](docs/bogin/IMPLEMENTATION_PLAN.md) · [要件対応表](docs/bogin/REQUIREMENTS_TRACEABILITY.md)
+- [QA結果と画面証拠](docs/bogin/QA_REPORT.md) · [品質評価と独立査読項目](docs/bogin/QUALITY_SCORE.md) · [リリースノート](docs/bogin/RELEASE_NOTES.md)
