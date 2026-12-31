@@ -19,7 +19,7 @@ interface PositionToReview {
 
 interface Finding extends PositionToReview {
   candidate: Move;
-  candidateLine: EngineLine;
+  candidateLine?: EngineLine;
   actualLine?: EngineLine;
   gap?: number;
 }
@@ -82,7 +82,7 @@ function nextFocus(finding: Finding): string {
   if ((finding.actualLine?.mate ?? 0) < 0) {
     return "指す前に、相手の王手から自玉が詰まないか一つ確認しよう。";
   }
-  if ((finding.candidateLine.mate ?? 0) > 0) {
+  if ((finding.candidateLine?.mate ?? 0) > 0) {
     return "相手の玉が狭いときは、王手と相手の逃げ道を先に確認しよう。";
   }
   const after = applyMove(finding.position, finding.actual);
@@ -134,7 +134,7 @@ export function EngineCoachReview({ state, player, settings, onFocus, onClose }:
           if (!active) return;
           const candidate = legalAnswer(position.position, rated.bestmove);
           const candidateLine = exactLine(rated.info, rated.bestmove);
-          if (!candidate || !candidateLine) continue;
+          if (!candidate) continue;
 
           const item: Finding = { ...position, candidate, candidateLine };
           evaluated.push(item);
@@ -143,7 +143,7 @@ export function EngineCoachReview({ state, player, settings, onFocus, onClose }:
             : await analyzeGamePosition(position.position, settings, 700, position.usi);
           if (!active) return;
           item.actualLine = played.bestmove === position.usi ? exactLine(played.info, position.usi) : undefined;
-          if (item.actualLine) item.gap = evaluation(candidateLine) - evaluation(item.actualLine);
+          if (candidateLine && item.actualLine) item.gap = evaluation(candidateLine) - evaluation(item.actualLine);
         } catch (error) {
           errorMessage = error instanceof Error ? error.message : String(error);
           break;
@@ -205,7 +205,7 @@ export function EngineCoachReview({ state, player, settings, onFocus, onClose }:
               <span>AIの候補手</span>
               <strong>{finding ? describeMove(entry.position, finding.candidate) : "候補なし"}</strong>
               {finding && <>
-                <span>{formatEvaluation(finding.candidateLine)}</span>
+                <span>{finding.candidateLine ? formatEvaluation(finding.candidateLine) : "評価なし"}</span>
                 <small>AIの応手：{replyLabel(entry.position, finding.candidate, finding.candidateLine) ?? "表示なし"}</small>
               </>}
             </button>
@@ -213,8 +213,9 @@ export function EngineCoachReview({ state, player, settings, onFocus, onClose }:
           {!branch && finding && (
             <p className="reviewComparisonNote">
               {finding.usi === moveToUsi(finding.candidate) ? "実戦手と候補手は同じ手です。"
-                : finding.gap !== undefined && Math.abs(finding.gap) <= 35 &&
-                  !finding.actualLine?.mate && !finding.candidateLine.mate ? "短時間解析では評価はほぼ同じです。" : "評価は指した側から見た短時間解析の目安です。"}
+                : finding.gap === undefined ? "比較できる評価値が得られていません。盤面で次の応手を考えてみよう。"
+                : Math.abs(finding.gap) <= 35 && !finding.actualLine?.mate && !finding.candidateLine?.mate
+                  ? "短時間解析では評価はほぼ同じです。" : "評価は指した側から見た短時間解析の目安です。"}
             </p>
           )}
           {branch ? (

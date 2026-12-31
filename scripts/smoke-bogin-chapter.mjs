@@ -34,7 +34,7 @@ async function capture(page,width,screen) {
   });
   assert(metrics.body<=width+1,JSON.stringify({width,screen,metrics}));
   if (metrics.board&&width<=430) assert(metrics.board>=width*.78,JSON.stringify({width,screen,metrics}));
-  await page.screenshot({path:`${output}/after-${width}-${screen}.jpg`,type:"jpeg",quality:78,fullPage:true});
+  await page.screenshot({path:`${output}/after-${width}-${screen}.jpg`,type:"jpeg",quality:78,fullPage:true,animations:"disabled"});
 }
 
 async function run(width) {
@@ -144,6 +144,27 @@ async function run(width) {
 
 try {
   for (const width of [375,390,430,768,1440]) await run(width);
+  const context=await browser.newContext();
+  try {
+    await context.addInitScript(key=>{
+      const original=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name,value){
+        if(name===key)throw new DOMException("Test storage unavailable","QuotaExceededError");
+        return original.call(this,name,value);
+      };
+    },d.chapterKey);
+    const page=await context.newPage();
+    await page.goto(base+"?mode=learn&course=bogin");
+    await click(page,"里の門へ");
+    await page.getByRole("alert").filter({hasText:/進捗を保存できません/}).waitFor();
+    await move(page,"2g2f");
+    await click(page,"次へ進む");
+    await page.getByRole("heading",{name:"飛車と銀の連携",exact:true}).waitFor();
+    assert.equal(await stored(page,d.chapterKey),null);
+    console.log("PASS chapter remains playable when storage rejects writes");
+  } finally {
+    await context.close();
+  }
 } finally {
   await browser.close();
 }

@@ -88,6 +88,15 @@ try {
   await expect(same.review.getByText("実戦手と候補手は同じ手です。")).toBeVisible();
   await same.context.close();
 
+  const missingScore = await finishedGame({ mock: `
+    self.postMessage({type:"ready",metrics:{}});
+    self.onmessage = ({data}) => self.postMessage({type:"result",lines:["bestmove "+(data.searchMove||"2g2f")]});
+  ` });
+  await missingScore.review.getByRole("button", { name: "感想戦を始める" }).click();
+  await expect(missingScore.review.getByRole("button", { name: /AIの候補手.*2六歩.*評価なし/ })).toBeEnabled();
+  await expect(missingScore.review.getByText(/比較できる評価値が得られていません/)).toBeVisible();
+  await missingScore.context.close();
+
   const unavailable = await finishedGame({ mock: `
     self.postMessage({type:"ready",metrics:{}});
     self.onmessage = () => self.postMessage({type:"error",error:"test unavailable"});

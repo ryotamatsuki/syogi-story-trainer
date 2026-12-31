@@ -11,6 +11,7 @@ async function measure(page,temperature) {
   await page.goto(base,{waitUntil:"domcontentloaded"});
   await page.locator(".boardGrid .square").last().waitFor();
   const bootMs=performance.now()-pageStart;
+  if (baseline) await page.evaluate(()=>localStorage.removeItem("syogi-story-trainer.bogin-study-v1"));
   const chapterStart=performance.now();
   await page.goto(url,{waitUntil:"domcontentloaded"});
   await page.getByRole("button",{name:baseline?/^棒銀を組む/:"里の門へ"}).click();
