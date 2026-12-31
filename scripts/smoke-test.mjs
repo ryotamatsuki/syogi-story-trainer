@@ -146,7 +146,7 @@ await page.waitForFunction(() => {
   const evalInput = [...document.querySelectorAll("label")].some((label) =>
     label.textContent?.includes("評価関数フォルダ")
   );
-  return text.includes("MultiPV") && text.includes("外部エンジン起動") && evalInput;
+  return text.includes("MultiPV") && text.includes("ブラウザ版はやねうら王 Wasm で対局・検討できます。") && !evalInput;
 });
 await page.screenshot({ path: "reports/settings-smoke.png", fullPage: true });
 
