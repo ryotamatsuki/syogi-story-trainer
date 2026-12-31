@@ -39,7 +39,9 @@ export async function startHarness(name,{profiles=false}={}) {
   const url = "http://127.0.0.1:"+server.httpServer.address().port+base+"validation.html";
   const meta = {sha:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
     startedAt:new Date().toISOString(),browser:browser.version(),platform:os.type()+" "+os.release(),
-    cpu:os.cpus()[0].model,node:process.version,wasm,bundle:hash(source),name};
+    cpu:os.cpus()[0].model,node:process.version,wasm,bundle:hash(source),name,
+    worker:hash(readFileSync("dist/yaneuraou/engine-worker.js")),
+    weights:["nn","progress"].map(key=>hash(readFileSync("dist/yaneuraou/"+key+".data")))};
   await writeFile(out+"/"+name+"-env.json",JSON.stringify(meta,null,2)+"\n");
   return { out, meta,
     open:async()=>{
