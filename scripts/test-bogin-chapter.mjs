@@ -10,6 +10,7 @@ export async function loadDomain() {
       export * from "./src/domain/bogin";
       export * from "./src/domain/dojo";
       export * from "./src/domain/shogi";
+      export * from "./src/engine/boginOpponent";
     `,resolveDir:process.cwd()},
     bundle:true,platform:"node",format:"esm",outfile:".tmp/bogin-chapter-domain.mjs"
   });
@@ -71,6 +72,36 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   assert.deepEqual(d.restoreChapter([]),base);
   assert.equal(d.restoreChapter({cursor:999,volume:10}).volume,1);
   assert.equal(d.restoreChapter({drills:{gate:{solved:"bad",hint:10}}}).drills.gate.solved,undefined);
+  const today=1_800_000_000_000;
+  const day=86_400_000;
+  const chapter={...base,drills:{
+    gate:{...solved.gate,solvedAt:today},
+    push:{...solved.push,firstIndependent:false,solvedAt:today},
+    open:{...solved.open,solvedAt:undefined},
+    "exam-defend":solved["exam-defend"],
+    clear:solved.clear
+  }};
+  const enrolled=d.enrollChapterReviews(d.emptyProgress(),chapter);
+  const id="bogin:chapter:gate";
+  assert.equal(enrolled.recall[id].due,today+day);
+  assert.deepEqual(d.dueTasks(enrolled,today).map(task=>task.id),["bogin:chapter:open","bogin:chapter:push"]);
+  assert.equal(d.enrollChapterReviews(enrolled,chapter),enrolled);
+  const practiced=d.recordAnswer(enrolled,id,true,false,today+day);
+  assert.equal(d.enrollChapterReviews(practiced,chapter).recall[id].due,today+4*day);
+  assert.equal(practiced.guides.bogin,undefined);
+  const position=d.initialState();
+  const engineResult={source:"usi",bestmove:"7g7f",info:[
+    {multipv:1,depth:12,scoreCp:32,pv:["7g7f"]},
+    {multipv:2,depth:12,scoreCp:25,pv:["3i3h"]},
+    {multipv:3,depth:12,scoreCp:20,pv:["6i5h"]}
+  ]};
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"attack")),"3i3h");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"defense")),"6i5h");
+  assert.equal(d.chooseBoginReply(position,engineResult,"balanced"),undefined);
+  const bounded={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],bound:true}]};
+  assert.equal(d.chooseBoginReply(position,bounded,"attack"),undefined);
+  const outsideWindow={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],scoreCp:-100}]};
+  assert.equal(d.chooseBoginReply(position,outsideWindow,"attack"),undefined);
   const boundaries=[
     {id:"nifu",sfen:"4k4/9/9/9/9/9/4P4/9/4K4 b P 1",allowed:"P*4f",forbidden:"P*5f"},
     {id:"pawn-drop-mate",sfen:"4k4/2G3G2/4G4/9/9/9/9/9/4K4 b RP 1",allowed:"R*5b",forbidden:"P*5b",mate:true},

@@ -5,6 +5,7 @@ import { answerDrill, ChapterProgress, chapterDrills, chapterResults, chapterSce
 import { replayUsi } from "../domain/dojo";
 import { applyMove, describeMove, GameState, Move, parseUsiMove } from "../domain/shogi";
 import { TrainingBoard } from "./TrainingBoard";
+import { BoginProfile, boginProfiles } from "../engine/boginOpponent";
 import "./boginChapter.css";
 
 const scenes = [
@@ -82,14 +83,16 @@ type Props = {
   update: (patch: Partial<ChapterProgress>) => void;
   onBack: () => void;
   onLibrary: () => void;
-  onGuide: (start: BoginStart, full: boolean, difficulty: "intro"|"easy"|"normal") => void;
+  onReviewNote: () => void;
+  dueReviews: number;
+  onGuide: (start: BoginStart, full: boolean, difficulty: "intro"|"easy"|"normal", profile: BoginProfile) => void;
   onResume?: () => void;
   resumeLabel?: string;
   onNextChapter: () => void;
   notice: string;
 };
 
-export function BoginChapter({progress,update,onBack,onLibrary,onGuide,onResume,resumeLabel,onNextChapter,notice}: Props) {
+export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueReviews,onGuide,onResume,resumeLabel,onNextChapter,notice}: Props) {
   const [screen,setScreen] = useState<"map"|"drill"|"trial"|"ending">("map");
   const [trialStart,setTrialStart] = useState<BoginStart>("before");
   const [branch,setBranch] = useState<GameState>();
@@ -97,6 +100,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onGuide,onResume,
   const [replyShown,setReplyShown] = useState(false);
   const [rehearsal,setRehearsal] = useState<typeof emptyDrill>();
   const [difficulty,setDifficulty] = useState<"intro"|"easy"|"normal">("intro");
+  const [profile,setProfile] = useState<BoginProfile>("attack");
   const results = chapterResults(progress);
   const drill = chapterDrills[progress.cursor];
   const record = rehearsal ?? progress.drills[drill?.id] ?? emptyDrill;
@@ -184,6 +188,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onGuide,onResume,
         <label><input type="checkbox" checked={progress.skipStory} onChange={event=>update({skipStory:event.target.checked})}/> 会話を飛ばす</label>
       </details>
       <button className="dojoBtn" onClick={onLibrary}>見本棋譜・定跡稽古へ</button>
+      {results.solved.length>0&&<button className="dojoBtn" onClick={onReviewNote}>復習ノートへ{dueReviews>0?` · ${dueReviews}題`:""}</button>}
     </>}
     {screen === "drill" && drill && played && <>
       <div className="silverLessonHeading"><small>{chapterScenes[drill.scene]} · {progress.cursor+1}/{chapterDrills.length}</small><h1>{drill.name}</h1><p>{drill.goal}</p></div>
@@ -217,8 +222,11 @@ export function BoginChapter({progress,update,onBack,onLibrary,onGuide,onResume,
       <div><h1>道場主との一局</h1><p>「今度は私が相手だ。途中で作戦を変えてもいい。指した手は、あとで一緒に見直そう」</p>
         <label>開始局面 <select value={trialStart} onChange={e=>setTrialStart(e.target.value as BoginStart)}><option value="before">仕掛けの直前</option><option value="counter">8筋を受けた後</option><option value="block">飛車を遮られた局面</option></select></label>
         <label>難易度 <select value={difficulty} onChange={e=>setDifficulty(e.target.value as typeof difficulty)}><option value="intro">入門（練習CPU）</option><option value="easy">やさしい</option><option value="normal">標準</option></select></label>
-        <button className="dojoBtn primary" onClick={() => {sound(progress.volume,"select");onGuide(trialStart,false,difficulty);}}>5手の実戦稽古を始める</button>
-        <button className="dojoBtn" onClick={() => onGuide("initial",true,difficulty)}>初期局面から通常対局</button>
+        {difficulty==="easy"&&<label>道場主の棋風 <select value={profile} onChange={e=>setProfile(e.target.value as BoginProfile)}>
+          {Object.entries(boginProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </select></label>}
+        <button className="dojoBtn primary" onClick={() => {sound(progress.volume,"select");onGuide(trialStart,false,difficulty,profile);}}>5手の実戦稽古を始める</button>
+        <button className="dojoBtn" onClick={() => onGuide("initial",true,difficulty,profile)}>初期局面から通常対局</button>
         {onResume && <button className="dojoBtn" onClick={onResume}>{resumeLabel}</button>}
       </div>
     </div>}

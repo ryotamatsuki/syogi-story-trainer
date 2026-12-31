@@ -41,6 +41,7 @@ export type DrillRecord = {
   attempted: boolean;
   strategy?: Strategy;
   solved?: string;
+  solvedAt?: number;
   firstIndependent?: boolean;
 };
 export type ChapterProgress = {
@@ -72,6 +73,7 @@ export function restoreChapter(raw: unknown): ChapterProgress {
       attempted: item.attempted === true,
       strategy: item.strategy === drill.strategy ? item.strategy : undefined,
       solved,
+      ...(solved && Number.isSafeInteger(item.solvedAt) && item.solvedAt! > 0 ? {solvedAt:item.solvedAt} : {}),
       firstIndependent: Boolean(solved && drill.id !== "silver" && item.firstIndependent === true)
     };
   }
@@ -102,11 +104,11 @@ export function chapterResults(progress: ChapterProgress) {
   };
 }
 
-export function answerDrill(drill: Drill, previous: DrillRecord, move: Move): DrillRecord {
+export function answerDrill(drill: Drill, previous: DrillRecord, move: Move, now=Date.now()): DrillRecord {
   if (previous.solved || (drill.strategy && previous.strategy !== drill.strategy)) return previous;
   const usi = moveToUsi(move);
   if (!drill.answers.includes(usi)) return {...previous,attempted:true,mistakes:previous.mistakes+1};
-  return {...previous,attempted:true,solved:usi,firstIndependent:!previous.attempted && previous.hint === 0 && drill.id !== "silver"};
+  return {...previous,attempted:true,solved:usi,solvedAt:now,firstIndependent:!previous.attempted && previous.hint === 0 && drill.id !== "silver"};
 }
 
 export function showReply(state: GameState, usi: string, reply?: string): GameState {

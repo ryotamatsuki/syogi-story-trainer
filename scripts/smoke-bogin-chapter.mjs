@@ -91,6 +91,7 @@ async function run(width) {
     await capture(page,width,"trial");
     if (width===390) {
       await page.getByLabel("難易度").selectOption("easy");
+      await page.getByLabel("道場主の棋風").selectOption("defense");
     }
     await click(page,"5手の実戦稽古を始める");
     for (let turn=0;turn<5;turn++) {
@@ -109,10 +110,15 @@ async function run(width) {
       },{key:sessionKey,count:turn+1});
       if (turn===0&&width===390) {
         assert.match((await stored(page,sessionKey)).response,/練習CPU/);
+        assert.equal((await stored(page,sessionKey)).profile,"defense");
         await click(page,"← 中断");
         await page.reload();
+        await page.getByRole("button",{name:/^復習ノートへ · /}).click();
+        await click(page,"復習を始める");
+        assert.equal((await stored(page,sessionKey)).type,"quiz");
+        await page.reload();
         await click(page,"前回の実戦を再開");
-        assert.equal((await stored(page,sessionKey)).humanTurns,1);
+        assert.equal((await stored(page,"syogi-story-trainer.bogin-chapter-trial-v1")).humanTurns,1);
       }
       if ((await stored(page,sessionKey)).complete) break;
     }
@@ -133,6 +139,16 @@ async function run(width) {
     assert.equal(progress.drills.gate.firstIndependent,width!==390);
     assert.deepEqual(await stored(page,oldKey),oldStudy);
     await capture(page,width,"ending");
+    if (width===390) {
+      await click(page,"← 章の地図");
+      await page.getByRole("button",{name:/^復習ノートへ · /}).click();
+      await click(page,"復習を始める");
+      await move(page,"2g2f");
+      await page.getByText(/後ろの飛車が使えるマスが増える/).waitFor();
+      assert.equal((await stored(page,d.chapterKey)).drills.gate.firstIndependent,false);
+      await page.reload();
+      await click(page,"修了記録を見る");
+    }
     await click(page,"次章「四間飛車の港」へ");
     assert(await page.getByRole("heading",{name:"四間飛車の港"}).isVisible());
     assert.deepEqual(errors,[]);
