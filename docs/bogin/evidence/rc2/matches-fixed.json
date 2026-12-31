@@ -1,0 +1,308 @@
+[
+  {
+    "start": "breakthrough:12",
+    "sfen": "ln1g2snl/1rs2kgb1/p1pppp1pp/6p2/1p5P1/7S1/PPPPPPP1P/1BG4R1/LNS1KG1NL b - 13",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "breakthrough:16",
+    "sfen": "ln4snl/1rs1gkgb1/p1pppp2p/6pp1/1p6S/9/PPPPPPP1P/1BG4R1/LNS1KG1NL b p 17",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "breakthrough:20",
+    "sfen": "ln4snl/1rs1gk1b1/p1pppp1gp/6p2/1p7/9/PPPPPPP1P/1BG4R1/LNS1KG1NL b 2Ps 21",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "bishop:12",
+    "sfen": "ln1gk1snl/1rs3g2/p1ppppbpp/6p2/1p5P1/7S1/PPPPPPP1P/1BG4R1/LNS1KG1NL b - 13",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "counter:16",
+    "sfen": "ln1g2snl/2s2kgb1/p1pppp1pp/6p2/7PS/1r7/P1PPPPP1P/1BG4R1/LNS1KG1NL b Pp 17",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "block:20",
+    "sfen": "ln4snl/1rs1gkgb1/p1pppp2p/6pS1/9/1p5R1/PPPPPPP1P/1BG6/LNS1KG1NL b 2P 21",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "exchange:12",
+    "sfen": "lnsgk1snl/1r4gb1/p1pppp1pp/6p2/1p7/9/PPPPPPP1P/1BG4R1/LNS1KGSNL b P 13",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "hold:12",
+    "sfen": "lnsgk1snl/1r4gb1/p1ppppppp/9/9/1p7/PPPPPPP1P/1BG4R1/LNS1KGSNL b P 13",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "hold:16",
+    "sfen": "lnsgk1snl/6gb1/p1ppppppp/1r7/9/9/PPPPPPP1P/1BG4R1/LNS1KGSNL b Pp 17",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "hold:24",
+    "sfen": "ln1gk2nl/3s2gs1/p1ppppbpp/1r4p2/9/2P3S2/PP1PPPP1P/1BG4R1/LNS1KG1NL b Pp 25",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "regroup:20",
+    "sfen": "ln1gk1snl/2s3gb1/p1pppp1pp/1r4p2/9/9/PPPPPPPSP/1BG4R1/LNS1KG1NL b Pp 21",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "regroup:24",
+    "sfen": "ln1gk1s1l/2s3gb1/p1ppppnp1/1r4p1p/9/2P3S2/PP1PPPP1P/1BG4R1/LNS1KG1NL b Pp 25",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "regroup:28",
+    "sfen": "ln1gk1s1l/2s3g2/p1ppppnpb/2r3p1p/9/2PB2S2/PP1PPPP1P/2G4R1/LNSK1G1NL b Pp 29",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "regroup:32",
+    "sfen": "ln1gk1s1l/2s3g2/p1ppppnpb/1r6p/2P3p2/3B2S2/PP1PPPP1P/2GS3R1/LN1K1G1NL b Pp 33",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "seventh:20",
+    "sfen": "lnsgk1snl/6gb1/2pppp1pp/pr4p2/9/9/PPPPPPPSP/1BG4R1/LNS1KG1NL b Pp 21",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "seventh:24",
+    "sfen": "ln1gk1snl/3s2gb1/3ppp1pp/prp3p2/9/P1P6/1P1PPPPSP/1BG4R1/LNS1KG1NL b Pp 25",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "seventh:28",
+    "sfen": "ln1g2snl/3sk1gb1/3ppp1pp/pr4p2/2p2S3/P1P6/1P1PPPP1P/1BG4R1/LNS1KG1NL b Pp 29",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "crown:28",
+    "sfen": "ln3k1nl/3sg1gs1/p1ppppbpp/1r4p2/9/2P4S1/PP1PPPP1P/1BG1G2R1/LNSK3NL b Pp 29",
+    "pairs": [
+      "intro/easy",
+      "easy/normal",
+      "intro/normal"
+    ]
+  },
+  {
+    "start": "breakthrough:12+26",
+    "game": 2,
+    "sfen": "+Bn1g3nl/2s2kgs1/p1ppp4/5ppSp/9/P1P2+r1L1/1PNPP1PpP/2G4R1/L1S1KG1NL b 2Pbp 39",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "breakthrough:16+26",
+    "game": 8,
+    "sfen": "ln4s1+R/2s1gk3/p1ppp2gp/5sp2/9/1rP3P+b1/P2P1P2P/1BG1L4/LNS1KG1NL b 2Pn4p 43",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "breakthrough:20+26",
+    "game": 14,
+    "sfen": "ln2k1Snl/2s2gs2/p1pppp2p/9/7+R1/Pp7/1PNPPPP1P/1BG6/L1S1KG1NL b B3Prgp 47",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "bishop:12+26",
+    "game": 20,
+    "sfen": "ln1g2s1l/2s1k1g2/p2pppnpp/2p3p2/6rP1/P4P3/1PPPP1S1P/1BGK3R1/LNS4NL b Bg2p 39",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "counter:16+26",
+    "game": 26,
+    "sfen": "l2g4l/2s2kg2/p1npp1npp/2p1bppR1/1r7/2P3P1P/PS1PPP3/2G6/LN2KG1NL b BS3Ps 43",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "block:20+26",
+    "game": 32,
+    "sfen": "+Bn4s1l/2s1gkgr1/2pppp2n/p5pPp/5b3/7S1/P1SPPPP1P/2G1R2+p1/LN2KG1NL b L3P 47",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "exchange:12+26",
+    "game": 38,
+    "sfen": "lns1k2nl/2g4g1/3ppp2p/p1pr2pp1/5S3/9/PSNPPPP1P/2GK2SR1/L4G1NL b P2b3p 39",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "hold:12+26",
+    "game": 44,
+    "sfen": "ln1g2snl/2s2kg2/2pppp1p1/p1r3p1p/9/P2P1P3/1S2P1P1P/1pGKGS1R1/LN5NL b B2Pbp 39",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "hold:16+26",
+    "game": 50,
+    "sfen": "lr2k2nl/2s1g1gb1/2n1ppsp1/2pp4p/p5S2/2PPP4/PP1S1P2P/1BG1G2R1/LN1K3NL b 2P2p 43",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "hold:24+26",
+    "game": 56,
+    "sfen": "lr2k2nl/3sg1gs1/2nppp1p1/p4bS1p/9/PSP1BP2P/1P1PP1P2/2GKG1pR1/LN5NL b 2Pp 51",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "regroup:20+26",
+    "game": 62,
+    "sfen": "l2g2snl/2s1k1g2/pP1ppp1pp/2p3S2/1n7/P2P1bP2/1p2P3P/2+rB4R/LNS1KG1NL b 3Pgp 47",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "regroup:24+26",
+    "game": 68,
+    "sfen": "lnkg4l/2s1s1gb1/2ppppn2/p5r1p/6pp1/P1PGPP2P/1P1P1GPS1/2KB3R1/LNS4NL b Pp 51",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "regroup:28+26",
+    "game": 74,
+    "sfen": "ln1gk3l/2s3g2/p1pppp1p1/8p/4r1p2/3P1s1SP/PPPB+b1P2/2GSG1R2/LN1K3NL b N4p 55",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "regroup:32+26",
+    "game": 80,
+    "sfen": "ln1gk1s1l/2s4g1/2pnpp1p1/3p4p/PBP2n3/6PSP/3PPP3/4G2R1/L1SK3NL b R5Pbg 59",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "seventh:20+26",
+    "game": 86,
+    "sfen": "lr1gk2nl/1Ss4g1/1Pnppp1p1/p1p1+b1p1p/7S1/Pp6P/3PPPP2/S1G4R1/LN2KG1NL b Pbp 47",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "seventh:24+26",
+    "game": 92,
+    "sfen": "l2g4l/3k3B1/2nsppnpp/prp3s2/3pb4/PPP6/4PPP1P/2GSG2R1/LN2K2NL b G3Psp 51",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "seventh:28+26",
+    "game": 98,
+    "sfen": "ln6l/2g1k1gs1/3pppn1p/1r2b4/P1s3pp1/3P1S3/1PSGPPP1P/2GK3R1/LN1B3NL b 3P2p 55",
+    "pairs": [
+      "easy/normal"
+    ]
+  },
+  {
+    "start": "crown:28+26",
+    "game": 104,
+    "sfen": "ln2g3l/3sk1gps/2ppppn1p/p1r4P1/6pS1/P1PB5/1P1PPPP2/2GSG2R1/LN1K3NL b Pbp 55",
+    "pairs": [
+      "easy/normal"
+    ]
+  }
+]

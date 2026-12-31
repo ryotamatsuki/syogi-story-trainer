@@ -1,0 +1,254 @@
+[
+  {
+    "id": "loss-1",
+    "sfen": "8k/9/9/9/6p2/9/5S3/9/4K4 b - 1",
+    "move": "4g3f",
+    "reply": "3e3f",
+    "expected": "loss"
+  },
+  {
+    "id": "loss-2",
+    "sfen": "8k/9/9/2r6/9/9/9/1R7/4K4 b - 1",
+    "move": "8h7h",
+    "reply": "7d7h+",
+    "expected": "loss"
+  },
+  {
+    "id": "loss-3",
+    "sfen": "8k/9/9/9/6s2/9/9/3B5/4K4 b - 1",
+    "move": "6h4f",
+    "reply": "3e4f",
+    "expected": "loss"
+  },
+  {
+    "id": "loss-4",
+    "sfen": "8k/9/9/9/7p1/9/7G1/9/4K4 b - 1",
+    "move": "2g2f",
+    "reply": "2e2f",
+    "expected": "loss"
+  },
+  {
+    "id": "loss-5",
+    "sfen": "8k/9/9/3l5/9/9/2N6/9/4K4 b - 1",
+    "move": "7g6e",
+    "reply": "6d6e",
+    "expected": "loss"
+  },
+  {
+    "id": "loss-6",
+    "sfen": "8k/9/9/9/3p5/3S5/P8/9/4K4 b - 1",
+    "move": "9g9f",
+    "reply": "6e6f",
+    "expected": "loss"
+  },
+  {
+    "id": "exchange-1",
+    "sfen": "8k/9/7p1/9/7P1/9/9/7R1/4K4 b - 1",
+    "move": "2e2d",
+    "reply": "2c2d",
+    "expected": "exchange"
+  },
+  {
+    "id": "exchange-2",
+    "sfen": "8k/3r5/9/9/9/3p5/2S6/9/4K4 b - 1",
+    "move": "7g6f",
+    "reply": "6b6f",
+    "expected": "exchange"
+  },
+  {
+    "id": "exchange-3",
+    "sfen": "8k/7s1/6b2/9/9/9/9/1B7/4K4 b - 1",
+    "move": "8h3c+",
+    "reply": "2b3c",
+    "expected": "exchange"
+  },
+  {
+    "id": "exchange-4",
+    "sfen": "8k/9/9/5p3/9/5GS2/9/9/4K4 b - 1",
+    "move": "4f4e",
+    "reply": "4d4e",
+    "expected": "exchange"
+  },
+  {
+    "id": "exchange-5",
+    "sfen": "8k/9/9/4p4/9/9/3N5/4R4/4K4 b - 1",
+    "move": "6g5e",
+    "reply": "5d5e",
+    "expected": "exchange"
+  },
+  {
+    "id": "exchange-6",
+    "sfen": "8k/6g2/7p1/7S1/9/9/9/7R1/4K4 b - 1",
+    "move": "2d2c+",
+    "reply": "3b2c",
+    "expected": "exchange"
+  },
+  {
+    "id": "check-1",
+    "sfen": "4k4/9/9/6R2/9/9/9/9/4K4 b - 1",
+    "move": "3d5d",
+    "reply": "5a4a",
+    "expected": "check"
+  },
+  {
+    "id": "check-2",
+    "sfen": "4k4/9/9/5B3/9/9/9/9/4K4 b - 1",
+    "move": "4d3c",
+    "reply": "5a6a",
+    "expected": "check"
+  },
+  {
+    "id": "check-3",
+    "sfen": "8k/9/7S1/9/9/9/9/9/4K4 b - 1",
+    "move": "2c2b",
+    "reply": "1a2b",
+    "expected": "check"
+  },
+  {
+    "id": "check-4",
+    "sfen": "1k7/9/1P7/9/9/9/9/9/4K4 b - 1",
+    "move": "8c8b+",
+    "reply": "8a8b",
+    "expected": "check"
+  },
+  {
+    "id": "check-5",
+    "sfen": "3k5/9/9/9/3N5/9/9/9/4K4 b - 1",
+    "move": "6e5c",
+    "reply": "6a5a",
+    "expected": "check"
+  },
+  {
+    "id": "check-6",
+    "sfen": "5k3/r8/9/9/9/9/P8/9/4K4 b - 1",
+    "move": "9g9f",
+    "reply": "9b5b",
+    "expected": "check"
+  },
+  {
+    "id": "mate-1",
+    "sfen": "8k/9/7GS/9/9/9/9/9/4K4 b - 1",
+    "move": "2c2b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "mate-2",
+    "sfen": "k8/9/SG7/9/9/9/9/9/4K4 b - 1",
+    "move": "8c8b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "mate-3",
+    "sfen": "4k4/2G3G2/4G4/9/9/9/9/9/4K4 b R 1",
+    "move": "R*5b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "mate-4",
+    "sfen": "8k/9/8S/9/9/9/9/9/4K4 b G 1",
+    "move": "G*1b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "mate-5",
+    "sfen": "k8/9/S8/9/9/9/9/9/4K4 b G 1",
+    "move": "G*9b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "mate-6",
+    "sfen": "6k2/4G3G/6G2/9/9/9/9/9/4K4 b R 1",
+    "move": "R*3b",
+    "reply": null,
+    "expected": "mate"
+  },
+  {
+    "id": "defense-1",
+    "sfen": "4r3k/9/9/9/9/9/9/9/4K4 b - 1",
+    "move": "5i4i",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defense-2",
+    "sfen": "4r3k/9/9/9/9/9/9/9/4K4 b G 1",
+    "move": "G*5h",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defense-3",
+    "sfen": "8k/9/9/9/b8/9/9/9/4K4 b - 1",
+    "move": "5i6i",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defense-4",
+    "sfen": "8k/9/9/9/9/9/9/4p4/4KG3 b - 1",
+    "move": "4i5h",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defense-5",
+    "sfen": "8k/9/9/9/9/9/5n3/9/4K4 b - 1",
+    "move": "5i6h",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defense-6",
+    "sfen": "8k/9/9/9/9/7p1/7R1/9/4K4 b - 1",
+    "move": "2g4g",
+    "reply": "1a1b",
+    "expected": "defense"
+  },
+  {
+    "id": "defer-1",
+    "sfen": "8k/9/1p7/9/9/9/7P1/9/4K4 b - 1",
+    "move": "2g2f",
+    "reply": "8c8d",
+    "expected": "defer"
+  },
+  {
+    "id": "defer-2",
+    "sfen": "8k/9/6p2/9/9/9/2P6/9/4K4 b - 1",
+    "move": "7g7f",
+    "reply": "3c3d",
+    "expected": "defer"
+  },
+  {
+    "id": "defer-3",
+    "sfen": "3p4k/9/9/9/9/9/4S4/9/4K4 b - 1",
+    "move": "5g4f",
+    "reply": "1a1b",
+    "expected": "defer"
+  },
+  {
+    "id": "defer-4",
+    "sfen": "8k/9/7p1/9/9/9/9/9/3GK4 b - 1",
+    "move": "6i7h",
+    "reply": null,
+    "expected": "defer"
+  },
+  {
+    "id": "defer-5",
+    "sfen": "8k/9/p8/9/9/9/9/1R7/4K4 b - 1",
+    "move": "8h6h",
+    "reply": "9c9d",
+    "expected": "defer"
+  },
+  {
+    "id": "defer-6",
+    "sfen": "8k/9/8p/9/9/9/9/5G3/4K4 b - 1",
+    "move": "4h5h",
+    "reply": "1c1d",
+    "expected": "defer"
+  }
+]

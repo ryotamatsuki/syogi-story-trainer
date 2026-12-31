@@ -1,0 +1,597 @@
+[
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 4,
+    "ply": 29,
+    "sfen": "l2g2snl/2s2kg2/p3sp1p1/2pp1b2p/3nB1pP1/1rP6/P5P1P/2G1R4/LNS1KG1NL w 2P4p 42",
+    "threatened": [
+      "4d",
+      "6d"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 21,
+    "ply": 29,
+    "sfen": "l3g2nl/2s1ksg2/2npp1bp1/p1r2pp1p/4P1PP1/P1p2S2P/1P1P1PN2/1BGSG2R1/LN1K4L w 2p 42",
+    "threatened": [
+      "3d"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 6,
+    "ply": 7,
+    "sfen": "ln4s+Rl/1rs1gkg2/p1ppppb1p/6p2/9/1p7/PPPPPPP1P/1BG6/LNS1KG1NL w N2Ps 24",
+    "threatened": [
+      "1a",
+      "3a",
+      "3b",
+      "8f"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 5,
+    "ply": 7,
+    "sfen": "ln1g2snl/1rs2kg2/p1pp1p1pp/6p2/1p2p2PS/9/PPNPPPP1P/1BG4RB/L1S1KG1NL w p 20",
+    "threatened": [
+      "6c",
+      "8e"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 10,
+    "ply": 39,
+    "sfen": "lng2sk1l/1rs1gbgp1/p1ppsp2p/4P1p2/1P5P1/1+r7/P1PP1PPnP/1B7/LNS1KG1NL w Pp 56",
+    "threatened": [
+      "5c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 19,
+    "ply": 29,
+    "sfen": "ln1gk1snl/1rs3g2/p1p2p2p/3pP1pp1/1pB5S/2P6/PPNPKPP1P/1SG4RB/L4G1NL w 2P 42",
+    "threatened": [
+      "2d",
+      "6d",
+      "8e",
+      "9c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 1,
+    "ply": 9,
+    "sfen": "ln1g2snl/2s2kg2/p1pp1p1+Pp/4p1p2/8r/9/PP1PPPP1P/1BG4R1/L1S1KG1NL w B2Psnp 22",
+    "threatened": [
+      "1a",
+      "1c",
+      "3b"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "defense",
+    "game": 2,
+    "ply": 11,
+    "sfen": "ln1g3nl/2s2kgs1/p1pppp1pp/5Bp2/1r5PS/P1P6/1P1PPPP1P/2G4R1/LNS1KG1NL w Bp 24",
+    "threatened": [
+      "2b",
+      "5c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 12,
+    "ply": 31,
+    "sfen": "ln1sg2nl/1r5s1/p1pk1p2p/6p1b/4P2P1/1P2g2p1/P1PP1PP1P/1BG6/LNS1KG1+rL w Psn2p 52",
+    "threatened": []
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 9,
+    "ply": 17,
+    "sfen": "ln4snl/2s1gkg2/p1ppp3p/4bppS1/9/2P4p1/PP1PPPP1P/2G4R1/LNS1KG1NL w RBPp 34",
+    "threatened": [
+      "1c",
+      "2f"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 16,
+    "ply": 11,
+    "sfen": "ln2g2nl/1rs1k1ss1/p1pppp2p/6p2/1p5P1/4P4/PPPP1PP1P/1BG4r1/LNS1KG1NL w Pbg 32",
+    "threatened": []
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 14,
+    "ply": 13,
+    "sfen": "ln4snl/2s1gk1b1/p1pppp2p/1r7/5+R3/P8/1PPPPPP1P/1BG6/LNS1KG1NL w GS4P 34",
+    "threatened": [
+      "4c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 18,
+    "ply": 27,
+    "sfen": "ln1g2snl/2s4s1/p2pkg1pp/2p1p4/1P1Pb2P1/9/P+rP1gPP1P/1B5R1/LNS1KG1NL w 4p 40",
+    "threatened": []
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 3,
+    "ply": 13,
+    "sfen": "ln1g2snl/2s2kg2/p2ppp2p/2p3pS1/9/1rP4R1/P2PPPP1P/1SG6/LN2KG1NL w B3Pbp 26",
+    "threatened": [
+      "1c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 11,
+    "ply": 39,
+    "sfen": "1n4sn1/2s1k1g1L/2pp1p2p/6pS1/1p2P2p1/8P/1P1P1PP2/3GRG3/+BNS1K2NL w RL5Pbgl 56",
+    "threatened": [
+      "1c"
+    ]
+  },
+  {
+    "stage": "tune",
+    "style": "attack",
+    "game": 22,
+    "ply": 13,
+    "sfen": "ln1gk1snl/2s3g2/p2p+Ppbpp/2p3p2/1+r5P1/7S1/P1PP1PP1P/1B5R1/LNS1KG1NL w 2Pgp 26",
+    "threatened": [
+      "4c",
+      "6c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 49,
+    "ply": 7,
+    "sfen": "l+Rsgk1snl/6gb1/p1pp1pppp/4p4/1p7/P8/1GPPPPP1P/1B5R1/LNS1KGSNL w NPp 24",
+    "threatened": [
+      "2c",
+      "7a",
+      "8e",
+      "9a"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 80,
+    "ply": 33,
+    "sfen": "l1g1k1s1l/1+Ps4g1/n1pnpp1p1/B2p4p/P1P2nS2/6P1P/3PPP3/4G2R1/L1SK2bNL w R4Pg 66",
+    "threatened": [
+      "2c",
+      "7a",
+      "7b",
+      "9a"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 107,
+    "ply": 19,
+    "sfen": "ln1R4l/3sgkgs1/p1pp1p1pp/9/1pP1pnp2/B6SB/PG1PPPP1P/2KSG2R1/LN5NL w 2P 48",
+    "threatened": [
+      "1a",
+      "3e",
+      "4c",
+      "6b",
+      "8a",
+      "8e"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 40,
+    "ply": 19,
+    "sfen": "lns1k1snl/3g1r1b1/p1p+P1p1gp/4p1p2/1p6n/9/PPP2PP1P/1BG6/LNS1KGS+rL w P3p 32",
+    "threatened": [
+      "6b",
+      "7c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 63,
+    "ply": 29,
+    "sfen": "l2g4l/2s1ksgb1/p1npppnp1/8p/2P6/1P1PS1r2/PG1GPPP1P/1B1K3R1/LNS4NL w 2P2p 50",
+    "threatened": [
+      "2c",
+      "3f"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 65,
+    "ply": 27,
+    "sfen": "ln1gk1snl/2s3g2/p1p2p1pp/3p2p2/1p7/4S4/PGBPKPP1P/6RRB/LNS2G1NL w 5P 48",
+    "threatened": [
+      "1a",
+      "2c",
+      "7b"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 83,
+    "ply": 19,
+    "sfen": "ls4s1l/4k4/p1pp1pgpb/8p/1pP1pNp2/9/PG1PPPPSP/B2SK2R1/LN3G1NL w GNr2p 52",
+    "threatened": [
+      "3c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 31,
+    "ply": 9,
+    "sfen": "ln4snl/2s1gkg2/p1pppp2p/6pS1/1p5p1/R8/P1BPPPP1P/R1G6/LNS1KG1NL w B3P 30",
+    "threatened": [
+      "1a",
+      "1c",
+      "9c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 102,
+    "ply": 17,
+    "sfen": "l4ks1l/b2sg1g2/p1np+P2pp/1r3pp2/5n1P1/1PP4S1/P2P1PP1P/2G1G2R1/LNSK2bNL w 3P 46",
+    "threatened": [
+      "5b",
+      "6b",
+      "6c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 61,
+    "ply": 29,
+    "sfen": "ln1gk1snl/2s3g2/p1pp1p1pp/6p2/1p1N5/3B2SB1/P2K1PP1P/1G5R1/L1SR1G1NL w 3P3p 50",
+    "threatened": [
+      "1a",
+      "7c",
+      "9c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 93,
+    "ply": 25,
+    "sfen": "ln3k2l/4gsgs1/3p1pnpp/1rp1p1p2/P3P3P/2PP1PS2/1PNS2P2/2G4R1/Lb2KG1NL w B2Pp 50",
+    "threatened": [
+      "2c",
+      "5d"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 45,
+    "ply": 9,
+    "sfen": "ln1gk1snl/1r4gb1/psppppppp/9/9/P1P6/1P1PPPP1P/1BG3SR1/LNS1KG1NL w Pp 22",
+    "threatened": [
+      "2c",
+      "3c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 76,
+    "ply": 23,
+    "sfen": "ln4s1l/4k2b1/p1pgpp1g1/2r3pbp/7P1/2P3S2/PP1PnPP1P/2G1K4/LNS2G1NL w Prs3p 52",
+    "threatened": [
+      "2d"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 71,
+    "ply": 7,
+    "sfen": "ln1gk1s1l/2s3gb1/p1pp1pnp1/4p1p1p/1p7/P1P3S2/1G1PPPP1P/1B1K3R1/LNS2GRNL w Pp 32",
+    "threatened": [
+      "2c",
+      "3c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 66,
+    "ply": 27,
+    "sfen": "ln1gk1sbl/1r1r1g3/plpspp1+S1/4P3p/7P1/2P6/PP1P1PP1P/2G1K4/+bNS2G1NL w 3Pnp 52",
+    "threatened": [
+      "5c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 69,
+    "ply": 31,
+    "sfen": "ln1gk1s2/2s4g1/p1pppp3/6L1p/3s2pR1/PP7/3PPP2P/2K6/LN3G1NL w RBN4Pbgsp 56",
+    "threatened": [
+      "2b",
+      "3a",
+      "3e"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 73,
+    "ply": 25,
+    "sfen": "ln1gk1s1l/2s3g2/p2p+Pp1p1/2p3p1p/1p1B5/3P2S2/PPN1+pPN1P/2G1R3R/L1SBKG2L w NP2p 54",
+    "threatened": [
+      "4c",
+      "5g",
+      "6c",
+      "7d",
+      "8e"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 74,
+    "ply": 17,
+    "sfen": "ln1gk3l/2s3g2/p1pppp1p1/6s1p/2r2np2/3PBP1SP/PPP1P1P2/2GS3R1/LN1K1G1NL w b2p 46",
+    "threatened": [
+      "3e",
+      "4e"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 46,
+    "ply": 23,
+    "sfen": "lns1k1snl/2g1r2b1/p1pp+Pppgp/9/1+r5P1/9/P1PPgPP1P/1B5S1/LNS1KG1NL w 2P2p 36",
+    "threatened": [
+      "4c",
+      "5b",
+      "6c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "defense",
+    "game": 103,
+    "ply": 23,
+    "sfen": "ln1R4l/3sgkgs1/p1pp1p1pp/6p2/1pP1p4/7S1/PG1PBPP1P/BPKG3R1/LNS4NL w NPp 52",
+    "threatened": [
+      "1a",
+      "1c",
+      "6b",
+      "8a"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 34,
+    "ply": 17,
+    "sfen": "ln6l/2s1g1s2/p1ppkpb1p/4p1p2/1P5P1/9/P1PPPPP1P/1BS4r1/LN2KG1NL w RP2gsnp 38",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 58,
+    "ply": 15,
+    "sfen": "ln1gk3l/3s1g3/p1ppppnsp/1r4p2/b6P1/2P3S2/PP1PPPP1P/2G2G3/LNSKB2+rL w Pnp 40",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 26,
+    "ply": 27,
+    "sfen": "l2g4l/2s2kg2/p1npp1npp/2p1bpp2/1r7/2P3PRP/PS1PPP3/2G6/LN2KG1NL w BS3Ps 44",
+    "threatened": [
+      "2c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 54,
+    "ply": 7,
+    "sfen": "ln1gk2nl/3s1s3/p1pppp1gp/1r4p2/7P1/2P3S2/PP1PPPP1P/2G6/LNS1KG1NL w Pr2bp 32",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 90,
+    "ply": 29,
+    "sfen": "l1pb3nl/1rg2kgs1/2npsp1pp/6p2/2P1P2P1/pP7/3P1PPSP/2G4R1/+bNS1KG1NL w l3p 54",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 41,
+    "ply": 7,
+    "sfen": "lnsgk1snl/1r4g2/p1pp1p1pp/6p2/1p2p4/9/PP1PPPPSP/1BG4R1/LNS1KG1NL w BPp 20",
+    "threatened": [
+      "5e"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 35,
+    "ply": 27,
+    "sfen": "ln4snl/2s2kg2/p1ppgp2p/6pS1/2R1p1Pp1/3B5/P1NPPPN1P/1BG1R2P1/LPS1KG2L w 2P 48",
+    "threatened": [
+      "1c",
+      "2e",
+      "3d",
+      "5e",
+      "7c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 70,
+    "ply": 29,
+    "sfen": "ln4s1l/1sg6/p1p1kpb2/1r2p1g1p/4L2P1/P1P6/1P1P1PP1P/2G4r1/1+bS1KG1NL w 3Ps2n2p 54",
+    "threatened": [
+      "5d"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 75,
+    "ply": 25,
+    "sfen": "lnkg2s1l/2s3gb1/p1ppppnp1/7rp/1PB3p1L/7S1/P1NPPPP2/2GS3R1/L2KG2N1 w 2P2p 54",
+    "threatened": [
+      "1d",
+      "3e",
+      "5c",
+      "9c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 38,
+    "ply": 11,
+    "sfen": "lnsgk2nl/6gs1/2pppp1pp/p5p2/9/2r6/P2PPPP1P/1SGK2SR1/LN3G1NL w B2Pb2p 24",
+    "threatened": [
+      "2c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 96,
+    "ply": 37,
+    "sfen": "ln2sg2l/br1sg1k2/2bpspn1p/pr7/2P1P2P1/P8/1P1P1PP1P/2G4pL/LNS1KG1N1 w 2P2p 66",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 24,
+    "ply": 17,
+    "sfen": "lng3snl/2s3g2/p1pp1p1pp/4k1p2/1+r2b2PS/3P5/P1P2PP1P/1B5R1/LNS1KG1NL w g4p 34",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 42,
+    "ply": 13,
+    "sfen": "lnsgk1snl/1r5b1/p1pppppgp/n3P4/7P1/1P2l4/P1PP1PP1P/1BG1G4/LNS1K1S1+r w 2P 26",
+    "threatened": [
+      "5c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 77,
+    "ply": 25,
+    "sfen": "ln4s1l/2sk2g2/p1pp1pnp1/4p1p1p/9/PP4S1P/1KNPBPP2/3S3R1/L4G1NL w RB2GP3p 54",
+    "threatened": [
+      "2c",
+      "9c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 30,
+    "ply": 21,
+    "sfen": "ln3s2l/1rs1gk3/p1pppp2p/5bp2/1P2P2P1/9/PGPPnPP1P/1B7/LNS1KG1+pL w Prgsn 42",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 81,
+    "ply": 17,
+    "sfen": "ln1gk1s1l/2s3gb1/2pppp1p1/8p/P3Pnp2/r8/pPBP1PPSP/1G1SG2R1/LN1K3NL w 2Pp 50",
+    "threatened": [
+      "9g"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 28,
+    "ply": 33,
+    "sfen": "ln1gr1sn1/1ps1k1g1l/2p1b2pp/p2p1pp2/1P2p2PS/2P1g4/PR4P1P/9/LNS1KG1NL w b3p 50",
+    "threatened": []
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 48,
+    "ply": 9,
+    "sfen": "ln1gk1snl/3s3b1/p1pppppg1/1r2P3p/7P1/7r1/PPPP1PP1P/1BG6/LNS1KGSNL w Pp 26",
+    "threatened": [
+      "5c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 52,
+    "ply": 9,
+    "sfen": "lnsgk1snl/7b1/p1pppppgp/1r2P4/7P1/9/PPPP1PP1P/1BG6/LNS1KGS1+r w Pnlp 26",
+    "threatened": [
+      "5c"
+    ]
+  },
+  {
+    "stage": "test",
+    "style": "attack",
+    "game": 91,
+    "ply": 7,
+    "sfen": "ln1gk1snl/3s2g2/3ppp1pp/p1p3p2/P8/2P6/1S1PPPPSP/2G1G2R1/LN2K2NL w R2BP2p 32",
+    "threatened": [
+      "9d"
+    ]
+  }
+]
