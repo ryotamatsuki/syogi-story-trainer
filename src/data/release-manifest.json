@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "notes": "初期リリース候補。やねうら王外部指定、教材、詰将棋、レビュー、検討モードを含みます。",
+  "pubDate": "2026-05-23T00:00:00Z",
+  "updateMode": "manual-check-with-manifest",
+  "distributionModes": ["external", "bundled"]
+}

@@ -1,0 +1,562 @@
+[
+  {
+    "id": "mate1_gold_1a_2b",
+    "title": "1手詰 2二金",
+    "theme": "頭金",
+    "difficulty": "1手詰",
+    "description": "端玉を金で押さえる基本形です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2h", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*2b",
+    "solution": ["G*2b"],
+    "hint": "玉のななめ下へ金を打ちます。",
+    "explain": "2二金まで。飛車が金を支えるので玉で取れません。"
+  },
+  {
+    "id": "mate1_gold_2a_2b",
+    "title": "1手詰 2二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "正面に金を打つ形です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "2a", "color": "white", "kind": "K" },
+      { "square": "2h", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*2b",
+    "solution": ["G*2b"],
+    "hint": "飛車に支えられる金打ちです。",
+    "explain": "2二金まで。金が逃げ道を押さえ、飛車が支えます。"
+  },
+  {
+    "id": "mate1_gold_3a_3b",
+    "title": "1手詰 3二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "金の利きで左右の逃げ道を消します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "3a", "color": "white", "kind": "K" },
+      { "square": "3h", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*3b",
+    "solution": ["G*3b"],
+    "hint": "玉の正面に金を打ちます。",
+    "explain": "3二金まで。飛車の縦利きが金を支えます。"
+  },
+  {
+    "id": "mate1_gold_4a_4b",
+    "title": "1手詰 4二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "中央寄りの玉を金で押さえます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "4a", "color": "white", "kind": "K" },
+      { "square": "4h", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*4b",
+    "solution": ["G*4b"],
+    "hint": "金は正面、斜め前、左右を押さえます。",
+    "explain": "4二金まで。金が玉の周囲をまとめて押さえます。"
+  },
+  {
+    "id": "mate1_gold_5a_5b",
+    "title": "1手詰 5二金",
+    "theme": "中央の頭金",
+    "difficulty": "1手詰",
+    "description": "逃げ道の多い中央玉を正面の金で詰ませます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "5a", "color": "white", "kind": "K" },
+      { "square": "5h", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*5b",
+    "solution": ["G*5b"],
+    "hint": "玉の正面に金です。",
+    "explain": "5二金まで。飛車の縦利きが金を支えています。"
+  },
+  {
+    "id": "mate1_gold_6a_6b",
+    "title": "1手詰 6二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "左右反転しても同じ頭金の形になります。",
+    "turn": "black",
+    "pieces": [
+      { "square": "6a", "color": "white", "kind": "K" },
+      { "square": "6h", "color": "black", "kind": "R" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*6b",
+    "solution": ["G*6b"],
+    "hint": "飛車に支えられる正面の金です。",
+    "explain": "6二金まで。玉は金を取れず、左右にも逃げられません。"
+  },
+  {
+    "id": "mate1_gold_7a_7b",
+    "title": "1手詰 7二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "同じ形を別の筋で練習します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "7a", "color": "white", "kind": "K" },
+      { "square": "7h", "color": "black", "kind": "R" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*7b",
+    "solution": ["G*7b"],
+    "hint": "金を玉の正面に打ちます。",
+    "explain": "7二金まで。飛車の支えで金を取れません。"
+  },
+  {
+    "id": "mate1_gold_8a_8b",
+    "title": "1手詰 8二金",
+    "theme": "正面の金",
+    "difficulty": "1手詰",
+    "description": "右側の玉を金で押さえます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "8a", "color": "white", "kind": "K" },
+      { "square": "8h", "color": "black", "kind": "R" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*8b",
+    "solution": ["G*8b"],
+    "hint": "正面の金と飛車の支えを見ます。",
+    "explain": "8二金まで。金と飛車の連携です。"
+  },
+  {
+    "id": "mate1_gold_9a_8b",
+    "title": "1手詰 8二金",
+    "theme": "端玉の頭金",
+    "difficulty": "1手詰",
+    "description": "9一玉を金で押さえる反対側の端玉です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8h", "color": "black", "kind": "R" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*8b",
+    "solution": ["G*8b"],
+    "hint": "端玉にはななめ下の金打ちです。",
+    "explain": "8二金まで。左右反転しても考え方は同じです。"
+  },
+  {
+    "id": "mate1_gold_5a_5b_short_rook",
+    "title": "1手詰 5二金 その2",
+    "theme": "支えの確認",
+    "difficulty": "1手詰",
+    "description": "支える飛車の位置が少し近い形です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "5a", "color": "white", "kind": "K" },
+      { "square": "5g", "color": "black", "kind": "R" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "G": 1 }, "white": {} },
+    "answer": "G*5b",
+    "solution": ["G*5b"],
+    "hint": "飛車の筋が通っているか確認しましょう。",
+    "explain": "5二金まで。下の飛車が金を支えています。"
+  },
+  {
+    "id": "mate3_left_b3e",
+    "title": "3手詰 銀捨てから馬",
+    "theme": "捨て駒",
+    "difficulty": "3手詰",
+    "description": "銀で逃げ道を決め、角成で仕上げます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2h", "color": "black", "kind": "R" },
+      { "square": "3e", "color": "black", "kind": "B" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "3e1c+"],
+    "hint": "2二銀で玉を1二へ追います。",
+    "explain": "2二銀、1二玉、1三角成まで。銀が逃げ道を限定します。"
+  },
+  {
+    "id": "mate3_left_b4f",
+    "title": "3手詰 長い角筋",
+    "theme": "角成",
+    "difficulty": "3手詰",
+    "description": "角の長い利きを使う3手詰です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2h", "color": "black", "kind": "R" },
+      { "square": "4f", "color": "black", "kind": "B" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "4f1c+"],
+    "hint": "最後に角を1三へ成れる形です。",
+    "explain": "2二銀から1三角成まで。角筋の距離が長くなっても同じです。"
+  },
+  {
+    "id": "mate3_left_b5g",
+    "title": "3手詰 遠い角成",
+    "theme": "遠見の角",
+    "difficulty": "3手詰",
+    "description": "遠くの角を最後に成り込みます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2h", "color": "black", "kind": "R" },
+      { "square": "5g", "color": "black", "kind": "B" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "5g1c+"],
+    "hint": "角の斜めの道を最後までたどります。",
+    "explain": "2二銀、1二玉、1三角成まで。"
+  },
+  {
+    "id": "mate3_left_b6h",
+    "title": "3手詰 大きな角筋",
+    "theme": "角の利き",
+    "difficulty": "3手詰",
+    "description": "角の利きを遠くから使います。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2g", "color": "black", "kind": "R" },
+      { "square": "6h", "color": "black", "kind": "B" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "6h1c+"],
+    "hint": "最後は1三角成です。",
+    "explain": "2二銀で玉を寄せ、1三角成で詰みます。"
+  },
+  {
+    "id": "mate3_left_b7i",
+    "title": "3手詰 端まで届く角",
+    "theme": "遠見の角",
+    "difficulty": "3手詰",
+    "description": "もっとも遠い角筋で詰ませます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "2g", "color": "black", "kind": "R" },
+      { "square": "7i", "color": "black", "kind": "B" },
+      { "square": "9i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "7i1c+"],
+    "hint": "角の道がふさがっていないことを確認します。",
+    "explain": "2二銀、1二玉、1三角成まで。"
+  },
+  {
+    "id": "mate3_right_b7e",
+    "title": "3手詰 右端の銀捨て",
+    "theme": "捨て駒",
+    "difficulty": "3手詰",
+    "description": "左右反転した銀捨ての形です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8h", "color": "black", "kind": "R" },
+      { "square": "7e", "color": "black", "kind": "B" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "7e9c+"],
+    "hint": "8二銀で玉を9二へ追います。",
+    "explain": "8二銀、9二玉、9三角成まで。"
+  },
+  {
+    "id": "mate3_right_b6f",
+    "title": "3手詰 右の角成",
+    "theme": "角成",
+    "difficulty": "3手詰",
+    "description": "右端で同じ筋を確認します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8h", "color": "black", "kind": "R" },
+      { "square": "6f", "color": "black", "kind": "B" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "6f9c+"],
+    "hint": "最後は9三角成です。",
+    "explain": "8二銀で玉を限定し、9三角成で詰みます。"
+  },
+  {
+    "id": "mate3_right_b5g",
+    "title": "3手詰 右の遠見角",
+    "theme": "遠見の角",
+    "difficulty": "3手詰",
+    "description": "遠い角を9三へ成り込みます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8h", "color": "black", "kind": "R" },
+      { "square": "5g", "color": "black", "kind": "B" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "5g9c+"],
+    "hint": "角の斜めの道を確認します。",
+    "explain": "8二銀、9二玉、9三角成まで。"
+  },
+  {
+    "id": "mate3_right_b4h",
+    "title": "3手詰 右端の長い角筋",
+    "theme": "角の利き",
+    "difficulty": "3手詰",
+    "description": "長い角筋で仕上げます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8g", "color": "black", "kind": "R" },
+      { "square": "4h", "color": "black", "kind": "B" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "4h9c+"],
+    "hint": "9三へ角が成れるか見ます。",
+    "explain": "8二銀で玉を追い、9三角成まで。"
+  },
+  {
+    "id": "mate3_right_b3i",
+    "title": "3手詰 端まで届く右角",
+    "theme": "遠見の角",
+    "difficulty": "3手詰",
+    "description": "右側の遠い角筋を使います。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "8g", "color": "black", "kind": "R" },
+      { "square": "3i", "color": "black", "kind": "B" },
+      { "square": "1i", "color": "black", "kind": "K" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "3i9c+"],
+    "hint": "最後は9三角成です。",
+    "explain": "8二銀、9二玉、9三角成まで。"
+  },
+  {
+    "id": "mate5_left_gold_bishop",
+    "title": "5手詰 銀の誘導",
+    "theme": "銀成と角成",
+    "difficulty": "5手詰",
+    "description": "銀で玉を誘導し、最後に角を成って詰ませます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "9i", "color": "black", "kind": "K" },
+      { "square": "4a", "color": "black", "kind": "G" },
+      { "square": "3a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "2b1c+", "1b2a", "3a2b+"],
+    "hint": "初手は2二銀。玉を動かしてから銀を成ります。",
+    "explain": "2二銀、1二玉、1三銀成、2一玉、2二角成まで。"
+  },
+  {
+    "id": "mate5_left_horse_support",
+    "title": "5手詰 馬の支え",
+    "theme": "銀成と馬",
+    "difficulty": "5手詰",
+    "description": "馬の近い利きを使う5手詰です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "9i", "color": "black", "kind": "K" },
+      { "square": "4a", "color": "black", "kind": "G" },
+      { "square": "3a", "color": "black", "kind": "B", "promoted": true }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "2b1c+", "1b1a", "3a2b"],
+    "hint": "銀を成って玉を戻し、馬で2二へ寄ります。",
+    "explain": "2二銀、1二玉、1三銀成、1一玉、2二馬まで。"
+  },
+  {
+    "id": "mate5_left_double_bishop",
+    "title": "5手詰 二枚角の支え",
+    "theme": "角成",
+    "difficulty": "5手詰",
+    "description": "二枚の角の利きで玉を狭くします。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "9i", "color": "black", "kind": "K" },
+      { "square": "4a", "color": "black", "kind": "B" },
+      { "square": "3a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "2b1c", "1b2a", "3a2b+"],
+    "hint": "2二銀から1三銀不成で追います。",
+    "explain": "2二銀、1二玉、1三銀不成、2一玉、2二角成まで。"
+  },
+  {
+    "id": "mate5_left_wall_gold",
+    "title": "5手詰 守備金を壁に",
+    "theme": "壁駒",
+    "difficulty": "5手詰",
+    "description": "玉方の金が逃げ道をふさぐ形を読みます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "9i", "color": "black", "kind": "K" },
+      { "square": "4a", "color": "white", "kind": "G" },
+      { "square": "3a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "2b1c+", "1b2a", "3a2b+"],
+    "hint": "玉方の金も逃げ道を狭くしています。",
+    "explain": "2二銀、1二玉、1三銀成、2一玉、2二角成まで。"
+  },
+  {
+    "id": "mate5_left_horse_double",
+    "title": "5手詰 馬と角",
+    "theme": "遠見の角",
+    "difficulty": "5手詰",
+    "description": "馬と角の利きを組み合わせます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "1a", "color": "white", "kind": "K" },
+      { "square": "9i", "color": "black", "kind": "K" },
+      { "square": "4a", "color": "black", "kind": "B", "promoted": true },
+      { "square": "3a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*2b",
+    "solution": ["S*2b", "1a1b", "2b1c", "1b2a", "3a2b+"],
+    "hint": "最後に3一の角を2二へ成ります。",
+    "explain": "2二銀、1二玉、1三銀不成、2一玉、2二角成まで。"
+  },
+  {
+    "id": "mate5_right_gold_bishop",
+    "title": "5手詰 右端の銀誘導",
+    "theme": "銀成と角成",
+    "difficulty": "5手詰",
+    "description": "左右反転した銀の誘導です。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "1i", "color": "black", "kind": "K" },
+      { "square": "6a", "color": "black", "kind": "G" },
+      { "square": "7a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "8b9c+", "9b8a", "7a8b+"],
+    "hint": "初手は8二銀。9三銀成から角成です。",
+    "explain": "8二銀、9二玉、9三銀成、8一玉、8二角成まで。"
+  },
+  {
+    "id": "mate5_right_horse_support",
+    "title": "5手詰 右の馬支え",
+    "theme": "銀成と馬",
+    "difficulty": "5手詰",
+    "description": "馬の支えを左右反転で確認します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "1i", "color": "black", "kind": "K" },
+      { "square": "6a", "color": "black", "kind": "G" },
+      { "square": "7a", "color": "black", "kind": "B", "promoted": true }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "8b9c+", "9b9a", "7a8b"],
+    "hint": "銀成で玉を戻してから馬で寄ります。",
+    "explain": "8二銀、9二玉、9三銀成、9一玉、8二馬まで。"
+  },
+  {
+    "id": "mate5_right_double_bishop",
+    "title": "5手詰 右の二枚角",
+    "theme": "角成",
+    "difficulty": "5手詰",
+    "description": "右側で二枚角の形を読みます。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "1i", "color": "black", "kind": "K" },
+      { "square": "6a", "color": "black", "kind": "B" },
+      { "square": "7a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "8b9c", "9b8a", "7a8b+"],
+    "hint": "8二銀から9三銀不成で追います。",
+    "explain": "8二銀、9二玉、9三銀不成、8一玉、8二角成まで。"
+  },
+  {
+    "id": "mate5_right_wall_gold",
+    "title": "5手詰 右の壁金",
+    "theme": "壁駒",
+    "difficulty": "5手詰",
+    "description": "玉方の金を壁にして逃げ道を消します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "1i", "color": "black", "kind": "K" },
+      { "square": "6a", "color": "white", "kind": "G" },
+      { "square": "7a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "8b9c+", "9b8a", "7a8b+"],
+    "hint": "6一の金が逃げ道をふさいでいます。",
+    "explain": "8二銀、9二玉、9三銀成、8一玉、8二角成まで。"
+  },
+  {
+    "id": "mate5_right_horse_double",
+    "title": "5手詰 右の馬と角",
+    "theme": "遠見の角",
+    "difficulty": "5手詰",
+    "description": "馬と角の組み合わせを左右反転で確認します。",
+    "turn": "black",
+    "pieces": [
+      { "square": "9a", "color": "white", "kind": "K" },
+      { "square": "1i", "color": "black", "kind": "K" },
+      { "square": "6a", "color": "black", "kind": "B", "promoted": true },
+      { "square": "7a", "color": "black", "kind": "B" }
+    ],
+    "hands": { "black": { "S": 1 }, "white": {} },
+    "answer": "S*8b",
+    "solution": ["S*8b", "9a9b", "8b9c", "9b8a", "7a8b+"],
+    "hint": "最後は7一の角を8二へ成ります。",
+    "explain": "8二銀、9二玉、9三銀不成、8一玉、8二角成まで。"
+  }
+]

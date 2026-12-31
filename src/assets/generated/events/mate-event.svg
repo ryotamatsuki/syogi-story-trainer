@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="詰みの稽古山イベント">
+  <rect width="960" height="540" fill="#dce9f7"/>
+  <path d="M0 440 250 190l140 120 160-190 410 320v100H0z" fill="#7a9e88"/>
+  <path d="M540 130 420 310h240z" fill="#fff8e6" stroke="#5b4127" stroke-width="8"/>
+  <g stroke="#f3c86b" stroke-width="14" stroke-linecap="round">
+    <path d="M480 122v-58"/>
+    <path d="M430 145l-42-42"/>
+    <path d="M530 145l42-42"/>
+  </g>
+  <circle cx="480" cy="250" r="48" fill="#c9533d"/>
+</svg>

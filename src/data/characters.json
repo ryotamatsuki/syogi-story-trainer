@@ -1,0 +1,48 @@
+[
+  {
+    "id": "fu_ponta",
+    "name": "歩のポン太",
+    "role": "入門案内役",
+    "targetAudience": "child",
+    "level": "beginner",
+    "enginePresetId": "beginner",
+    "openingTheme": "basic",
+    "personality": "明るくほめ上手。小さな前進を大切にする。",
+    "assets": {
+      "portrait": "fuPontaPortrait",
+      "happy": "fuPontaHappy",
+      "thinking": "fuPontaThinking"
+    },
+    "dialogues": {
+      "start": "まずは一手ずつ、盤面をよく見て進もう。",
+      "goodMove": "いいね。駒が前に出て、働きが増えたよ。",
+      "smallMistake": "少しもったいないかも。次は取られそうな駒を見よう。",
+      "bigMistake": "ここは一緒に考え直そう。王様の安全が大事だよ。",
+      "win": "やったね。最後までよく読めました。",
+      "lose": "大丈夫。復習すれば次はもっと見えるよ。"
+    }
+  },
+  {
+    "id": "gin_shinobi",
+    "name": "銀のしのび丸",
+    "role": "棒銀の先生",
+    "targetAudience": "child",
+    "level": "easy",
+    "enginePresetId": "easy",
+    "openingTheme": "bogin",
+    "personality": "元気でテンポがよく、攻め筋を短く説明する。",
+    "assets": {
+      "portrait": "ginShinobiPortrait",
+      "happy": "ginShinobiHappy",
+      "thinking": "ginShinobiThinking"
+    },
+    "dialogues": {
+      "start": "今日は銀を前に出す作戦、棒銀を覚えよう。",
+      "goodMove": "いいね。銀が攻めに参加できたよ。",
+      "smallMistake": "銀の進む道をもう一度見てみよう。",
+      "bigMistake": "攻め急ぎすぎたかも。歩と銀の順番が大切だよ。",
+      "win": "すごい。棒銀の形ができてきたね。",
+      "lose": "次は銀を出すタイミングを見てみよう。"
+    }
+  }
+]

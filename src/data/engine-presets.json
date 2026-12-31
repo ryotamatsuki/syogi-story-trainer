@@ -1,0 +1,47 @@
+{
+  "beginner": {
+    "label": "入門",
+    "threads": 1,
+    "hashMB": 64,
+    "moveTimeMs": 300,
+    "multiPV": 1,
+    "randomness": 0.45,
+    "ponder": false
+  },
+  "easy": {
+    "label": "初級",
+    "threads": 1,
+    "hashMB": 128,
+    "moveTimeMs": 800,
+    "multiPV": 1,
+    "randomness": 0.3,
+    "ponder": false
+  },
+  "normal": {
+    "label": "中級",
+    "threads": 1,
+    "hashMB": 256,
+    "moveTimeMs": 1500,
+    "multiPV": 1,
+    "randomness": 0.15,
+    "ponder": false
+  },
+  "advanced": {
+    "label": "上級",
+    "threads": 2,
+    "hashMB": 512,
+    "moveTimeMs": 3000,
+    "multiPV": 1,
+    "randomness": 0.05,
+    "ponder": false
+  },
+  "strong": {
+    "label": "強豪",
+    "threads": 4,
+    "hashMB": 1024,
+    "moveTimeMs": 5000,
+    "multiPV": 3,
+    "randomness": 0,
+    "ponder": false
+  }
+}

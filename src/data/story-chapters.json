@@ -1,0 +1,74 @@
+[
+  {
+    "id": "forest_of_pieces",
+    "order": 1,
+    "title": "駒たちの森",
+    "subtitle": "将棋の世界へ入る",
+    "summary": "ポン太と出会い、盤面の見方と一手ずつ考えるリズムを覚えます。",
+    "teacherId": "fu_ponta",
+    "lessonId": "piece_movement_intro",
+    "badgeId": "badgeFirstWin",
+    "backgroundId": "dojoBackground",
+    "eventImageId": "forestEvent",
+    "unlockAfter": null,
+    "requirements": {
+      "lessons": ["piece_movement_intro"]
+    },
+    "titleReward": "駒の森案内人",
+    "eventText": "ポン太が小さな将棋盤を差し出しました。駒を一つ動かすたび、森の道が少しずつ明るくなります。"
+  },
+  {
+    "id": "silver_village",
+    "order": 2,
+    "title": "棒銀の里",
+    "subtitle": "銀を前へ出す作戦",
+    "summary": "しのび丸と一緒に、歩と銀で同じ方向を攻める考え方を練習します。",
+    "teacherId": "gin_shinobi",
+    "lessonId": "bogin_intro",
+    "badgeId": "badgeBogin",
+    "backgroundId": "boginBackground",
+    "eventImageId": "silverEvent",
+    "unlockAfter": "forest_of_pieces",
+    "requirements": {
+      "lessons": ["bogin_intro", "rook_bishop_basics"]
+    },
+    "titleReward": "棒銀見習い",
+    "eventText": "しのび丸が銀の道筋を指でなぞります。歩、銀、飛車が同じ方向を向いた瞬間、里の鐘が鳴りました。"
+  },
+  {
+    "id": "castle_gate",
+    "order": 3,
+    "title": "王様の城門",
+    "subtitle": "囲いを作る",
+    "summary": "美濃囲いと矢倉を比べながら、玉を安全にする感覚を育てます。",
+    "teacherId": "fu_ponta",
+    "lessonId": "king_safety_intro",
+    "badgeId": "badgeReview",
+    "backgroundId": "dojoBackground",
+    "eventImageId": "castleEvent",
+    "unlockAfter": "silver_village",
+    "requirements": {
+      "lessons": ["king_safety_intro", "mino_castle_intro", "yagura_intro"]
+    },
+    "titleReward": "玉守りの門番",
+    "eventText": "城門の前で、金銀が玉のそばに集まります。攻める前に守る、という合言葉を覚えました。"
+  },
+  {
+    "id": "mate_training_peak",
+    "order": 4,
+    "title": "詰みの稽古山",
+    "subtitle": "王手から考える",
+    "summary": "詰将棋道場で、玉の逃げ道を消す一手を探します。",
+    "teacherId": "gin_shinobi",
+    "lessonId": "tsume_intro",
+    "badgeId": "badgeFirstWin",
+    "backgroundId": "boginBackground",
+    "eventImageId": "mateEvent",
+    "unlockAfter": "castle_gate",
+    "requirements": {
+      "tsumeSolved": 3
+    },
+    "titleReward": "一手詰め探偵",
+    "eventText": "山頂で盤面を見下ろすと、王手の道が一本光りました。逃げ道を消す考え方が身についてきました。"
+  }
+]

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="駒たちの森イベント">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#d7efe5"/>
+      <stop offset="1" stop-color="#fff4cf"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <path d="M0 410c120-70 220-90 340-40s220 50 330-6 200-58 290 0v176H0z" fill="#7fb18b"/>
+  <g fill="#fffdf7" stroke="#5b4127" stroke-width="8">
+    <path d="M380 120h200l54 120-154 126-154-126z"/>
+    <path d="M435 168h90v150h-90z" fill="#f3c86b"/>
+  </g>
+  <g fill="#2f6f56">
+    <circle cx="170" cy="190" r="70"/>
+    <circle cx="790" cy="180" r="82"/>
+    <circle cx="710" cy="280" r="48"/>
+  </g>
+</svg>

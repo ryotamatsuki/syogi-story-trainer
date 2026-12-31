@@ -1,0 +1,58 @@
+[
+  {
+    "id": "fu_ponta",
+    "label": "歩のポン太",
+    "kind": "character",
+    "svg": "fuPontaPortrait",
+    "prompt": "Original child-friendly shogi pawn guide character, warm manga-game illustration, tan and green clothing, pawn-shaped charm, no existing characters, no text.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "gin_shinobi",
+    "label": "銀のしのび丸",
+    "kind": "character",
+    "svg": "ginShinobiPortrait",
+    "prompt": "Original shogi silver-general teacher character, friendly ninja-inspired outfit, silver and teal accents, child-safe manga-game illustration, no existing characters, no text.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "dojo",
+    "label": "ホーム道場背景",
+    "kind": "background",
+    "svg": "dojoBackground",
+    "prompt": "Warm shogi learning dojo, polished children game background, no logos, no text.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "bogin_village",
+    "label": "棒銀の里背景",
+    "kind": "background",
+    "svg": "boginBackground",
+    "prompt": "Silver strategy village for shogi learning, original fantasy education scene, polished children game background, no logos, no text.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "badge_bogin",
+    "label": "棒銀バッジ",
+    "kind": "badge",
+    "svg": "badgeBogin",
+    "prompt": "Original shogi lesson achievement badge, polished game UI reward icon, no text, no trademarked motifs.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "forest_event",
+    "label": "駒たちの森イベント",
+    "kind": "event",
+    "svg": "forestEvent",
+    "prompt": "Original shogi story event image showing a warm learning forest and a shining shogi piece monument, child-friendly game illustration, no text.",
+    "license": "Project original generated asset"
+  },
+  {
+    "id": "mate_event",
+    "label": "詰みの稽古山イベント",
+    "kind": "event",
+    "svg": "mateEvent",
+    "prompt": "Original shogi puzzle mountain event image with bright tactical path, child-friendly game illustration, no text.",
+    "license": "Project original generated asset"
+  }
+]

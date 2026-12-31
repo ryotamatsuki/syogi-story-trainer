@@ -1,0 +1,450 @@
+[
+  {
+    "id": "piece_movement_intro",
+    "title": "駒の動かし方",
+    "teacherId": "fu_ponta",
+    "badgeId": "badgeFirstWin",
+    "backgroundId": "dojoBackground",
+    "sourceIds": ["jsa-piece-rules", "jsa-checkmate-rules"],
+    "parentNote": "日本将棋連盟の駒の動かし方に沿って、歩、角、玉、金を一手ずつ盤面で確認します。",
+    "steps": [
+      {
+        "question": "まずは歩。角の道を開ける一手を指しましょう。",
+        "answer": "7g7f",
+        "opponent": "3c3d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩で角のななめの道が開きました。",
+        "opponentExplain": "後手も3四歩で角道を開け、同じ考え方を返してきます。"
+      },
+      {
+        "question": "飛車先の歩も一つ進めて、縦の攻め筋を作ります。",
+        "answer": "2g2f",
+        "opponent": "8c8d",
+        "options": ["2g2f", "5i6h", "8h7g"],
+        "explain": "2六歩で飛車の前が少し広くなりました。",
+        "opponentExplain": "後手も8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "後手の飛車先を受ける準備です。角を7七へ上がりましょう。",
+        "answer": "8h7g",
+        "opponent": "8d8e",
+        "options": ["8h7g", "8h6f", "7i7h"],
+        "explain": "7七角で8筋の歩交換を受ける形になりました。",
+        "opponentExplain": "後手は8五歩とさらに飛車先を伸ばしてきます。"
+      },
+      {
+        "question": "玉は一手ずつ安全な方向へ移動します。6八玉を選びましょう。",
+        "answer": "5i6h",
+        "opponent": "7a6b",
+        "options": ["5i6h", "5i5h", "2h5h"],
+        "explain": "6八玉で玉が戦場から少し離れました。",
+        "opponentExplain": "後手は6二銀で自陣の形を整えます。"
+      }
+    ]
+  },
+  {
+    "id": "rook_bishop_basics",
+    "title": "飛車と角の基礎",
+    "teacherId": "gin_shinobi",
+    "badgeId": "badgeBogin",
+    "backgroundId": "boginBackground",
+    "sourceIds": ["jsa-piece-rules", "jsa-kifu-notation"],
+    "parentNote": "飛車は縦横、角は斜めに利く大駒です。序盤の自然な応手を入れながら、どの筋が開くかを見ます。",
+    "steps": [
+      {
+        "question": "飛車先の歩を進めて、飛車の縦の利きを作りましょう。",
+        "answer": "2g2f",
+        "opponent": "8c8d",
+        "options": ["2g2f", "7g7f", "5i6h"],
+        "explain": "2六歩で2筋の飛車先が前に伸びました。",
+        "opponentExplain": "後手は8四歩で同じく飛車先を伸ばします。"
+      },
+      {
+        "question": "次は角道です。7六歩で角の斜めの道を開けます。",
+        "answer": "7g7f",
+        "opponent": "3c3d",
+        "options": ["7g7f", "2f2e", "2h2g"],
+        "explain": "7六歩で8八角のななめの利きが見えるようになりました。",
+        "opponentExplain": "後手も3四歩で角道を開けます。"
+      },
+      {
+        "question": "飛車先をもう一歩伸ばして、2筋の圧力を強めましょう。",
+        "answer": "2f2e",
+        "opponent": "8d8e",
+        "options": ["2f2e", "8h7g", "3i4h"],
+        "explain": "2五歩で飛車先の歩が相手陣に近づきました。",
+        "opponentExplain": "後手も8五歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "8筋の歩交換を防ぐため、角を7七へ上がります。",
+        "answer": "8h7g",
+        "opponent": "2b3c",
+        "options": ["8h7g", "2h7h", "9g9f"],
+        "explain": "7七角で8六歩からの交換を受けやすくなりました。",
+        "opponentExplain": "後手は3三角で2筋を受ける形を作ります。"
+      }
+    ]
+  },
+  {
+    "id": "bogin_intro",
+    "title": "相掛かり棒銀",
+    "teacherId": "gin_shinobi",
+    "badgeId": "badgeBogin",
+    "backgroundId": "boginBackground",
+    "sourceIds": ["bougin-basic", "aigakari-bogin", "jsa-kifu-notation"],
+    "parentNote": "相掛かり棒銀の基本形です。飛車先を伸ばし、右銀を2筋へ繰り出す手順を、後手の自然な応手込みで覚えます。",
+    "steps": [
+      {
+        "question": "相掛かりの出だし。飛車先の歩を突きます。",
+        "answer": "2g2f",
+        "opponent": "8c8d",
+        "options": ["2g2f", "7g7f", "5i6h"],
+        "explain": "2六歩で2筋から攻める準備をします。",
+        "opponentExplain": "後手も8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "飛車先をさらに伸ばして、2筋の歩交換を見せます。",
+        "answer": "2f2e",
+        "opponent": "8d8e",
+        "options": ["2f2e", "7g7f", "3i3h"],
+        "explain": "2五歩で攻めの方向がはっきりしました。",
+        "opponentExplain": "後手も8五歩で相掛かりらしい形になります。"
+      },
+      {
+        "question": "飛車先交換に備えて、左金を7八へ上がります。",
+        "answer": "6i7h",
+        "opponent": "4a3b",
+        "options": ["6i7h", "3i3h", "2e2d"],
+        "explain": "7八金は8筋を受ける相掛かりの大切な一手です。",
+        "opponentExplain": "後手も3二金で飛車先を受ける形を作ります。"
+      },
+      {
+        "question": "右銀を使います。3八銀で棒銀の準備をしましょう。",
+        "answer": "3i3h",
+        "opponent": "7a7b",
+        "options": ["3i3h", "4i5h", "2h6h"],
+        "explain": "3八銀で銀を2筋へ繰り出す準備ができました。",
+        "opponentExplain": "後手は7二銀で自分の飛車先も支えます。"
+      },
+      {
+        "question": "銀を2七へ進め、飛車先の攻めに参加させます。",
+        "answer": "3h2g",
+        "opponent": "3c3d",
+        "options": ["3h2g", "2h2g", "7h6h"],
+        "explain": "2七銀で歩、銀、飛車が同じ2筋へ向きました。",
+        "opponentExplain": "後手は3四歩で角道を開け、反撃の含みを作ります。"
+      },
+      {
+        "question": "棒銀らしく銀を前へ。2六銀を指しましょう。",
+        "answer": "2g2f",
+        "opponent": "2b3c",
+        "options": ["2g2f", "2e2d", "7i6h"],
+        "explain": "2六銀で銀が攻めの主役になりました。",
+        "opponentExplain": "後手は3三角で2筋を受け、棒銀を簡単には突破させません。"
+      }
+    ]
+  },
+  {
+    "id": "shiken_bisha_intro",
+    "title": "四間飛車",
+    "teacherId": "fu_ponta",
+    "badgeId": "badgeFirstWin",
+    "backgroundId": "dojoBackground",
+    "sourceIds": ["jsa-shikenbisha"],
+    "parentNote": "日本将棋連盟の四間飛車入門で示される序盤手順を使います。角道を止め、飛車を6筋へ振り、7七角と7八銀で8筋を受けます。",
+    "steps": [
+      {
+        "question": "四間飛車の第一歩。角道を開けます。",
+        "answer": "7g7f",
+        "opponent": "3c3d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩は振り飛車でも大切な初手です。",
+        "opponentExplain": "後手も3四歩で角道を開けます。"
+      },
+      {
+        "question": "角交換を避け、落ち着いた振り飛車にする6六歩です。",
+        "answer": "6g6f",
+        "opponent": "8c8d",
+        "options": ["6g6f", "2g2f", "8h7g"],
+        "explain": "6六歩で角道を止め、駒組みを進めやすくしました。",
+        "opponentExplain": "後手は8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "飛車を左から4筋目、6筋へ振りましょう。",
+        "answer": "2h6h",
+        "opponent": "8d8e",
+        "options": ["2h6h", "2h5h", "2h7h"],
+        "explain": "6八飛で四間飛車の主役が配置されました。",
+        "opponentExplain": "後手は8五歩で飛車先をさらに伸ばします。"
+      },
+      {
+        "question": "8筋を受けるため、角を7七へ上がります。",
+        "answer": "8h7g",
+        "opponent": "7a6b",
+        "options": ["8h7g", "6h6g", "5i4h"],
+        "explain": "7七角で8六歩からの歩交換を防ぎます。",
+        "opponentExplain": "後手は6二銀で自陣を整えます。"
+      },
+      {
+        "question": "左銀を7八へ上がり、角を支えましょう。",
+        "answer": "7i7h",
+        "opponent": "5c5d",
+        "options": ["7i7h", "5i4h", "6i7h"],
+        "explain": "7八銀で角の支えが増え、四間飛車の基本形に近づきました。",
+        "opponentExplain": "後手は5四歩で中央も整えます。"
+      }
+    ]
+  },
+  {
+    "id": "mino_castle_intro",
+    "title": "美濃囲い",
+    "teacherId": "fu_ponta",
+    "badgeId": "badgeReview",
+    "backgroundId": "dojoBackground",
+    "sourceIds": ["jsa-shikenbisha", "mino-basic"],
+    "parentNote": "四間飛車から美濃囲いへ進む手順です。玉を2八まで移し、3八銀、5八金左、端歩で囲いを完成させます。",
+    "steps": [
+      {
+        "question": "四間飛車の準備として角道を開けます。",
+        "answer": "7g7f",
+        "opponent": "3c3d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩で角道が開きました。",
+        "opponentExplain": "後手も3四歩で角道を開けます。"
+      },
+      {
+        "question": "角交換を避ける6六歩です。",
+        "answer": "6g6f",
+        "opponent": "8c8d",
+        "options": ["6g6f", "2g2f", "8h7g"],
+        "explain": "6六歩で落ち着いた振り飛車の形になります。",
+        "opponentExplain": "後手は8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "飛車を6筋へ振ります。",
+        "answer": "2h6h",
+        "opponent": "8d8e",
+        "options": ["2h6h", "2h5h", "2h7h"],
+        "explain": "6八飛で四間飛車になりました。",
+        "opponentExplain": "後手は8五歩で8筋から圧力をかけます。"
+      },
+      {
+        "question": "8筋を受ける7七角です。",
+        "answer": "8h7g",
+        "opponent": "7a6b",
+        "options": ["8h7g", "6h6g", "5i4h"],
+        "explain": "7七角で後手の歩交換を防ぎます。",
+        "opponentExplain": "後手は6二銀で駒組みを進めます。"
+      },
+      {
+        "question": "7八銀で角を支え、四間飛車の形を安定させます。",
+        "answer": "7i7h",
+        "opponent": "5c5d",
+        "options": ["7i7h", "5i4h", "9g9f"],
+        "explain": "7八銀までが四間飛車の基本形です。",
+        "opponentExplain": "後手は5四歩で中央を整えます。"
+      },
+      {
+        "question": "ここから美濃囲い。玉を4八へ動かします。",
+        "answer": "5i4h",
+        "opponent": "5a4b",
+        "options": ["5i4h", "6i5h", "3i3h"],
+        "explain": "4八玉で飛車と反対側へ玉を移し始めます。",
+        "opponentExplain": "後手も4二玉で玉を囲いに向かわせます。"
+      },
+      {
+        "question": "玉を3八へ進め、右辺へ寄せます。",
+        "answer": "4h3h",
+        "opponent": "4b3b",
+        "options": ["4h3h", "4h5h", "3i3h"],
+        "explain": "3八玉で美濃囲いの部屋に近づきました。",
+        "opponentExplain": "後手は3二玉で囲いを進めます。"
+      },
+      {
+        "question": "玉を2八へ入れて、美濃囲いの中心に置きます。",
+        "answer": "3h2h",
+        "opponent": "6a5b",
+        "options": ["3h2h", "3h4h", "2g2f"],
+        "explain": "2八玉が美濃囲いの玉位置です。",
+        "opponentExplain": "後手は5二金右で玉の周りを固めます。"
+      },
+      {
+        "question": "銀を3八へ上がり、玉の横を守ります。",
+        "answer": "3i3h",
+        "opponent": "6b5c",
+        "options": ["3i3h", "1g1f", "6i5h"],
+        "explain": "3八銀で美濃囲いの銀が入りました。",
+        "opponentExplain": "後手は5三銀で守りを厚くします。"
+      },
+      {
+        "question": "左金を5八へ寄せ、金銀三枚の守りを作ります。",
+        "answer": "6i5h",
+        "opponent": "7c7d",
+        "options": ["6i5h", "4i5h", "1g1f"],
+        "explain": "5八金左で美濃囲いの基本形ができました。",
+        "opponentExplain": "後手は7四歩で駒組みを進めます。"
+      },
+      {
+        "question": "最後に端歩。1六歩で玉のふところを広げます。",
+        "answer": "1g1f",
+        "opponent": "9c9d",
+        "options": ["1g1f", "9g9f", "2g2f"],
+        "explain": "1六歩まで入ると、逃げ道を意識した美濃囲いになります。",
+        "opponentExplain": "後手も9四歩で端を整えます。"
+      }
+    ]
+  },
+  {
+    "id": "yagura_intro",
+    "title": "矢倉",
+    "teacherId": "gin_shinobi",
+    "badgeId": "badgeReview",
+    "backgroundId": "boginBackground",
+    "sourceIds": ["yagura-basic", "jsa-kifu-notation"],
+    "parentNote": "相居飛車の代表的な囲いです。飛車先を切らせないために銀を7七へ近づけ、金銀で玉を囲う骨格を作ります。",
+    "steps": [
+      {
+        "question": "矢倉の基本。まず角道を開けます。",
+        "answer": "7g7f",
+        "opponent": "8c8d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩は矢倉でも大切な初手です。",
+        "opponentExplain": "後手は8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "左銀を6八へ上がり、7七銀を目指します。",
+        "answer": "7i6h",
+        "opponent": "3c3d",
+        "options": ["7i6h", "3i4h", "6i7h"],
+        "explain": "6八銀で角頭を守る準備が始まりました。",
+        "opponentExplain": "後手は3四歩で角道を開けます。"
+      },
+      {
+        "question": "角交換を避ける6六歩です。",
+        "answer": "6g6f",
+        "opponent": "7a6b",
+        "options": ["6g6f", "6h7g", "8h7g"],
+        "explain": "6六歩で角道を止め、じっくり矢倉を組めます。",
+        "opponentExplain": "後手は6二銀で矢倉の骨格を作ります。"
+      },
+      {
+        "question": "中央の歩を突いて、右銀を使う準備をします。",
+        "answer": "5g5f",
+        "opponent": "5c5d",
+        "options": ["5g5f", "2g2f", "9g9f"],
+        "explain": "5六歩で中央が厚くなります。",
+        "opponentExplain": "後手も5四歩で中央を整えます。"
+      },
+      {
+        "question": "右銀を4八へ上がり、中央へ使える形にします。",
+        "answer": "3i4h",
+        "opponent": "3a4b",
+        "options": ["3i4h", "6i7h", "2h5h"],
+        "explain": "4八銀で右銀も囲いと攻めに参加できます。",
+        "opponentExplain": "後手は4二銀で矢倉らしい形にします。"
+      },
+      {
+        "question": "右金を5八へ上がり、玉の周りを固めます。",
+        "answer": "4i5h",
+        "opponent": "4a3b",
+        "options": ["4i5h", "6i7h", "2h3h"],
+        "explain": "5八金右で中央の守りが厚くなりました。",
+        "opponentExplain": "後手は3二金で飛車先を受けます。"
+      },
+      {
+        "question": "左金を7八へ上がり、角頭と玉を支えます。",
+        "answer": "6i7h",
+        "opponent": "5a4a",
+        "options": ["6i7h", "5i4i", "8i7g"],
+        "explain": "7八金で矢倉の土台ができました。",
+        "opponentExplain": "後手は4一玉で囲いへ向かいます。"
+      },
+      {
+        "question": "玉を6九へ寄せ、金銀の近くに入りましょう。",
+        "answer": "5i6i",
+        "opponent": "6a5b",
+        "options": ["5i6i", "5i4i", "7h7g"],
+        "explain": "6九玉で矢倉囲いへ入る準備が進みました。",
+        "opponentExplain": "後手は5二金右で玉の周りを固めます。"
+      }
+    ]
+  },
+  {
+    "id": "king_safety_intro",
+    "title": "玉様の安全",
+    "teacherId": "fu_ponta",
+    "badgeId": "badgeReview",
+    "backgroundId": "dojoBackground",
+    "sourceIds": ["jsa-checkmate-rules", "mino-basic"],
+    "parentNote": "攻める前に玉を安全にする練習です。相手の飛車先を見ながら、玉、金、端歩の意味を確認します。",
+    "steps": [
+      {
+        "question": "角道を開けてから、玉を囲う準備をします。",
+        "answer": "7g7f",
+        "opponent": "8c8d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩で角道が開きました。",
+        "opponentExplain": "後手は8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "玉を戦場から離しましょう。6八玉です。",
+        "answer": "5i6h",
+        "opponent": "3c3d",
+        "options": ["5i6h", "5i5h", "2g2f"],
+        "explain": "6八玉で中央から少し離れました。",
+        "opponentExplain": "後手は3四歩で角道を開けます。"
+      },
+      {
+        "question": "玉の近くに金を寄せます。",
+        "answer": "6i7h",
+        "opponent": "8d8e",
+        "options": ["6i7h", "3i4h", "9g9f"],
+        "explain": "7八金で玉のそばに守り駒が増えました。",
+        "opponentExplain": "後手は8五歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "端を少し開け、玉の逃げ道を作ります。",
+        "answer": "9g9f",
+        "opponent": "9c9d",
+        "options": ["9g9f", "2g2f", "6h5h"],
+        "explain": "9六歩で端に空間ができました。",
+        "opponentExplain": "後手も9四歩で端歩を突きます。"
+      }
+    ]
+  },
+  {
+    "id": "tsume_intro",
+    "title": "詰将棋入門",
+    "teacherId": "gin_shinobi",
+    "badgeId": "badgeFirstWin",
+    "backgroundId": "boginBackground",
+    "sourceIds": ["tsume-kobo-rule", "jsa-checkmate-rules"],
+    "parentNote": "詰将棋では攻方が王手の連続で詰ませ、玉方は最も長く逃げる応手を選ぶものとして考えます。専用モードでは問題データを検証して出題します。",
+    "steps": [
+      {
+        "question": "詰みを読む前に、まず王手の道を作ります。角道を開けましょう。",
+        "answer": "7g7f",
+        "opponent": "3c3d",
+        "options": ["7g7f", "2g2f", "5i6h"],
+        "explain": "7六歩で角の利きが伸びました。王手を読む時も、まず駒の利きを確認します。",
+        "opponentExplain": "後手も3四歩で角道を開けます。"
+      },
+      {
+        "question": "利きの確認です。角を7七へ出して、斜めの線を見やすくします。",
+        "answer": "8h7g",
+        "opponent": "8c8d",
+        "options": ["8h7g", "7i6h", "2h6h"],
+        "explain": "7七角で長い斜めの利きを意識できます。",
+        "opponentExplain": "後手は8四歩で飛車先を伸ばします。"
+      },
+      {
+        "question": "詰みを読む時は玉の逃げ道も大事です。金を7八へ寄せましょう。",
+        "answer": "6i7h",
+        "opponent": "8d8e",
+        "options": ["6i7h", "9g9f", "2g2f"],
+        "explain": "7八金のように、玉の逃げ道を消す駒の働きを見ることが詰将棋につながります。",
+        "opponentExplain": "後手は8五歩で攻めの形を作ります。"
+      }
+    ]
+  }
+]

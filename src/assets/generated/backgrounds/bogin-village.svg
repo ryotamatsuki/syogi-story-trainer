@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="棒銀の里 背景">
+  <defs>
+    <linearGradient id="bogin-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#dbe8ef"/>
+      <stop offset=".62" stop-color="#edf3e9"/>
+      <stop offset="1" stop-color="#f7f1dc"/>
+    </linearGradient>
+    <linearGradient id="bogin-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c9a069"/>
+      <stop offset="1" stop-color="#74513c"/>
+    </linearGradient>
+    <pattern id="bogin-tatami" width="96" height="48" patternUnits="userSpaceOnUse">
+      <rect width="96" height="48" fill="#d7b875"/>
+      <path d="M0 0h96M0 48h96M0 0v48M96 0v48" stroke="#886b3d" stroke-opacity=".28" stroke-width="3"/>
+      <path d="M18 8h60M18 24h60M18 40h60" stroke="#fff3c4" stroke-opacity=".2" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bogin-sky)"/>
+  <circle cx="210" cy="150" r="86" fill="#fff0aa" opacity=".82"/>
+  <path d="M0 476h1600v424H0z" fill="url(#bogin-floor)"/>
+  <path d="M120 476h1360v424H120z" fill="url(#bogin-tatami)" opacity=".88"/>
+  <path d="M120 470L800 170l680 300z" fill="#5c3428"/>
+  <path d="M238 474L800 224l562 250z" fill="#a95737"/>
+  <rect x="260" y="418" width="1080" height="326" rx="24" fill="#e8ca86"/>
+  <rect x="355" y="504" width="890" height="172" rx="18" fill="#bc8150"/>
+  <g stroke="#6a422b" stroke-width="4" opacity=".38">
+    <path d="M365 540h870M365 588h870M365 636h870"/>
+    <path d="M454 504v172M543 504v172M632 504v172M721 504v172M810 504v172M899 504v172M988 504v172M1077 504v172M1166 504v172"/>
+  </g>
+  <g transform="translate(270 276)">
+    <path d="M0 0h172v204H0z" fill="#6e8198" opacity=".88"/>
+    <path d="M0 0h172" stroke="#fff8d5" stroke-width="12"/>
+    <path d="M86 40l42 38-16 74H60L44 78z" fill="#f7e1a8" stroke="#4c3428" stroke-width="8"/>
+    <path d="M62 104h48" stroke="#4c3428" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(1156 276)">
+    <path d="M0 0h172v204H0z" fill="#6e8198" opacity=".72"/>
+    <path d="M0 0h172" stroke="#fff8d5" stroke-width="12"/>
+    <path d="M86 40l42 38-16 74H60L44 78z" fill="#f7e1a8" stroke="#4c3428" stroke-width="8"/>
+    <path d="M62 104h48" stroke="#4c3428" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <rect x="650" y="292" width="300" height="88" rx="16" fill="#fff8df" opacity=".9"/>
+  <path d="M0 760c210-114 420-120 640-18 286-132 590-132 960 0v158H0z" fill="#6e8198" opacity=".24"/>
+  <path d="M80 805c260-76 496-76 708 0 226-82 470-82 732 0v95H80z" fill="#316f63" opacity=".26"/>
+</svg>

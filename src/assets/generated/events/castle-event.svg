@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="王様の城門イベント">
+  <rect width="960" height="540" fill="#f8ead7"/>
+  <path d="M100 420V220h120v-70h120v70h280v-70h120v70h120v200z" fill="#d8b26e" stroke="#5b4127" stroke-width="8"/>
+  <rect x="405" y="285" width="150" height="135" rx="6" fill="#805f45"/>
+  <g fill="#fffdf7" stroke="#5b4127" stroke-width="7">
+    <path d="M280 260h90l26 72-71 60-71-60z"/>
+    <path d="M590 260h90l26 72-71 60-71-60z"/>
+  </g>
+</svg>

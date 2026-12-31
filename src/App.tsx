@@ -1,0 +1,619 @@
+import type { ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Board } from "./components/Board";
+import { AnalysisPanel } from "./components/AnalysisPanel";
+import { AssetPanel } from "./components/AssetPanel";
+import { LessonPanel } from "./components/LessonPanel";
+import { MoveList } from "./components/MoveList";
+import { PieceStand } from "./components/PieceStand";
+import { PromotionDialog } from "./components/PromotionDialog";
+import { ReviewPanel } from "./components/ReviewPanel";
+import { SettingsPanel } from "./components/SettingsPanel";
+import { StoryPanel } from "./components/StoryPanel";
+import { TsumePanel } from "./components/TsumePanel";
+import characters from "./data/characters.json";
+import { assets } from "./data/assets";
+import {
+  Color,
+  GameState,
+  Move,
+  PieceKind,
+  Square,
+  applyMove,
+  colorLabels,
+  generateLegalMoves,
+  getPiece,
+  initialState,
+  isInCheck,
+  legalDropsForPiece,
+  legalMovesForSquare,
+  materialScore,
+  pieceText,
+  undoLastMove
+} from "./domain/shogi";
+import { downloadGameFile, importGameFileContent, importSfen } from "./domain/gameFormats";
+import { recordGameResult } from "./domain/progress";
+import {
+  EngineSettings,
+  bestMoveResultToMove,
+  loadLocalEngineSettings,
+  requestBestMove
+} from "./engine/engineClient";
+
+type View =
+  | "play"
+  | "story"
+  | "lesson"
+  | "tsume"
+  | "review"
+  | "analysis"
+  | "assets"
+  | "settings";
+type PlayMode = "cpu" | "human";
+
+interface PendingPromotion {
+  moves: Move[];
+  piece: string;
+}
+
+export default function App() {
+  const [view, setView] = useState<View>("play");
+  const [state, setState] = useState(() => initialState());
+  const [playMode, setPlayMode] = useState<PlayMode>("cpu");
+  const [humanColor, setHumanColor] = useState<Color>("black");
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [selectedDrop, setSelectedDrop] = useState<PieceKind | null>(null);
+  const [pendingPromotion, setPendingPromotion] =
+    useState<PendingPromotion | null>(null);
+  const [engineSettings, setEngineSettings] = useState<EngineSettings>(() =>
+    loadLocalEngineSettings()
+  );
+  const [cpuThinking, setCpuThinking] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [sfenText, setSfenText] = useState("");
+  const [requestedLessonId, setRequestedLessonId] = useState<string | undefined>();
+  const gameFileInputRef = useRef<HTMLInputElement | null>(null);
+  const cpuInFlightRef = useRef(false);
+  const cpuRequestSeqRef = useRef(0);
+
+  const guide = characters[0];
+  const dialogue = state.result
+    ? state.result.includes(colorLabels[humanColor])
+      ? guide.dialogues.win
+      : guide.dialogues.lose
+    : isInCheck(state, state.turn)
+      ? "王手です。王様を安全にする手を探しましょう。"
+      : guide.dialogues.start;
+
+  const legalTargets = useMemo(() => {
+    if (selectedDrop) return legalDropsForPiece(state, selectedDrop);
+    if (selectedSquare) return legalMovesForSquare(state, selectedSquare);
+    return [];
+  }, [selectedDrop, selectedSquare, state]);
+
+  const lastMove = state.history[state.history.length - 1]?.move;
+  const lightweightScore = useMemo(() => materialScore(state), [state]);
+  const positionHint = useMemo(() => makePositionHint(state), [state]);
+  const isCpuTurn =
+    playMode === "cpu" && state.turn !== humanColor && !state.result;
+
+  useEffect(() => {
+    if (!isCpuTurn || state.result || cpuInFlightRef.current) return;
+
+    const requestSeq = cpuRequestSeqRef.current + 1;
+    cpuRequestSeqRef.current = requestSeq;
+    cpuInFlightRef.current = true;
+    const requestMoveNumber = state.moveNumber;
+    const requestTurn = state.turn;
+    setCpuThinking(true);
+    setNotice("CPUが考えています。");
+    requestBestMove(state, engineSettings)
+      .then((result) => {
+        if (cpuRequestSeqRef.current !== requestSeq) return;
+        if (result.bestmove === "resign") {
+          setState((current) => ({
+            ...current,
+            result: `${colorLabels[humanColor]}の勝ち`
+          }));
+          recordGameResult(`${colorLabels[humanColor]}の勝ち`, state.history.length);
+          return;
+        }
+        const move = bestMoveResultToMove(state, result);
+        setState((current) => {
+          if (
+            cpuRequestSeqRef.current !== requestSeq ||
+            current.moveNumber !== requestMoveNumber ||
+            current.turn !== requestTurn ||
+            current.result
+          ) {
+            return current;
+          }
+          const next = applyMove(current, move);
+          if (next.result) recordGameResult(next.result, next.history.length);
+          return next;
+        });
+        setNotice(result.message ?? "");
+      })
+      .catch((error) => {
+        setNotice(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        if (cpuRequestSeqRef.current === requestSeq) {
+          cpuInFlightRef.current = false;
+          setCpuThinking(false);
+        }
+      });
+  }, [engineSettings, humanColor, isCpuTurn, state]);
+
+  const startNewGame = (mode: PlayMode = playMode, color: Color = humanColor) => {
+    cpuRequestSeqRef.current += 1;
+    cpuInFlightRef.current = false;
+    setCpuThinking(false);
+    setState(applyHandicap(initialState(), engineSettings.handicap, color));
+    setPlayMode(mode);
+    setHumanColor(color);
+    setSelectedSquare(null);
+    setSelectedDrop(null);
+    setPendingPromotion(null);
+    setNotice("");
+    setView("play");
+  };
+
+  const commitMove = (move: Move) => {
+    try {
+      const next = applyMove(state, move);
+      setState(next);
+      setSelectedSquare(null);
+      setSelectedDrop(null);
+      setPendingPromotion(null);
+      setNotice("");
+      if (next.result) {
+        recordGameResult(next.result, next.history.length);
+        setView("review");
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "その手は指せません。");
+    }
+  };
+
+  const handleSquareClick = (square: Square) => {
+    if (cpuThinking || state.result) return;
+    if (playMode === "cpu" && state.turn !== humanColor) return;
+
+    if (selectedDrop) {
+      const drops = legalDropsForPiece(state, selectedDrop).filter(
+        (move) => move.to.x === square.x && move.to.y === square.y
+      );
+      if (drops.length > 0) commitMove(drops[0]);
+      return;
+    }
+
+    const clickedPiece = getPiece(state.board, square);
+    if (!selectedSquare) {
+      if (clickedPiece?.color === state.turn) {
+        setSelectedSquare(square);
+        setNotice("");
+      }
+      return;
+    }
+
+    if (
+      clickedPiece &&
+      clickedPiece.color === state.turn &&
+      clickedPiece !== getPiece(state.board, selectedSquare)
+    ) {
+      setSelectedSquare(square);
+      return;
+    }
+
+    const candidates = legalMovesForSquare(state, selectedSquare).filter(
+      (move) => move.to.x === square.x && move.to.y === square.y
+    );
+    if (candidates.length === 0) {
+      setSelectedSquare(null);
+      return;
+    }
+
+    if (candidates.length > 1) {
+      const piece = getPiece(state.board, selectedSquare);
+      setPendingPromotion({
+        moves: candidates,
+        piece: piece ? pieceText(piece) : "駒"
+      });
+      return;
+    }
+
+    commitMove(candidates[0]);
+  };
+
+  const handleSelectDrop = (kind: PieceKind) => {
+    setSelectedSquare(null);
+    setSelectedDrop((current) => (current === kind ? null : kind));
+  };
+
+  const handleUndo = () => {
+    if (cpuThinking || state.history.length === 0) return;
+    const count =
+      playMode === "cpu" && state.turn === humanColor && state.history.length >= 2
+        ? 2
+        : 1;
+    setState(undoLastMove(state, count));
+    setSelectedSquare(null);
+    setSelectedDrop(null);
+    setNotice("待ったしました。");
+  };
+
+  const resign = () => {
+    setState((current) => {
+      const next = {
+        ...current,
+        result: `${colorLabels[otherTurn(current.turn)]}の勝ち（投了）`
+      };
+      recordGameResult(next.result, next.history.length);
+      return next;
+    });
+    setView("review");
+  };
+
+  const openGameImport = () => {
+    gameFileInputRef.current?.click();
+  };
+
+  const handleImportGameJson = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      const loaded = importGameFileContent(await file.text(), file.name);
+      cpuRequestSeqRef.current += 1;
+      cpuInFlightRef.current = false;
+      setCpuThinking(false);
+      setState(loaded);
+      setPlayMode("human");
+      setHumanColor(loaded.turn);
+      setSelectedSquare(null);
+      setSelectedDrop(null);
+      setPendingPromotion(null);
+      setNotice("棋譜を読み込みました。");
+      setView("analysis");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "棋譜を読み込めませんでした。");
+      setView("play");
+    }
+  };
+
+  const startFromSfen = () => {
+    if (!sfenText.trim()) {
+      setNotice("SFENを入力してください。");
+      return;
+    }
+    try {
+      const loaded = importSfen(sfenText);
+      cpuRequestSeqRef.current += 1;
+      cpuInFlightRef.current = false;
+      setCpuThinking(false);
+      setState(loaded);
+      setPlayMode("human");
+      setHumanColor(loaded.turn);
+      setSelectedSquare(null);
+      setSelectedDrop(null);
+      setPendingPromotion(null);
+      setNotice("SFEN局面から開始しました。");
+      setView("play");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "SFENを読み込めませんでした。");
+    }
+  };
+
+  const updateMoveComment = (ply: number, comment: string) => {
+    if (ply <= 0) return;
+    setState((current) => {
+      const index = ply - 1;
+      if (!current.history[index]) return current;
+      const history = current.history.map((record, recordIndex) =>
+        recordIndex === index ? { ...record, comment } : record
+      );
+      return { ...current, history };
+    });
+  };
+
+  return (
+    <div className="appShell">
+      <input
+        ref={gameFileInputRef}
+        className="fileInput"
+        type="file"
+        accept="application/json,.json,.sfen,.kif,.csa,.txt"
+        aria-label="棋譜JSON読み込み"
+        onChange={handleImportGameJson}
+      />
+      <header className="topbar">
+        <div className="brand">
+          <img src={assets.fuPontaPortrait} alt="" />
+          <div>
+            <span>将棋ストーリー道場</span>
+            <strong>Phase 0-6 MVP</strong>
+          </div>
+        </div>
+        <nav className="tabs" aria-label="画面切り替え">
+          <button className={view === "play" ? "active" : ""} onClick={() => setView("play")}>
+            対局
+          </button>
+          <button className={view === "story" ? "active" : ""} onClick={() => setView("story")}>
+            ストーリー
+          </button>
+          <button className={view === "lesson" ? "active" : ""} onClick={() => setView("lesson")}>
+            レッスン
+          </button>
+          <button className={view === "tsume" ? "active" : ""} onClick={() => setView("tsume")}>
+            詰将棋
+          </button>
+          <button className={view === "review" ? "active" : ""} onClick={() => setView("review")}>
+            レビュー
+          </button>
+          <button className={view === "analysis" ? "active" : ""} onClick={() => setView("analysis")}>
+            検討
+          </button>
+          <button className={view === "assets" ? "active" : ""} onClick={() => setView("assets")}>
+            アセット
+          </button>
+          <button className={view === "settings" ? "active" : ""} onClick={() => setView("settings")}>
+            設定
+          </button>
+        </nav>
+      </header>
+
+      {view === "play" && (
+        <main className="playLayout">
+          <section className="leftRail">
+            <div className="characterPanel">
+              <img src={assets.fuPontaHappy} alt={`${guide.name} 立ち絵`} />
+              <div>
+                <strong>{guide.name}</strong>
+                <p>{dialogue}</p>
+              </div>
+            </div>
+            <div className="panel">
+              <div className="panelTitle">対局設定</div>
+              <div className="segmented">
+                <button
+                  className={playMode === "cpu" ? "active" : ""}
+                  onClick={() => startNewGame("cpu", humanColor)}
+                >
+                  CPU
+                </button>
+                <button
+                  className={playMode === "human" ? "active" : ""}
+                  onClick={() => startNewGame("human", humanColor)}
+                >
+                  人対人
+                </button>
+              </div>
+              {playMode === "cpu" && (
+                <div className="segmented">
+                  <button
+                    className={humanColor === "black" ? "active" : ""}
+                    onClick={() => startNewGame("cpu", "black")}
+                  >
+                    先手
+                  </button>
+                  <button
+                    className={humanColor === "white" ? "active" : ""}
+                    onClick={() => startNewGame("cpu", "white")}
+                  >
+                    後手
+                  </button>
+                </div>
+              )}
+              <div className="toolbar vertical">
+                <button onClick={() => startNewGame()}>新しい対局</button>
+                <button onClick={handleUndo} disabled={!state.history.length}>
+                  待った
+                </button>
+                <button onClick={resign} disabled={Boolean(state.result)}>
+                  投了
+                </button>
+                <button onClick={() => downloadGameFile(state, "json")} disabled={!state.history.length}>
+                  JSON保存
+                </button>
+                <button onClick={() => downloadGameFile(state, "sfen")} disabled={!state.history.length}>
+                  SFEN保存
+                </button>
+                <button onClick={() => downloadGameFile(state, "kif")} disabled={!state.history.length}>
+                  KIF保存
+                </button>
+                <button onClick={() => downloadGameFile(state, "csa")} disabled={!state.history.length}>
+                  CSA保存
+                </button>
+                <button onClick={openGameImport}>棋譜読込</button>
+              </div>
+              <div className="sfenStartBox">
+                <label>
+                  SFEN局面開始
+                  <textarea
+                    rows={3}
+                    value={sfenText}
+                    onChange={(event) => setSfenText(event.target.value)}
+                    placeholder="sfen lnsgkgsnl/1r5b1/... b - 1"
+                  />
+                </label>
+                <button className="ghostAction" onClick={startFromSfen}>
+                  SFEN開始
+                </button>
+              </div>
+            </div>
+            <MoveList state={state} />
+          </section>
+
+          <section className="boardColumn">
+            <PieceStand
+              state={state}
+              color="white"
+              active={state.turn === "white" && !(playMode === "cpu" && humanColor !== "white")}
+              selectedDrop={state.turn === "white" ? selectedDrop : null}
+              onSelectDrop={handleSelectDrop}
+            />
+            <Board
+              state={state}
+              selectedSquare={selectedSquare}
+              legalTargets={legalTargets}
+              lastMove={lastMove}
+              onSquareClick={handleSquareClick}
+            />
+            <PieceStand
+              state={state}
+              color="black"
+              active={state.turn === "black" && !(playMode === "cpu" && humanColor !== "black")}
+              selectedDrop={state.turn === "black" ? selectedDrop : null}
+              onSelectDrop={handleSelectDrop}
+            />
+          </section>
+
+          <aside className="rightRail">
+            <div className="statusPanel">
+              <span>手番</span>
+              <strong>{colorLabels[state.turn]}</strong>
+              {cpuThinking && <p>CPU思考中</p>}
+              {state.result && <p>{state.result}</p>}
+              {notice && <p>{notice}</p>}
+              {engineSettings.showEvalDuringGame && engineSettings.lightweightEval && (
+                <p>
+                  形勢: {lightweightScore === 0 ? "互角" : lightweightScore > 0 ? `先手 +${lightweightScore}` : `後手 +${Math.abs(lightweightScore)}`}
+                </p>
+              )}
+              {engineSettings.showHintsDuringGame && <p>{positionHint}</p>}
+            </div>
+            <ReviewPanel state={state} engineSettings={engineSettings} />
+          </aside>
+        </main>
+      )}
+
+      {view === "lesson" && (
+        <main className="singleLayout">
+          <LessonPanel requestedLessonId={requestedLessonId} />
+        </main>
+      )}
+
+      {view === "story" && (
+        <main className="singleLayout wideSingle">
+          <StoryPanel
+            onStartLesson={(lessonId) => {
+              setRequestedLessonId(lessonId);
+              setView("lesson");
+            }}
+            onStartTsume={() => setView("tsume")}
+          />
+        </main>
+      )}
+
+      {view === "tsume" && (
+        <main className="singleLayout wideSingle">
+          <TsumePanel />
+        </main>
+      )}
+
+      {view === "review" && (
+        <main className="singleLayout">
+          <ReviewPanel state={state} engineSettings={engineSettings} />
+        </main>
+      )}
+
+      {view === "analysis" && (
+        <main className="singleLayout wideSingle">
+          <AnalysisPanel
+            state={state}
+            onImportGame={openGameImport}
+            engineSettings={engineSettings}
+            onUpdateMoveComment={updateMoveComment}
+          />
+        </main>
+      )}
+
+      {view === "settings" && (
+        <main className="singleLayout">
+          <SettingsPanel
+            settings={engineSettings}
+            onSettingsChange={setEngineSettings}
+          />
+        </main>
+      )}
+
+      {view === "assets" && (
+        <main className="singleLayout wideSingle">
+          <AssetPanel />
+        </main>
+      )}
+
+      {pendingPromotion && (
+        <PromotionDialog
+          moves={pendingPromotion.moves}
+          turnLabel={state.turn}
+          piece={pendingPromotion.piece}
+          onChoose={commitMove}
+          onCancel={() => setPendingPromotion(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function otherTurn(color: Color): Color {
+  return color === "black" ? "white" : "black";
+}
+
+function applyHandicap(
+  state: GameState,
+  handicap: EngineSettings["handicap"],
+  humanColor: Color
+): GameState {
+  if (handicap === "none") return state;
+  const targetColor: Color = humanColor === "black" ? "white" : "black";
+  const next: GameState = {
+    ...state,
+    board: state.board.map((row) => row.map((piece) => (piece ? { ...piece } : null)))
+  };
+  const remove = (kind: PieceKind, fromRight = false) => {
+    for (let y = 0; y < next.board.length; y += 1) {
+      const xs = fromRight
+        ? [...next.board[y].keys()].reverse()
+        : [...next.board[y].keys()];
+      for (const x of xs) {
+        const piece = next.board[y][x];
+        if (piece?.color === targetColor && piece.kind === kind) {
+          next.board[y][x] = null;
+          return;
+        }
+      }
+    }
+  };
+  if (handicap === "rook" || handicap === "rook-bishop" || handicap === "six-piece") {
+    remove("R");
+  }
+  if (handicap === "bishop" || handicap === "rook-bishop" || handicap === "six-piece") {
+    remove("B");
+  }
+  if (handicap === "six-piece") {
+    remove("L");
+    remove("L", true);
+    remove("N");
+    remove("N", true);
+  }
+  return next;
+}
+
+function makePositionHint(state: GameState): string {
+  if (isInCheck(state, state.turn)) {
+    return "ヒント: 王手されています。まず王様の逃げ道、合駒、取る手を順に見ましょう。";
+  }
+  const legalMoves = generateLegalMoves(state);
+  const capture = legalMoves.find((move) => state.board[move.to.y][move.to.x]);
+  if (capture) {
+    return `ヒント: 取れる駒があります。${capture.drop ? "持ち駒" : "盤上の駒"}の働きを確認しましょう。`;
+  }
+  const promote = legalMoves.find((move) => move.promote);
+  if (promote) {
+    return "ヒント: 成れる手があります。成ると駒の働きが強くなります。";
+  }
+  return "ヒント: 王様の安全、取られそうな駒、攻めに参加できる駒の順に見ましょう。";
+}

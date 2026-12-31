@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="棒銀の里イベント">
+  <rect width="960" height="540" fill="#d9edf1"/>
+  <path d="M0 380h960v160H0z" fill="#6fa7a0"/>
+  <path d="M120 380 250 190l130 190zm470 0 150-230 150 230z" fill="#fff8e6" stroke="#5b4127" stroke-width="8"/>
+  <g fill="#d8dde1" stroke="#5b4127" stroke-width="7">
+    <path d="M430 120h100l34 86-84 78-84-78z"/>
+    <path d="M300 270h84l28 72-70 62-70-62z"/>
+    <path d="M600 270h84l28 72-70 62-70-62z"/>
+  </g>
+  <path d="M340 435c70-70 210-70 280 0" fill="none" stroke="#f3c86b" stroke-width="16" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.vite/
+target/
+src-tauri/target/
+*.log
+reports/
+.tmp/
+
+# Local USI engines and evaluation data are intentionally user supplied.
+yaneuraou-V900-git-win64-all/
+engines/
+*.exe
+*.7z
+*.zip
+eval/
+*.bin
+*.db
+
+# Local app settings / generated runtime data.
+app-settings.local.json
+games/

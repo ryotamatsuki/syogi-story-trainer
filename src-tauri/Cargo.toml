@@ -1,0 +1,19 @@
+[package]
+name = "syogi_story_trainer"
+version = "0.1.0"
+description = "Shogi story learning trainer"
+authors = ["Codex"]
+edition = "2021"
+
+[lib]
+name = "syogi_story_trainer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+thiserror = "2"

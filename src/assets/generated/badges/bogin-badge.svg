@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="棒銀バッジ">
+  <defs>
+    <linearGradient id="bogin-badge-ring" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#8da2b7"/>
+      <stop offset="1" stop-color="#3f7f89"/>
+    </linearGradient>
+    <filter id="bogin-badge-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#2a1b14" flood-opacity=".24"/>
+    </filter>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="#fff7da"/>
+  <circle cx="256" cy="256" r="212" fill="url(#bogin-badge-ring)" filter="url(#bogin-badge-shadow)"/>
+  <circle cx="256" cy="256" r="166" fill="#fff8df" opacity=".94"/>
+  <path d="M256 86l38 78 86 12-62 61 15 86-77-41-77 41 15-86-62-61 86-12z" fill="#ffd870" opacity=".72"/>
+  <path d="M164 138h184l45 164-137 96-137-96zM198 264h116M256 174v194" fill="#f5d28e" stroke="#35251c" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M166 370c52 38 128 48 180 0" fill="none" stroke="#35251c" stroke-width="16" stroke-linecap="round" opacity=".22"/>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "productName": "将棋ストーリー道場",
+  "version": "0.1.0",
+  "update": {
+    "enabled": true,
+    "manifestPath": "release/latest.json",
+    "strategy": "manual-check-first-run-and-settings"
+  },
+  "engineDistribution": {
+    "defaultMode": "external",
+    "modes": ["external", "bundled"],
+    "externalNote": "やねうら王本体と評価ファイルは利用者が設定画面で指定します。",
+    "bundledNote": "同梱版を作る場合はエンジン側ライセンスを確認し、release/engine に配置します。"
+  },
+  "signing": {
+    "script": "scripts/sign-windows.ps1",
+    "timestampUrl": "http://timestamp.digicert.com"
+  }
+}

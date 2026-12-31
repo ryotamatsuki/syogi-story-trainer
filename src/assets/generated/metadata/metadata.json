@@ -1,0 +1,52 @@
+{
+  "createdFor": "AI情報判断・ストーリー学習付き将棋アプリ",
+  "assetPolicy": "既存作品・既存キャラクター・特定作家に依存しない、プロジェクト固有のオリジナルアセット。",
+  "generationMode": "Codex generated structured SVG production assets. Prompts are preserved for future raster AI generation replacement.",
+  "items": [
+    {
+      "id": "fu_ponta",
+      "files": [
+        "src/assets/generated/characters/fu_ponta/portrait_default.svg",
+        "src/assets/generated/characters/fu_ponta/portrait_happy.svg",
+        "src/assets/generated/characters/fu_ponta/portrait_thinking.svg"
+      ],
+      "prompt": "Original child-friendly shogi pawn guide character, warm manga-game illustration, tan and green clothing, pawn-shaped charm, no existing characters, no text."
+    },
+    {
+      "id": "gin_shinobi",
+      "files": [
+        "src/assets/generated/characters/gin_shinobi/portrait_default.svg",
+        "src/assets/generated/characters/gin_shinobi/portrait_happy.svg",
+        "src/assets/generated/characters/gin_shinobi/portrait_thinking.svg"
+      ],
+      "prompt": "Original shogi silver-general teacher character, friendly ninja-inspired outfit, silver and teal accents, child-safe manga-game illustration, no existing characters, no text."
+    },
+    {
+      "id": "backgrounds",
+      "files": [
+        "src/assets/generated/backgrounds/home-dojo.svg",
+        "src/assets/generated/backgrounds/bogin-village.svg"
+      ],
+      "prompt": "Warm shogi learning dojo and silver strategy village, original fantasy education scene, polished children game background, no logos, no text."
+    },
+    {
+      "id": "badges",
+      "files": [
+        "src/assets/generated/badges/bogin-badge.svg",
+        "src/assets/generated/badges/first-win-badge.svg",
+        "src/assets/generated/badges/review-badge.svg"
+      ],
+      "prompt": "Original shogi lesson achievement badges, polished game UI reward icons, no text, no trademarked motifs."
+    },
+    {
+      "id": "events",
+      "files": [
+        "src/assets/generated/events/forest-event.svg",
+        "src/assets/generated/events/silver-event.svg",
+        "src/assets/generated/events/castle-event.svg",
+        "src/assets/generated/events/mate-event.svg"
+      ],
+      "prompt": "Original shogi story chapter event images, child-friendly game illustration, warm educational mood, no text, no trademarked motifs."
+    }
+  ]
+}
