@@ -175,15 +175,17 @@ export async function testEngine(
 
 export async function requestBestMove(
   state: GameState,
-  settings: EngineSettings
+  settings: EngineSettings,
+  { extendedSearch = false }: { extendedSearch?: boolean } = {}
 ): Promise<EngineMoveResult> {
   const moves = state.history.map((record) => record.usi);
+  const moveTimeMs = extendedSearch ? Math.max(10_000, settings.moveTimeMs) : settings.moveTimeMs;
   if (isTauriRuntime() && settings.enginePath.trim().length > 0) {
     try {
       const result = await invokeTauri<EngineMoveResult>("get_bestmove", {
         settings,
         moves,
-        moveTimeMs: settings.moveTimeMs
+        moveTimeMs
       });
       return {
         ...result,
@@ -205,8 +207,9 @@ export async function requestBestMove(
     try {
       return await searchBrowserEngine(
         `position sfen ${toSfen(state)}`,
-        settings.moveTimeMs,
-        settings.multiPV
+        moveTimeMs,
+        settings.multiPV,
+        extendedSearch ? 10_000 : undefined
       );
     } catch {
       return {

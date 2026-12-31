@@ -104,12 +104,12 @@ export function startBrowserEngine(retry = false): Promise<Worker> {
 
 let workerSearch: (position: string, moveTimeMs: number, multiPV: number) => Promise<string[]>;
 
-function send(position: string, moveTimeMs = 800, multiPV = 1): Promise<string[]> {
+function send(position: string, moveTimeMs: number, multiPV: number, maxMoveTimeMs: number): Promise<string[]> {
   const result = queue.then(async () => {
     await startBrowserEngine();
     if (status.phase !== "ready") throw new Error("やねうら王 Wasm を利用できません。");
     return workerSearch(position,
-      Math.max(50, Math.min(5000, Math.round(moveTimeMs) || 800)),
+      Math.max(50, Math.min(maxMoveTimeMs, Math.round(moveTimeMs) || 800)),
       Math.max(1, Math.min(10, Math.round(multiPV) || 1))
     );
   });
@@ -124,9 +124,10 @@ export async function testBrowserEngine(): Promise<void> {
 export async function searchBrowserEngine(
   position: string,
   moveTimeMs: number,
-  multiPV: number
+  multiPV: number,
+  maxMoveTimeMs = 5000
 ): Promise<EngineMoveResult> {
-  const lines = await send(position, moveTimeMs, multiPV);
+  const lines = await send(position, moveTimeMs, multiPV, maxMoveTimeMs);
   const info: EngineLine[] = [];
   let bestmove = "";
   let ponder: string | undefined;

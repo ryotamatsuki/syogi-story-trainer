@@ -63,7 +63,8 @@ type PlayMode = "cpu" | "human";
 const cpuDifficulties = [
   { id: "intro", label: "入門", description: "練習 CPU が指します。" },
   { id: "easy", label: "やさしい", description: "やねうら王が、最善手に近い別の手を優先します。" },
-  { id: "normal", label: "標準", description: "やねうら王が、探索で見つけた最善手を指します。" }
+  { id: "normal", label: "標準", description: "やねうら王が、探索で見つけた最善手を指します。" },
+  { id: "strong", label: "強い", description: "やねうら王がじっくり読みます。応手まで通常より時間がかかります。" }
 ] as const;
 type CpuDifficulty = typeof cpuDifficulties[number]["id"];
 
@@ -140,7 +141,7 @@ export default function App() {
       const result = await requestBestMove(state, {
         ...engineSettings,
         multiPV: cpuDifficulty === "easy" ? 3 : 1
-      });
+      }, { extendedSearch: cpuDifficulty === "strong" });
       if (result.bestmove === "resign") return { message: result.message };
       const easyMove = cpuDifficulty === "easy" && result.source === "usi"
         ? findEasyEngineMove(state, result)
