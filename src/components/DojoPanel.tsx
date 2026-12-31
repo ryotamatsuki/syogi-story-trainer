@@ -116,7 +116,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     const task=findTask(session.ids[session.index],p);
     if(!task)return <section className="dojo"><p>保存した問題が見つかりません。</p><button className="dojoBtn" onClick={clear}>学習道場に戻る</button></section>;
     const goBack=session.fromBoginReview&&chapterGuide?.complete?()=>{persist(chapterGuide);setBoginReview(true);window.scrollTo(0,0);}:undefined;
-    return <QuizScreen key={task.id+session.index} task={task} session={session} onPause={goBack??exit} onClear={goBack??clear} notice={notice}
+    return <QuizScreen key={task.id+session.index} task={task} session={session} onPause={goBack??exit} onClear={goBack??clear} returnToReview={Boolean(goBack)} notice={notice}
       onHint={()=>persist({...session,hint:Math.min(3,session.hint+1)})}
       onAnswer={(move)=>{
         if(session.solved||session.complete)return;
@@ -246,11 +246,11 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
   </section>;
 }
 
-function QuizScreen({task,session,onPause,onClear,onHint,onAnswer,onNext,notice}:{
-  task:Task;session:Quiz;onPause:()=>void;onClear:()=>void;onHint:()=>void;onAnswer:(m:Move)=>void;onNext:()=>void;notice:string;
+function QuizScreen({task,session,onPause,onClear,onHint,onAnswer,onNext,notice,returnToReview}:{
+  task:Task;session:Quiz;onPause:()=>void;onClear:()=>void;onHint:()=>void;onAnswer:(m:Move)=>void;onNext:()=>void;notice:string;returnToReview:boolean;
 }){
   const state=useMemo(()=>replayUsi([...task.prefix,...(session.solved?[session.solved,...(task.opponent?[task.opponent]:[])]:[])]),[task,session.solved]);
-  if(session.complete)return <section className="dojo dojoComplete"><img src={assets.ginShinobiHappy} alt="しのび丸"/><h1>稽古完了！</h1><p>{session.title}を{session.ids.length}問練習しました。</p><p>忘れそうな手は復習ノートに記録しました。</p><button className="dojoBtn primary" onClick={onClear}>学習道場に戻る</button></section>;
+  if(session.complete)return <section className="dojo dojoComplete"><img src={assets.ginShinobiHappy} alt="しのび丸"/><h1>稽古完了！</h1><p>{session.title}を{session.ids.length}問練習しました。</p><p>忘れそうな手は復習ノートに記録しました。</p><button className="dojoBtn primary" onClick={onClear}>{returnToReview?"感想戦に戻る":"学習道場に戻る"}</button></section>;
   return <section className="dojo dojoSession">
     <div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{session.title}</strong><span>{session.index+1}/{session.ids.length}</span></div>
     <progress max={session.ids.length} value={session.index+Number(Boolean(session.solved))}/>

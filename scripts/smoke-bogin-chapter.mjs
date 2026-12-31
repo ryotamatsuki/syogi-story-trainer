@@ -138,7 +138,7 @@ async function run(width) {
       await link.click();
       await move(page,task.answers[0]);
       await click(page,"稽古を完了");
-      await click(page,"学習道場に戻る");
+      await click(page,"感想戦に戻る");
       await page.getByRole("heading",{name:"感想戦",exact:true}).waitFor();
       assert.deepEqual(await stored(page,sessionKey),actual);
     }
