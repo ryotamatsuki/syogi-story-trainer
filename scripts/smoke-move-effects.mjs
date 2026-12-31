@@ -9,7 +9,11 @@ try {
       window.seenEffects = [];
       new MutationObserver(records => {
         for (const record of records) for (const node of record.addedNodes) {
-          if (node instanceof Element && node.matches(".moveCelebrationLabel")) window.seenEffects.push(node.textContent);
+          if (node instanceof Element && node.matches(".moveCelebrationLabel")) {
+            // Inspect while attached. On slow CI hosts the label can be
+            // removed between a text assertion and a second DOM round trip.
+            window.seenEffects.push({label:node.textContent,pointer:getComputedStyle(node).pointerEvents});
+          }
         }
       }).observe(document,{childList:true,subtree:true});
     });
@@ -22,8 +26,7 @@ try {
     await page.getByRole("button",{name:"2八 先手 飛",exact:true}).click();
     await page.getByRole("button",{name:/^2三 後手 金/}).click();
     await page.getByRole("button",{name:"成る",exact:true}).click();
-    await expect(page.locator(".moveCelebrationLabel")).toHaveText("棒銀で突破");
-    assert.equal(await page.locator(".moveCelebrationLabel").evaluate(el=>getComputedStyle(el).pointerEvents),"none");
+    await expect.poll(()=>page.evaluate(()=>window.seenEffects)).toContainEqual({label:"棒銀で突破",pointer:"none"});
     await expect(page.locator(".moveCelebrationLabel")).toHaveCount(0);
     await page.goto(base);
     const mate = async () => {
@@ -33,7 +36,7 @@ try {
       await page.getByRole("button",{name:"5二 空き",exact:true}).click();
     };
     await mate();
-    await expect(page.locator(".moveCelebrationLabel")).toHaveText("詰み");
+    await expect.poll(()=>page.evaluate(()=>window.seenEffects)).toContainEqual({label:"詰み",pointer:"none"});
     await expect(page.locator(".moveCelebrationLabel")).toHaveCount(0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     await page.getByRole("button",{name:"その他",exact:true}).click();
