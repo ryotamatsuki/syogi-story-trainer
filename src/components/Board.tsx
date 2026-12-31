@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   GameState,
   Move,
@@ -14,6 +15,10 @@ interface BoardProps {
   legalTargets: Move[];
   lastMove?: Move;
   onSquareClick: (square: Square) => void;
+  guideMove?: Move;
+  focusSquares?: Square[];
+  readOnly?: boolean;
+  animateMove?: boolean;
 }
 
 export function Board({
@@ -21,8 +26,19 @@ export function Board({
   selectedSquare,
   legalTargets,
   lastMove,
-  onSquareClick
+  onSquareClick, guideMove, focusSquares = [], readOnly = false, animateMove = false
 }: BoardProps) {
+  const grid=useRef<HTMLDivElement>(null);
+  const prev=useRef(state.history.length);
+  useEffect(()=>{
+    const before=prev.current;prev.current=state.history.length;
+    if(!animateMove||state.history.length!==before+1||!lastMove||!grid.current||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const square=grid.current.querySelectorAll<HTMLButtonElement>(".square")[lastMove.to.y*9+lastMove.to.x];
+    const piece=square?.querySelector("span");
+    if(!piece||!square)return;
+    const rect=square.getBoundingClientRect(), dx=lastMove.from?(lastMove.from.x-lastMove.to.x)*rect.width:0,dy=lastMove.from?(lastMove.from.y-lastMove.to.y)*rect.height:0;
+    if(typeof piece.animate==="function")piece.animate([{translate:`${dx}px ${dy}px`,opacity:lastMove.from?0.85:0.3},{translate:"0 0",opacity:1}],{duration:220,easing:"ease-out"});
+  },[state.history.length,animateMove,lastMove]);
   const isTarget = (square: Square) =>
     legalTargets.some((move) => move.to.x === square.x && move.to.y === square.y);
   const isSelected = (square: Square) =>
@@ -39,7 +55,7 @@ export function Board({
           <span key={x}>{9 - x}</span>
         ))}
       </div>
-      <div className="boardGrid">
+      <div className="boardGrid" ref={grid}>
         {state.board.flatMap((row, y) =>
           row.map((piece, x) => {
             const square = { x, y };
@@ -48,7 +64,10 @@ export function Board({
               isSelected(square) ? "selected" : "",
               isTarget(square) ? "target" : "",
               isLast(square) ? "last" : "",
-              piece?.color === "white" ? "gotePiece" : ""
+              piece?.color === "white" ? "gotePiece" : "",
+              focusSquares.some(p=>p.x===x&&p.y===y)?"studyFocus":"",
+              guideMove?.from?.x===x&&guideMove.from.y===y?"studyFrom":"",
+              guideMove?.to.x===x&&guideMove.to.y===y?"studyTo":""
             ]
               .filter(Boolean)
               .join(" ");
@@ -58,6 +77,8 @@ export function Board({
                 className={classes}
                 key={`${x}-${y}`}
                 onClick={() => onSquareClick(square)}
+                aria-disabled={readOnly || undefined}
+                tabIndex={readOnly ? -1 : undefined}
                 aria-label={`${squareLabel(square)} ${piece ? `${colorLabels[piece.color]} ${pieceText(piece)}` : "空き"}`}
               >
                 {piece && (
@@ -70,6 +91,10 @@ export function Board({
             );
           })
         )}
+        {guideMove?.from&&<svg className="studyArrow" viewBox="0 0 9 9" aria-hidden="true">
+          <defs><marker id="study-arrowhead" markerWidth="4" markerHeight="4" refX="2.7" refY="1.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L3 1.5 L0 3 Z" fill="#176b58"/></marker></defs>
+          <line x1={guideMove.from.x+.5} y1={guideMove.from.y+.5} x2={guideMove.to.x+.5} y2={guideMove.to.y+.5} stroke="#176b58" strokeWidth=".12" strokeLinecap="round" markerEnd="url(#study-arrowhead)" opacity=".87"/>
+        </svg>}
       </div>
       <div className="rankLabels">
         {"一二三四五六七八九".split("").map((rank) => (

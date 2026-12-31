@@ -110,3 +110,9 @@ npm run build:pages
 APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-dojo.mjs
 APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-engine.mjs
 ```
+
+### 棒銀モデル教材（連続型）
+[棒銀を学ぶ](https://ryotamatsuki.github.io/syogi-story-trainer/?mode=learn&course=bogin)
+では、全体像・見本22手・矢印付き練習・自力再現・3変化・実戦と感想戦の順で学べます。22手の成功例は後手の受けが遅れた練習棋譜であり、強制的な突破を保証するものではありません。モデルの18課題は日替わり・間隔復習に連動しています。従来の短い稽古は維持しています。
+
+[詳細ロードマップと検証方法（P0–P6）](BOGIN_MODEL_ROADMAP.md)

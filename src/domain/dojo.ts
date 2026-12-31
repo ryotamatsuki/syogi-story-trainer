@@ -1,4 +1,5 @@
 import lessons from "../data/lessons.json";
+import { boginLines, boginTaskId } from "./bogin";
 import {
   applyMove, describeMove, GameState, generateLegalMoves, initialState,
   Move, moveToUsi, parseUsiMove, toSfen, Color, pieceLabels, getPiece, squareLabel, isInCheck, otherColor
@@ -128,7 +129,14 @@ export function pathTasks(course: Course, kind: PathKind): Task[] {
     explanation: s.explanation, opponent: s.opponent
   }));
 }
-export const tasks = courses.flatMap(course => [...pathTasks(course,"basic"), ...pathTasks(course,"branch")]);
+export const modelTasks: Task[] = boginLines.flatMap(line=>line.plies.flatMap((ply,i)=>{
+  if(i%2!==0||i<line.fork)return [];
+  const opponent=line.plies[i+1];
+  return [{id:boginTaskId(line.id,i),courseId:"bogin",kind:line.id==="breakthrough"?"basic":"branch",title:line.title,
+    prefix:line.plies.slice(0,i).map(p=>p.usi),answers:[ply.usi],goal:ply.goal,
+    explanation:ply.note+(opponent?" "+opponent.note:""),hint:hintForMove(ply.usi),opponent:opponent?.usi} satisfies Task];
+}));
+export const tasks = [...courses.flatMap(course => [...pathTasks(course,"basic"), ...pathTasks(course,"branch")]),...modelTasks];
 export function courseEnd(course: Course, kind: PathKind): string[] {
   return prefix(course[kind], course[kind].steps.length);
 }
@@ -176,7 +184,9 @@ export function pathDone(progress: DojoProgress, course: Course, kind:PathKind) 
   return pathTasks(course,kind).every(t => {const r=progress.recall[t.id];return Boolean(r && r.independent+r.assisted>0);});
 }
 export function chapterDone(p:DojoProgress, c:Course) {
-  return pathDone(p,c,"basic") && pathDone(p,c,"branch") && (p.guides[c.id] ?? 0)>0;
+  const old=pathDone(p,c,"basic") && pathDone(p,c,"branch");
+  const model=c.id==="bogin"&&modelTasks.every(t=>(p.recall[t.id]?.independent??0)+(p.recall[t.id]?.assisted??0)>0);
+  return (old||model) && (p.guides[c.id] ?? 0)>0;
 }
 export function courseUnlocked(p:DojoProgress,index:number) { return courses.slice(0,index).every(c=>chapterDone(p,c)); }
 export function dueTasks(p:DojoProgress, now=Date.now()) {
@@ -191,7 +201,7 @@ export function dailyTasks(key = dateKey()): Task[] {
   // Three distinct chapters, at different points in each path.
   return Array.from({length:3},(_,i)=>{
     const course = courses[(hash+i)%courses.length];
-    const list = pathTasks(course, ((hash>>>i)&1) ? "branch":"basic");
+    const list = course.id==="bogin"?modelTasks:pathTasks(course, ((hash>>>i)&1) ? "branch":"basic");
     return list[(hash+i*7)%list.length];
   });
 }
