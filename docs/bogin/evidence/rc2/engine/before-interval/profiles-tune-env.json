@@ -1,0 +1,11 @@
+{
+  "sha": "66473c2656c65298d754ea5169454655eee125ab",
+  "startedAt": "2026-12-31T18:23:40.494Z",
+  "browser": "159.0.4402.78",
+  "platform": "Windows_NT 10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+  "node": "v22.17.0",
+  "wasm": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+  "bundle": "4cd3d2cded1691cdfdd8f8455f9b59d1dd49e9d7ce36421b8393f04b71e1cf4e",
+  "name": "profiles-tune"
+}

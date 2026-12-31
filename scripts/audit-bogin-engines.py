@@ -201,12 +201,60 @@ def profiles(stage):
             "invalidSwitches": 0, "immediateMatesConceded": 0}
 
 
+def sensitivity():
+    baseline = read_rows("profiles-test")
+    expected = [(r, style) for r in baseline for style in ("attack", "defense")
+                if r["best"] != r["choices"][style]["usi"]]
+    output = {}
+    for test in ("stress", "pair"):
+        rows = read_rows(test)
+        assert len(rows) == len(expected)
+        counts = Counter()
+        losses = []
+        examples = []
+        for row, (old, style) in zip(rows, expected):
+            assert row["sfen"] == old["sfen"] and row["group"] == old["style"] and row["style"] == style
+            first = row["best"]
+            second = row["choice"]
+            assert first == old["best"] and second == old["choices"][style]["usi"]
+            assert row["source"] == "usi"
+            if test == "pair":
+                assert all(r["pv"][0] in (first, second) for r in row["info"])
+            depth = row["depth"] if "depth" in row else row["latest"]
+            pair = {r["pv"][0]: r for r in row["info"] if r["pv"] and r["depth"] == depth}
+            if row["status"] == "missing":
+                assert not all(k in pair and not pair[k]["bound"] for k in (first, second)) or depth < row["originalDepth"]
+            else:
+                assert depth >= row["originalDepth"]
+                a, b = pair[first], pair[second]
+                assert not a["bound"] and not b["bound"]
+                if "mate" in a or "mate" in b:
+                    assert row["status"] == "mate-review"
+                    for pv in (a, b):
+                        if "mate" not in pv:
+                            continue
+                        board = shogi.Board(row["sfen"])
+                        for move in pv["pv"]:
+                            push(board, move)
+                        assert board.is_checkmate() and len(pv["pv"]) == abs(pv["mate"])
+                        examples.append({"game": row["game"], "move": pv["pv"][0], "mate": pv["mate"],
+                                         "chosen": pv["pv"][0] == second, "pvEndsInMate": True})
+                else:
+                    gap = a["scoreCp"] - b["scoreCp"]
+                    assert gap == row["gap"] and row["status"] == ("above-window" if gap > 100 else "within-window")
+                    losses.append(gap)
+            counts[row["status"]] += 1
+        output[test] = {"n":len(rows), "counts":dict(counts), "maxCpLoss":max(losses, default=None),
+                        "mateLines":examples, "ms":quantiles(r["elapsedMs"] for r in rows)}
+    return output
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("name", choices=["matches", "tune", "test"])
+    parser.add_argument("name", choices=["matches", "tune", "test", "sensitivity"])
     parser.add_argument("--dir", default="reports/rc2-engine")
     args = parser.parse_args()
     out = Path(args.dir)
-    data = matches() if args.name == "matches" else profiles(args.name)
+    data = sensitivity() if args.name == "sensitivity" else matches() if args.name == "matches" else profiles(args.name)
     (out/(args.name+"-summary.json")).write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(json.dumps({k:v for k,v in data.items() if k not in ("source","results")},ensure_ascii=False))

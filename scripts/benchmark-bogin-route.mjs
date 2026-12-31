@@ -3,11 +3,16 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { loadDomain } from "./test-bogin-chapter.mjs";
 
 const d = await loadDomain();
 const output = process.env.BOGIN_EVIDENCE_DIR ?? "reports/rc2-timing";
-const repeats = Number(process.env.SAMPLES ?? 10);
+const repeats = Number(process.env.SAMPLES ?? 20);
+const candidate = execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+const baseline = "27d2e852d37e946dd34ce739948cc1c09f54d5ea";
+assert(Number.isInteger(repeats)&&repeats>0&&repeats%2===0);
 const width = Number(process.env.WIDTH ?? 1440);
 const versions = process.env.PUBLIC_BASELINE ? ["published"] : ["base", "candidate"];
 const base = "/syogi-story-trainer/";
@@ -35,68 +40,78 @@ const percentile = (data,p) => data.toSorted((a,b)=>a-b)[Math.ceil(data.length*p
 const ms = start => Math.round(performance.now()-start);
 async function run(version,round) {
   const url = await pageUrl(version);
-  const context = await browser.newContext({viewport:{width,height:width<=430?844:940},isMobile:width<=430,hasTouch:width<=430});
-  const page=await context.newPage();
-  page.setDefaultTimeout(20000);
-  const errors=[];
-  page.on("pageerror",error=>errors.push(error.message));
-  try {
-    for(const temp of ["cold","warm"]) {
-      const route=round%2?"experienced":"first";
-      const entry = version==="candidate" ? (route==="first"?"駒の動きから":"対局経験あり") : (route==="first"?"里の門へ":"会話を飛ばして盤へ");
-      const start = performance.now();
-      await page.goto(url,{waitUntil:"domcontentloaded"});
-      await click(page,entry);
-      const square = name=>page.locator(".trainingBoard").getByRole("button",{name:new RegExp("^"+name+" ")});
-      const touch = async name=>width<=430?square(name).tap():square(name).click();
-      await square("2七").waitFor();
-      assert.notEqual(await square("2七").getAttribute("aria-disabled"),"true");
-      const boardMs=ms(start);
-      await touch("2七"); await touch("2六");
-      await button(page,"次へ進む").waitFor();
-      const successMs=ms(start);
-      const js=await page.locator("script[type=module]").first().getAttribute("src");
-      // Use identical start position and completed main line for each test.
-      // Storage fixtures are inserted only after the unseeded first move.
-      async function resume(data,name) {
-        await page.evaluate(({key,entry})=>localStorage.setItem(key,JSON.stringify(entry)),{key:trial,entry:data});
-        await page.reload({waitUntil:"domcontentloaded"});
-        await click(page,name);
+  const route=round%2?"experienced":"first";
+  const entry = version==="candidate" ? (route==="first"?"駒の動きから":"対局経験あり") : (route==="first"?"里の門へ":"会話を飛ばして盤へ");
+  const result=["cold","warm"].map(temp=>({version,round,temp,route,entry,width,sha:version==="candidate"?candidate:baseline}));
+  // Keep the first board, the reply and the analysis independent. A cold
+  // reply must not inherit the downloads of a previous board or analysis.
+  for(const scenario of ["board","reply","analysis"]) {
+    const context=await browser.newContext({viewport:{width,height:width<=430?844:940},isMobile:width<=430,hasTouch:width<=430});
+    const page=await context.newPage();
+    page.setDefaultTimeout(25000);
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    if(scenario!=="board")await page.addInitScript(({key,record})=>{
+      localStorage.setItem(key,JSON.stringify(record));
+    },{key:trial,record:scenario==="reply"?guide:review});
+    try {
+      for (const row of result) {
+        const start = performance.now();
+        await page.goto(url,{waitUntil:"domcontentloaded"});
+        const square=name=>page.locator(".trainingBoard").getByRole("button",{name:new RegExp("^"+name+" ")});
+        const touch=async name=>width<=430?square(name).tap():square(name).click();
+        if(scenario==="board"){
+          await click(page,entry);
+          await square("2七").waitFor();
+          assert.notEqual(await square("2七").getAttribute("aria-disabled"),"true");
+          row.boardMs=ms(start);
+          await touch("2七");await touch("2六");
+          await button(page,"次へ進む").waitFor();
+          row.successMs=ms(start);
+          row.js=await page.locator("script[type=module]").first().getAttribute("src");
+        }else if(scenario==="reply"){
+          await click(page,"前回の実戦を再開");
+          await touch("9七");
+          const moveStart=performance.now();
+          await touch("9六");
+          await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.moves?.length===16,session);
+          row.replyMs=ms(moveStart);
+          row.response=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).response,session);
+          assert.match(row.response,/やねうら王/);
+        }else{
+          await click(page,"前回の実戦の感想戦");
+          await button(page,"AIの候補と比較").waitFor();
+          const analysisStart=performance.now();
+          await click(page,"AIの候補と比較");
+          await page.getByText(/やねうら王の探索候補/).first().waitFor();
+          row.analysisMs=ms(analysisStart);
+        }
+        await page.evaluate(()=>localStorage.clear());
       }
-      await resume(guide,"前回の実戦を再開");
-      await touch("9七");
-      const moveStart=performance.now();
-      await touch("9六");
-      await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.moves?.length===16,session);
-      const replyMs=ms(moveStart);
-      const response=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).response,session);
-      assert.match(response,/やねうら王/);
-      await resume(review,"前回の実戦の感想戦");
-      await button(page,"AIの候補と比較").waitFor();
-      const analysisStart=performance.now();
-      await click(page,"AIの候補と比較");
-      await page.getByText(/やねうら王の探索候補/).first().waitFor();
-      const analysisMs=ms(analysisStart);
-      const row={version,round,temp,entry,width,js,boardMs,successMs,replyMs,analysisMs,response};
-      timings.push(row);
-      await writeFile(output+"/timing-"+width+".jsonl",timings.map(x=>JSON.stringify(x)).join("\n")+"\n");
-      await page.evaluate(()=>localStorage.clear());
-    }
-    assert.deepEqual(errors,[]);
-  } catch(error) {
-    console.error((await page.locator("body").innerText()).slice(-900));
-    throw error;
-  } finally { await context.close(); }
+      assert.deepEqual(errors,[]);
+    }catch(error){
+      console.error({version,round,scenario},(await page.locator("body").innerText()).slice(-900));
+      throw error;
+    }finally{await context.close();}
+  }
+  timings.push(...result);
+  await writeFile(output+"/timing-"+width+".jsonl",timings.map(x=>JSON.stringify(x)).join("\n")+"\n");
 }
 try {
-  for(let i=0;i<repeats;i++) for(const version of i%2?versions.toReversed():versions) await run(version,i);
-  const stats = {date:new Date().toISOString(),browser:browser.version(),width,groups:[]};
-  for(const version of versions) for(const temp of ["cold","warm"]) {
-    const rows=timings.filter(r=>r.version===version&&r.temp===temp);
-    const times = Object.fromEntries(["boardMs","successMs","replyMs","analysisMs"].map(k=>[k,[.5,.9].map(p=>percentile(rows.map(r=>r[k]),p))]));
-    stats.groups.push({version,temp,n:rows.length,...times});
+  const start=new Date().toISOString();
+  for(let i=0;i<repeats;i++) {
+    for(const version of [1,2].includes(i%4)?versions.toReversed():versions)await run(version,i);
+    if((i+1)%5===0)console.log(width,"px",i+1,"of",repeats,"pairs");
   }
-  console.log(JSON.stringify(stats));
+  const stats={start,date:new Date().toISOString(),browser:browser.version(),width,candidate,baseline,
+    node:process.version,os:os.type()+" "+os.release(),cpu:os.cpus()[0].model,
+    method:"nearest rank p50/p90, fresh Edge context per scenario, same context second load warm, isolated storage",groups:[]};
+  for(const version of versions) for(const temp of ["cold","warm"]) for(const route of ["all","first","experienced"]) {
+    const rows=timings.filter(r=>r.version===version&&r.temp===temp&&(route==="all"||r.route===route));
+    const times = Object.fromEntries(["boardMs","successMs","replyMs","analysisMs"].map(k=>[k,[.5,.9].map(p=>percentile(rows.map(r=>r[k]),p))]));
+    stats.groups.push({version,temp,route,n:rows.length,...times});
+  }
+  console.log(JSON.stringify(stats.groups.filter(g=>g.route==="all")));
   await writeFile(output+"/timing-"+width+".json",JSON.stringify(stats,null,2)+"\n");
 } finally {
   await browser.close();

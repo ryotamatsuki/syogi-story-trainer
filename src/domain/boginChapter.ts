@@ -110,7 +110,10 @@ export function restoreChapter(raw: unknown): ChapterProgress {
 
 export function chapterResults(progress: ChapterProgress) {
   const solved = chapterDrills.filter(d => progress.drills[d.id]?.solved);
-  const independent = solved.filter(d => progress.drills[d.id].firstIndependent);
+  // "clear" intentionally repeats the "open" board for comparison. Preserve
+  // its historic record without counting the same decision twice.
+  const assessed = chapterDrills.filter(d=>d.id!=="silver"&&d.id!=="clear");
+  const independent = assessed.filter(d => progress.drills[d.id]?.solved && progress.drills[d.id].firstIndependent);
   const basic = chapterDrills.filter(d => d.scene <= 2 && d.id !== "silver");
   const basicIndependent = independent.filter(d => basic.includes(d)).length;
   // The original twelve drills still establish completion for existing saves.
@@ -119,7 +122,7 @@ export function chapterResults(progress: ChapterProgress) {
   const baseTitle = basicFinished && basic.length>=5 && basicIndependent / basic.length >= .8 ? "銀" :
     progress.practice && chapterDrills.filter(d=>d.scene<=2).every(d=>progress.drills[d.id]?.solved) ? "銅" : null;
   return {
-    solved, independent, review: chapterDrills.filter(d => !progress.drills[d.id]?.firstIndependent && d.id !== "silver"),
+    solved, independent, assessed, review: assessed.filter(d => !progress.drills[d.id]?.firstIndependent),
     percent: complete ? 100 : Math.floor(100 * (solved.length + Number(progress.practice) + Number(progress.review)) / (chapterDrills.length + 2)),
     complete, basicIndependent, basicTotal:basic.length,
     title: complete && progress.mastery ? rankStatus(progress.mastery,baseTitle).title : baseTitle

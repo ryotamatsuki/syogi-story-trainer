@@ -12,6 +12,8 @@ export async function loadDomain() {
       export * from "./src/domain/bogin";
       export * from "./src/domain/dojo";
       export * from "./src/domain/shogi";
+      export * from "./src/domain/gameFormats";
+      export * from "./src/domain/tsume";
       export * from "./src/engine/boginOpponent";
     `,resolveDir:process.cwd()},
     bundle:true,platform:"node",format:"esm",outfile:".tmp/bogin-chapter-domain.mjs"
@@ -75,6 +77,7 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   const ranked={...base,cursor:d.chapterDrills.length,drills:solved,practice:true,review:true};
   assert.deepEqual(d.restoreChapter(JSON.parse(JSON.stringify(ranked))),ranked);
   assert.equal(d.chapterResults(ranked).percent,100);
+  assert.equal(d.chapterResults(ranked).independent.length,11);
   assert.equal(d.chapterResults(ranked).complete,true);
   const {["exam-wait"]:added,...previousDrills}=ranked.drills;
   const legacy=d.restoreChapter({...ranked,drills:previousDrills});

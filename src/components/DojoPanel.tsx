@@ -120,6 +120,15 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     const next=fn(loadDojo());try{saveDojo(next);}catch{setNotice("端末に進捗を保存できませんでした。");}setP(next);
   };
   const startQuiz=(list:Task[],title:string,dailyKey?:string,place?:ReviewPlace)=>{
+    try {
+      for(const task of list)if(task.kind==="personal") {
+        const before=replayUsi(task.prefix);
+        if(before.result || task.answers.some(usi=>!legalAnswer(before,usi)))throw Error("Invalid personal task");
+      }
+    } catch {
+      setNotice("復習用の局面を再現できません。元の記録を残したまま、別の問題を選べます。");
+      return;
+    }
     if(!list.length)return;setNotice("");persist({type:"quiz",ids:list.map(t=>t.id),index:0,title,hint:0,wrong:false,feedback:"",dailyKey,fromBoginReview:!!place,place});
     window.scrollTo(0,0);
   };

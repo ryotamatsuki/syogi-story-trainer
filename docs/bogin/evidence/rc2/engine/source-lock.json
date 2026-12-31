@@ -1,0 +1,11 @@
+{
+  "measured": "530dcc02cec6f6add31f41ac6884ff94cfb6cfe0",
+  "hashes": {
+    "src/domain/shogi.ts": "5d036729e3404370a38f049339e7a1342be4f093f1dbd5859cff55186004f6c6",
+    "src/engine/boginOpponent.ts": "2db5f38642433576b35f00e436bf199b92000b2b18e9d6d0b64a7e4cd9eeeae0",
+    "src/engine/boginDifficulty.ts": "c10949fbbced0a22f7d6f4dafada21d55c3afc7e22b886fe1f9e5f45a2d7754c",
+    "src/engine/engineClient.ts": "094dd388fd68b658d9bbb4d0ddc9f071c60b6b69e4201656758d4c8b9e4455fc",
+    "src/engine/browserEngine.ts": "07c60514da0694f3a2e615bce479c9ec9c4d12aced402484e02b0e768b3a16f9",
+    "public/yaneuraou/engine-worker.js": "a395fee719e581cfb00f04250c56e0c0b15c147d05e5f49e1a48a9e2288f076a"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "source": {
+    "sha": "66473c2656c65298d754ea5169454655eee125ab",
+    "startedAt": "2026-12-31T18:23:40.494Z",
+    "browser": "159.0.4402.78",
+    "platform": "Windows_NT 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "node": "v22.17.0",
+    "wasm": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+    "bundle": "4cd3d2cded1691cdfdd8f8455f9b59d1dd49e9d7ce36421b8393f04b71e1cf4e",
+    "name": "profiles-tune"
+  },
+  "n": 16,
+  "groups": {
+    "attack": {
+      "n": 8,
+      "standard": 4,
+      "profile": 6,
+      "deltaPP": 25.0,
+      "switches": 3,
+      "maxCpGap": 41,
+      "ms": {
+        "p50": 713,
+        "p90": 775
+      },
+      "reason": {
+        "mate": 1,
+        "outside-window": 3,
+        "standard-already-fits": 1,
+        "changed": 3
+      },
+      "excluded": {
+        "depth": 16,
+        "bound": 2,
+        "window": 11,
+        "safety": 1
+      },
+      "featureTypes": {
+        "new-threat": 7,
+        "exchange-attack": 2
+      },
+      "eligibleAlternatives": {
+        "0": 4,
+        "2": 1,
+        "6": 2,
+        "5": 1
+      }
+    },
+    "defense": {
+      "n": 8,
+      "standard": 2,
+      "profile": 3,
+      "deltaPP": 12.5,
+      "switches": 1,
+      "maxCpGap": 21,
+      "ms": {
+        "p50": 725,
+        "p90": 797
+      },
+      "reason": {
+        "changed": 1,
+        "best-bound": 2,
+        "no-feature": 2,
+        "no-comparable-alternative": 1,
+        "unsafe": 1,
+        "outside-window": 1
+      },
+      "excluded": {
+        "depth": 23,
+        "safety": 3,
+        "window": 8,
+        "bound": 1
+      },
+      "featureTypes": {
+        "remove-attacker": 3,
+        "escape": 1
+      },
+      "eligibleAlternatives": {
+        "3": 2,
+        "0": 5,
+        "1": 1
+      }
+    }
+  },
+  "checks": {
+    "candidateMoves": 78,
+    "featureLines": 31,
+    "switches": 7
+  },
+  "balancedMatches": 16,
+  "standardMs": {
+    "p50": 708,
+    "p90": 728
+  },
+  "invalidSwitches": 0,
+  "immediateMatesConceded": 0
+}

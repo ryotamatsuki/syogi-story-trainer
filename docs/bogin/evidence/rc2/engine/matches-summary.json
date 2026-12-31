@@ -1,0 +1,1309 @@
+{
+  "source": {
+    "sha": "530dcc02cec6f6add31f41ac6884ff94cfb6cfe0",
+    "startedAt": "2026-12-31T18:27:43.666Z",
+    "browser": "159.0.4402.78",
+    "platform": "Windows_NT 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "node": "v22.17.0",
+    "wasm": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+    "bundle": "6eb0c3eee42b3a8ab9dca2d10e2161f50a90d80f0c20627d1a1f153b23045153",
+    "name": "matches",
+    "worker": "ad11173f3d54943ace10765ad1f86bcccef2e51ef5f5347b171a3d7e61155794",
+    "weights": [
+      "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508",
+      "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1"
+    ]
+  },
+  "n": 144,
+  "replayedPlies": 8554,
+  "outcomes": {
+    "後手の勝ち": 70,
+    "先手の勝ち": 74
+  },
+  "ms": {
+    "intro": {
+      "p50": 1,
+      "p90": 4,
+      "n": 1349
+    },
+    "easy": {
+      "p50": 106,
+      "p90": 118,
+      "n": 3687
+    },
+    "normal": {
+      "p50": 708,
+      "p90": 721,
+      "n": 3518
+    }
+  },
+  "groups": {
+    "easy/normal": {
+      "n": 72,
+      "outcome": {
+        "higher": 52,
+        "lower": 20
+      },
+      "pairedStarts": {
+        "higherSweep": 16,
+        "split": 20
+      },
+      "lowerAsBlack": {
+        "higher": 25,
+        "lower": 11
+      },
+      "lowerAsWhite": {
+        "higher": 27,
+        "lower": 9
+      },
+      "plies": {
+        "p50": 78,
+        "p90": 121
+      },
+      "decisiveHigherWinPct": 72.22
+    },
+    "easy/normal/original": {
+      "n": 36,
+      "outcome": {
+        "higher": 28,
+        "lower": 8
+      },
+      "pairedStarts": {
+        "higherSweep": 10,
+        "split": 8
+      },
+      "lowerAsBlack": {
+        "higher": 13,
+        "lower": 5
+      },
+      "lowerAsWhite": {
+        "higher": 15,
+        "lower": 3
+      },
+      "plies": {
+        "p50": 100,
+        "p90": 125
+      },
+      "decisiveHigherWinPct": 77.78
+    },
+    "easy/normal/plus26": {
+      "n": 36,
+      "outcome": {
+        "higher": 24,
+        "lower": 12
+      },
+      "pairedStarts": {
+        "higherSweep": 6,
+        "split": 12
+      },
+      "lowerAsBlack": {
+        "higher": 12,
+        "lower": 6
+      },
+      "lowerAsWhite": {
+        "higher": 12,
+        "lower": 6
+      },
+      "plies": {
+        "p50": 67,
+        "p90": 97
+      },
+      "decisiveHigherWinPct": 66.67
+    },
+    "intro/easy": {
+      "n": 36,
+      "outcome": {
+        "higher": 36
+      },
+      "pairedStarts": {
+        "higherSweep": 18
+      },
+      "lowerAsBlack": {
+        "higher": 18
+      },
+      "lowerAsWhite": {
+        "higher": 18
+      },
+      "plies": {
+        "p50": 42,
+        "p90": 67
+      },
+      "decisiveHigherWinPct": 100.0
+    },
+    "intro/normal": {
+      "n": 36,
+      "outcome": {
+        "higher": 36
+      },
+      "pairedStarts": {
+        "higherSweep": 18
+      },
+      "lowerAsBlack": {
+        "higher": 18
+      },
+      "lowerAsWhite": {
+        "higher": 18
+      },
+      "plies": {
+        "p50": 29,
+        "p90": 48
+      },
+      "decisiveHigherWinPct": 100.0
+    }
+  },
+  "results": [
+    {
+      "start": "bishop:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 32,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 60,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 72,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 85,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 66,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 29,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 58,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "bishop:12",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 27,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 91,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "block:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 71,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 148,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 103,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 28,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 39,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 28,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "block:20",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 19,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 64,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 67,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 96,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 65,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 38,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 43,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 48,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:12",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 33,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 68,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 46,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 113,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 97,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 42,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 39,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 46,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:16",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 25,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 23,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "breakthrough:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 27,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 125,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 25,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 42,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 23,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 20,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "breakthrough:20",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 13,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 80,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 68,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "counter:16",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 64,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 118,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "counter:16",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 58,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 35,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 26,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "counter:16",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 23,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 90,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 59,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 115,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "crown:28",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 113,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 58,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 43,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 36,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "crown:28",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 45,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 62,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 59,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 64,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 83,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 64,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 37,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 32,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "exchange:12",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 35,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 82,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 67,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 108,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 85,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 42,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 45,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 22,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:12",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 19,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 68,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 104,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "hold:16",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 114,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 93,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 46,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 49,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 22,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:16",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 29,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 25,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "hold:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 47,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 122,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 49,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 18,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 67,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 42,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "hold:24",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 45,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 97,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "regroup:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 87,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 103,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 69,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 34,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 71,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 20,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:20",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 25,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 60,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 104,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 100,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 113,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 32,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 41,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 46,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:24",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 21,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 48,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 78,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 122,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 130,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 16,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 39,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 24,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:28",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 61,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 38,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 75,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 82,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 135,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 14,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 51,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 30,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "regroup:32",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 19,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 63,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "seventh:20+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 35,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 113,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 125,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 56,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 69,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 38,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:20",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 35,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 71,
+      "outcome": "先手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "seventh:24+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 121,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 110,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 38,
+      "outcome": "後手の勝ち",
+      "result": "lower"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 52,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 67,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 46,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:24",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 67,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 62,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28+26",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 79,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "easy/normal",
+      "lowerSide": "black",
+      "plies": 70,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "easy/normal",
+      "lowerSide": "white",
+      "plies": 75,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "intro/easy",
+      "lowerSide": "black",
+      "plies": 18,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "intro/easy",
+      "lowerSide": "white",
+      "plies": 41,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "intro/normal",
+      "lowerSide": "black",
+      "plies": 22,
+      "outcome": "後手の勝ち",
+      "result": "higher"
+    },
+    {
+      "start": "seventh:28",
+      "pair": "intro/normal",
+      "lowerSide": "white",
+      "plies": 35,
+      "outcome": "先手の勝ち",
+      "result": "higher"
+    }
+  ]
+}

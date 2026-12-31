@@ -1,0 +1,52 @@
+{
+  "stress": {
+    "n": 15,
+    "counts": {
+      "missing": 6,
+      "within-window": 8,
+      "mate-review": 1
+    },
+    "maxCpLoss": 90,
+    "mateLines": [
+      {
+        "game": 70,
+        "move": "8i7h",
+        "mate": 9,
+        "chosen": true,
+        "pvEndsInMate": true
+      }
+    ],
+    "ms": {
+      "p50": 2812,
+      "p90": 2818
+    }
+  },
+  "pair": {
+    "n": 15,
+    "counts": {
+      "within-window": 14,
+      "mate-review": 1
+    },
+    "maxCpLoss": 87,
+    "mateLines": [
+      {
+        "game": 70,
+        "move": "P*6h",
+        "mate": 11,
+        "chosen": false,
+        "pvEndsInMate": true
+      },
+      {
+        "game": 70,
+        "move": "8i7h",
+        "mate": 7,
+        "chosen": true,
+        "pvEndsInMate": true
+      }
+    ],
+    "ms": {
+      "p50": 5609,
+      "p90": 5622
+    }
+  }
+}

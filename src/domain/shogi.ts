@@ -804,7 +804,8 @@ export function importGameJson(payload: unknown): GameState {
         ? (entry as { comment?: unknown }).comment
         : undefined;
 
-    if (typeof usi !== "string" || usi.length < 4) {
+    if (cursor.result) throw new Error("終局後に指し手があります。");
+    if (typeof usi !== "string" || !/^(?:[PLNSGBR]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(usi)) {
       throw new Error(`${index + 1}手目の指し手形式が正しくありません。`);
     }
 
@@ -824,6 +825,8 @@ export function importGameJson(payload: unknown): GameState {
   }, start);
 
   if (typeof data.result === "string" && data.result.length > 0) {
+    if(imported.result && data.result!==imported.result)
+      throw new Error("保存された対局結果と終局局面が一致しません。");
     return { ...imported, result: data.result };
   }
 

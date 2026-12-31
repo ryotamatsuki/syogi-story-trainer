@@ -120,7 +120,11 @@ export interface Task {
   actualReply?: string;
 }
 export function replayUsi(moves: string[]): GameState {
-  return moves.reduce((state, usi) => applyMove(state, parseUsiMove(usi)), initialState());
+  return moves.reduce((state, usi) => {
+    const move=parseUsiMove(usi);
+    if (state.result || moveToUsi(move)!==usi) throw new Error("終局後または不正な指し手です。");
+    return applyMove(state,move);
+  }, initialState());
 }
 export function pathTasks(course: Course, kind: PathKind): Task[] {
   const path = course[kind];
@@ -175,9 +179,24 @@ export function creditGame(p:DojoProgress,course:CourseId,id:string):DojoProgres
   if(credits.includes(id))return p;
   return {...p,creditedGames:[id,...credits].slice(0,100),guides:{...p.guides,[course]:(p.guides[course]??0)+1}};
 }
+export function restoreDojo(p: DojoProgress|null): DojoProgress {
+  const restored=emptyProgress();
+  if (p?.version!==1) return restored;
+  const count=(n:unknown)=>typeof n==="number" && Number.isSafeInteger(n) && n>=0;
+  restored.recall=Object.fromEntries(Object.entries(p.recall??{}).filter(([,r])=>r &&
+    [r.attempts,r.independent,r.assisted,r.mistakes,r.streak,r.due].every(count)));
+  for (const {id} of courses) if(count(p.guides?.[id])) restored.guides[id]=p.guides[id];
+  restored.daily=Object.fromEntries(Object.entries(p.daily??{}).filter(([,ids])=>
+    Array.isArray(ids)&&ids.every(id=>typeof id==="string")));
+  if(Array.isArray(p.creditedGames))restored.creditedGames=p.creditedGames.filter(id=>typeof id==="string").slice(0,100);
+  if(Array.isArray(p.personal))restored.personal=p.personal.filter(t=>t?.kind==="personal" &&
+    [t.id,t.title,t.goal,t.hint,t.explanation].every(value=>typeof value==="string") &&
+    Array.isArray(t.prefix) && Array.isArray(t.answers) && t.answers.length &&
+    [...t.prefix,...t.answers].every(usi=>typeof usi==="string" && /^(?:[PLNSGBR]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(usi)));
+  return restored;
+}
 export function loadDojo(): DojoProgress {
-  const p = readJson<DojoProgress>(DOJO_KEY,emptyProgress());
-  const existing=p?.version === 1 && p.recall && p.guides && Array.isArray(p.personal) && p.daily ? p : emptyProgress();
+  const existing=restoreDojo(readJson<DojoProgress|null>(DOJO_KEY,null));
   // The notebook only reads drill results. Replaying every certified game
   // while advancing a single task would block the UI on mobile.
   const drills=readJson<Partial<ChapterProgress>|null>(chapterKey,null)?.drills;

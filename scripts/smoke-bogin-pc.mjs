@@ -172,5 +172,35 @@ async function keyboard(page){
   assert.deepEqual(await stored(page),original);
   await snapshot(page,"pc-continued");
 }
-await run([["orientation-zoom-mute",sizes,320],["pc-keyboard-and-resume",keyboard,1440],
+async function blockedStorage(page) {
+  await page.addInitScript(()=>{
+    for(const method of ["getItem","setItem"])Storage.prototype[method]=()=>{
+      throw new DOMException("Test disabled storage","SecurityError");
+    };
+  });
+  await page.goto(url);
+  await click(page,"駒の動きから");
+  await expect(page.getByRole("alert")).toContainText("進捗を保存できません");
+  await move(page,"2g2f");
+  await click(page,"次へ進む");
+  await title(page,d.chapterDrills[1].name);
+  const tabs=page.locator(".desktopTabs");
+  await click(tabs,"設定");
+  await page.getByLabel("対局・稽古の演出").uncheck();
+  await click(page,"保存");
+  await page.getByText(/設定を保存できません/).waitFor();
+  for(const [label,pattern] of [["同梱ライブラリの利用条件",/Permission is hereby granted/],["評価データの利用条件",/MIT License/]]){
+    const href=await page.getByRole("link",{name:label}).getAttribute("href");
+    const response=await page.request.get(new URL(href,page.url()).href);
+    assert(response.ok());assert.match(await response.text(),pattern);
+  }
+  await click(tabs,"アセット");
+  await click(page,"PNG");
+  await click(tabs,"設定");
+  await expect(page.getByLabel("対局・稽古の演出")).not.toBeChecked();
+  await click(tabs,"学習道場");
+  await click(page,"修行の続きを指す");
+  await title(page,d.chapterDrills[1].name);
+}
+await run([["blocked-storage-keeps-progress-in-tab",blockedStorage,1440],["orientation-zoom-mute",sizes,320],["pc-keyboard-and-resume",keyboard,1440],
   ["natural-end-drop-promotion-restore",humanGame,1440],["real-cpu-resign-review-stats",resign,1440]]);

@@ -1,0 +1,112 @@
+{
+  "source": {
+    "sha": "530dcc02cec6f6add31f41ac6884ff94cfb6cfe0",
+    "startedAt": "2026-12-31T18:27:08.435Z",
+    "browser": "159.0.4402.78",
+    "platform": "Windows_NT 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "node": "v22.17.0",
+    "wasm": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+    "bundle": "4cd3d2cded1691cdfdd8f8455f9b59d1dd49e9d7ce36421b8393f04b71e1cf4e",
+    "name": "profiles-test",
+    "worker": "ad11173f3d54943ace10765ad1f86bcccef2e51ef5f5347b171a3d7e61155794",
+    "weights": [
+      "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508",
+      "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1"
+    ]
+  },
+  "n": 40,
+  "groups": {
+    "attack": {
+      "n": 20,
+      "standard": 7,
+      "profile": 12,
+      "deltaPP": 25.0,
+      "switches": 6,
+      "maxCpGap": 84,
+      "ms": {
+        "p50": 716,
+        "p90": 732
+      },
+      "reason": {
+        "mate": 5,
+        "changed": 6,
+        "no-feature": 4,
+        "outside-window": 1,
+        "standard-already-fits": 4
+      },
+      "excluded": {
+        "depth": 35,
+        "bound": 4,
+        "window": 26,
+        "safety": 1
+      },
+      "featureTypes": {
+        "new-threat": 8,
+        "check": 3,
+        "exchange-attack": 3
+      },
+      "eligibleAlternatives": {
+        "0": 6,
+        "2": 3,
+        "6": 2,
+        "5": 1,
+        "3": 2,
+        "1": 3,
+        "7": 1,
+        "4": 2
+      }
+    },
+    "defense": {
+      "n": 20,
+      "standard": 8,
+      "profile": 14,
+      "deltaPP": 30.0,
+      "switches": 6,
+      "maxCpGap": 84,
+      "ms": {
+        "p50": 713,
+        "p90": 735
+      },
+      "reason": {
+        "unsafe": 4,
+        "outside-window": 3,
+        "changed": 6,
+        "standard-already-fits": 3,
+        "no-feature": 2,
+        "mate": 1,
+        "best-bound": 1
+      },
+      "excluded": {
+        "depth": 68,
+        "safety": 11,
+        "bound": 5,
+        "window": 23
+      },
+      "featureTypes": {
+        "remove-attacker": 7,
+        "interpose": 5,
+        "escape": 5,
+        "cover": 2
+      },
+      "eligibleAlternatives": {
+        "0": 9,
+        "4": 2,
+        "2": 2,
+        "1": 7
+      }
+    }
+  },
+  "checks": {
+    "candidateMoves": 198,
+    "featureLines": 63,
+    "switches": 15
+  },
+  "balancedMatches": 40,
+  "standardMs": {
+    "p50": 707,
+    "p90": 715
+  },
+  "invalidSwitches": 0,
+  "immediateMatesConceded": 0
+}

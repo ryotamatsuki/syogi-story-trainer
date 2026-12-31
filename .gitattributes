@@ -1,0 +1,6 @@
+# The upstream USI glue must match its recorded Git blob on every checkout.
+public/yaneuraou/yaneuraou.mini.js text eol=lf
+public/yaneuraou/*.data binary
+public/yaneuraou/*.wasm binary
+docs/bogin/evidence/rc2/*.json* text eol=lf
+docs/bogin/evidence/rc2/**/*.json* text eol=lf

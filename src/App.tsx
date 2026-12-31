@@ -34,12 +34,13 @@ import {
   undoLastMove
 } from "./domain/shogi";
 import { downloadGameFile, importGameFileContent, importSfen } from "./domain/gameFormats";
-import { progressKeys, readJson, recordGameResult } from "./domain/progress";
+import { hasUnsavedProgress, progressKeys, readJson, recordGameResult, subscribeToProgress } from "./domain/progress";
 import { handicapOptions, startHandicapGame } from "./domain/handicap";
 import {
   EngineSettings,
   bestMoveResultToMove,
   chooseFallbackMove,
+  defaultEngineSettings,
   findEasyEngineMove,
   isEngineBridgeAvailable,
   loadLocalEngineSettings,
@@ -101,9 +102,11 @@ export default function App() {
   const [selectedDrop, setSelectedDrop] = useState<PieceKind | null>(null);
   const [pendingPromotion, setPendingPromotion] =
     useState<PendingPromotion | null>(null);
-  const [engineSettings, setEngineSettings] = useState<EngineSettings>(() =>
-    loadLocalEngineSettings()
-  );
+  const [engineSettings, setEngineSettings] = useState<EngineSettings>(() => {
+    try { return loadLocalEngineSettings(); }
+    catch { return defaultEngineSettings; }
+  });
+  const unsaved = useSyncExternalStore(subscribeToProgress, hasUnsavedProgress);
   const [cpuThinking, setCpuThinking] = useState(false);
   const browserEngine = useSyncExternalStore(subscribeBrowserEngine, getBrowserEngineStatus);
   const browserRuntime = !isEngineBridgeAvailable();
@@ -443,6 +446,7 @@ export default function App() {
 
   return (
     <div className="appShell">
+      {unsaved && <p role="alert" className="panel">一部の進捗を保存できません。この画面で続けられますが、再読み込みや終了で失われます。</p>}
       <input
         ref={gameFileInputRef}
         className="fileInput"

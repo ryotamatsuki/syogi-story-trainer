@@ -222,6 +222,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,onCo
     {screen === "drill" && drill && played && <>
       <div className="silverLessonHeading"><small>{chapterScenes[drill.scene]} · {progress.cursor+1}/{chapterDrills.length}</small><h1>{drill.name}</h1><p>{drill.goal}</p></div>
       {drill.id==="gate"&&!record.solved&&progress.entry==="first"&&<p className="silverInstruction">歩（ふ）は前に一マス進みます。自分の歩を選んで、緑の印を押そう。</p>}
+      {drill.id==="clear"&&<p className="silverInstruction">前に出会った盤面です。今度は直前の局面と比べよう。初回の成績には加えません。</p>}
       {!progress.skipStory&&<div className="silverCoach"><img alt="" src={drill.scene === 0 ? (record.solved?assets.fuPontaHappy:assets.fuPontaPortrait) : record.solved?assets.ginShinobiHappy:feedback?assets.ginShinobiThinking:assets.ginShinobiPortrait}/><div><p>{record.solved
         ? drill.id==="dragon"?"ポン太「龍ができた！ でも向こうの飛車も動きそうだね」":"しのび丸「その判断、覚えておこう。次は相手も変えてくる」"
         : feedback?"しのび丸「一度盤を戻そう。相手の次の手を見つければ、やり直せる」":scenes[drill.scene]}</p></div></div>}
@@ -287,7 +288,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,onCo
         {([["飛車と銀の連携",["take","open"]],["仕掛けの判断",["push","exam-attack"]],["反撃への対応",["counter","exam-defend"]],["攻めの見送り",["block","exam-wait"]]] as const)
           .map(([label,ids])=><li key={label}><span>{label}</span><strong>{ids.filter(id=>progress.drills[id]?.firstIndependent).length}/{ids.length} 初回独力</strong></li>)}
       </ul>
-      <dl><dt>全課題の初回独力</dt><dd>{results.independent.length}/{chapterDrills.length-1}</dd>
+      <dl><dt>初回独力</dt><dd>{results.independent.length}/{results.assessed.length}（手本と再出題を除く）</dd>
         <dt>ヒントを使った課題</dt><dd>{Object.values(progress.drills).filter(r=>r.maxHint>0).length}問</dd>
         <dt>確認した戦術</dt><dd>銀と飛車の連携、歩の交換、角の守りと8筋への対応</dd>
         <dt>実戦稽古・感想戦</dt><dd>{progress.practice && progress.review ? "実施済み" : "続きあり"}</dd></dl>
