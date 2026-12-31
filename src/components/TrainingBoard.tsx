@@ -4,8 +4,8 @@ import { PieceStand } from "./PieceStand";
 import { PromotionDialog } from "./PromotionDialog";
 import { GameState, Move, PieceKind, Square, getPiece, legalDropsForPiece, legalMovesForSquare, pieceText } from "../domain/shogi";
 
-export function TrainingBoard({ state, onMove, disabled = false, guideMove, focusSquares, animateMove }: {
-  state: GameState; onMove: (move:Move)=>void; disabled?:boolean; guideMove?:Move; focusSquares?:Square[]; animateMove?:boolean;
+export function TrainingBoard({ state, onMove, disabled = false, guideMove, focusSquares, animateMove, compact = false, flipped = false }: {
+  state: GameState; onMove: (move:Move)=>void; disabled?:boolean; guideMove?:Move; focusSquares?:Square[]; animateMove?:boolean; compact?:boolean; flipped?:boolean;
 }) {
   const [selected,setSelected]=useState<Square|null>(null);
   const [drop,setDrop]=useState<PieceKind|null>(null);
@@ -22,10 +22,12 @@ export function TrainingBoard({ state, onMove, disabled = false, guideMove, focu
     setSelected(getPiece(state.board,s)?.color===state.turn?s:null);
   };
   const selectDrop=(kind:PieceKind)=>{if(!disabled){setDrop(kind);setSelected(null);}};
+  const topColor = flipped ? "black" : "white";
+  const bottomColor = flipped ? "white" : "black";
   return <div className="trainingBoard">
-    <PieceStand state={state} color="white" active={!disabled&&state.turn==="white"} selectedDrop={drop} onSelectDrop={selectDrop}/>
-    <Board state={state} selectedSquare={selected} legalTargets={targets} lastMove={state.history[state.history.length-1]?.move} onSquareClick={choose} guideMove={guideMove} focusSquares={focusSquares} readOnly={disabled} animateMove={animateMove}/>
-    <PieceStand state={state} color="black" active={!disabled&&state.turn==="black"} selectedDrop={drop} onSelectDrop={selectDrop}/>
+    <PieceStand state={state} color={topColor} active={!disabled&&state.turn===topColor} compact={compact} selectedDrop={drop} onSelectDrop={selectDrop}/>
+    <Board state={state} selectedSquare={selected} legalTargets={targets} lastMove={state.history[state.history.length-1]?.move} onSquareClick={choose} guideMove={guideMove} focusSquares={focusSquares} readOnly={disabled} animateMove={animateMove} flipped={flipped}/>
+    <PieceStand state={state} color={bottomColor} active={!disabled&&state.turn===bottomColor} compact={compact} selectedDrop={drop} onSelectDrop={selectDrop}/>
     {promotion.length>0&&<PromotionDialog moves={promotion} turnLabel={state.turn} piece={selected&&getPiece(state.board,selected)?pieceText(getPiece(state.board,selected)!):"駒"} onChoose={commit} onCancel={()=>setPromotion([])}/>}
   </div>;
 }

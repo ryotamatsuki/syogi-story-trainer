@@ -2012,35 +2012,35 @@ progress {
 .playLayout .newGameAction, .gameActions button, .gameDialog button,
 .gameDialog select, .gameActionsMenu summary { min-height: 44px; }
 
-.playLayout .compactStand { padding: 4px 6px; }
-.playLayout .compactStand .standHeader { min-height: 20px; margin-bottom: 2px; font-size: .8rem; }
-.playLayout .compactStand .handGrid {
+:is(.playLayout, .coachReview) .compactStand { padding: 4px 6px; }
+:is(.playLayout, .coachReview) .compactStand .standHeader { min-height: 20px; margin-bottom: 2px; font-size: .8rem; }
+:is(.playLayout, .coachReview) .compactStand .handGrid {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
   min-height: 44px;
 }
-.playLayout .compactStand .handPiece { padding: 2px; min-height: 44px; }
+:is(.playLayout, .coachReview) .compactStand .handPiece { padding: 2px; min-height: 44px; }
 .compactStand .emptyHand { grid-column: 1 / -1; align-self: center; color: #5c5d51; font-size: .84rem; }
-.playLayout .handPiece.selected { outline: 3px solid var(--play-green); outline-offset: -3px; }
+:is(.playLayout, .coachReview) .handPiece.selected { outline: 3px solid var(--play-green); outline-offset: -3px; }
 
-.playLayout .boardGrid { border-color: #674d34; box-shadow: none; }
-.playLayout .square {
+:is(.playLayout, .coachReview) .boardGrid { border-color: #674d34; box-shadow: none; }
+:is(.playLayout, .coachReview) .square {
   background: #e4c28c;
   color: var(--play-ink);
   border-color: #947149;
   min-width: 0;
 }
-.playLayout .square span:not(.moveDot) { background: #fff0cb; }
-.playLayout .square.last { background: #efc16f; }
-.playLayout .square.lastDestination::before {
+:is(.playLayout, .coachReview) .square span:not(.moveDot) { background: #fff0cb; }
+:is(.playLayout, .coachReview) .square.last { background: #efc16f; }
+:is(.playLayout, .coachReview) .square.lastDestination::before {
   content: "";
   position: absolute;
   inset: 2px auto auto 2px;
   border-top: 6px solid #815017;
   border-right: 6px solid transparent;
 }
-.playLayout .square.selected { outline: 3px solid var(--play-green); outline-offset: -3px; z-index: 1; }
-.playLayout .square.target::after {
+:is(.playLayout, .coachReview) .square.selected { outline: 3px solid var(--play-green); outline-offset: -3px; z-index: 1; }
+:is(.playLayout, .coachReview) .square.target::after {
   content: "";
   position: absolute;
   width: 6px;
@@ -2048,11 +2048,11 @@ progress {
   border-radius: 50%;
   background: var(--play-green);
 }
-.playLayout .square.target:has(span:not(.moveDot))::after {
+:is(.playLayout, .coachReview) .square.target:has(span:not(.moveDot))::after {
   inset: auto 3px 3px auto;
   box-shadow: 0 0 0 1px #fff0cb;
 }
-.playLayout .moveDot { visibility: hidden; }
+:is(.playLayout, .coachReview) .moveDot { visibility: hidden; }
 
 .gameActions { display: flex; align-items: flex-start; gap: 6px; }
 .gameActions > * { flex: 1; }
@@ -2093,10 +2093,66 @@ progress {
     grid-template-rows: 16px auto;
     gap: 3px;
   }
-  .playLayout .boardGrid { border-width: 2px; }
-  .playLayout .square { font-size: clamp(1rem, 4.8vw, 1.55rem); }
+  :is(.playLayout, .coachReview) .boardGrid { border-width: 2px; }
+  :is(.playLayout, .coachReview) .square { font-size: clamp(1rem, 4.8vw, 1.55rem); }
 }
 
 @media (max-width: 780px) and (max-height: 720px) {
   .playLayout .boardColumn { max-width: min(460px, max(304px, calc(100dvh - 360px))); }
+}
+
+/* V2 uses the ordinary play board colors and compact hand stands. */
+.coachReview {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 540px);
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: #f7f3e8;
+  color: #252821;
+  --play-green: #245c4b;
+  --play-ink: #252821;
+  overflow-wrap: anywhere;
+}
+.coachReview p, .coachReview h1 { margin: 0; }
+.coachReview h1 { font-size: 1.13rem; }
+.coachReviewHeader, .reviewPlyControls { display: flex; align-items: center; gap: 6px; }
+.coachReviewHeader { justify-content: space-between; }
+.coachReviewHeader button { flex-shrink: 0; }
+.coachReview button:not(.square), .reviewDetails summary { min-height: 44px; }
+.coachReview .reviewPrimary { background: #245c4b; color: white; }
+.reviewBoardMode { font-size: .85rem; font-weight: 700; color: #245c4b; }
+.reviewMoveCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.reviewMoveCards button {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px;
+  border: 2px solid #c1b59d;
+  border-radius: 8px;
+  background: #fffcf5;
+  color: #252821;
+  text-align: left;
+}
+.reviewMoveCards button[aria-pressed="true"] { border-color: #245c4b; background: #e6efe7; }
+.reviewMoveCards button:nth-child(2)[aria-pressed="true"] { border-color: #304b76; background: #e8edf5; }
+.coachReview[data-candidate-board] .square.last { background: #bccbe2; }
+.coachReview[data-candidate-board] .square.lastDestination::before { border-top-color: #304b76; }
+.reviewMoveCards button:disabled { opacity: .65; }
+.reviewMoveCards strong { font-size: 1rem; }
+.reviewMoveCards span, .reviewMoveCards small { font-size: .8rem; }
+.reviewPlyControls > button { flex: 1; padding-inline: 5px; }
+.reviewAdvice { padding: 8px; background: #e6efe7; border-radius: 8px; }
+.reviewComparisonNote { font-size: .82rem; }
+.reviewDetails { width: min(100%, 540px); margin-inline: auto; }
+.reviewDetails summary { padding: 10px; cursor: pointer; }
+@media (max-width: 780px) {
+  .singleLayout:has(.coachReview, .reviewDetails) { padding: 6px; }
+  .coachReview { padding: 4px; }
+  .coachReview .trainingBoard .boardWrap {
+    grid-template-columns: minmax(0, 1fr) 15px;
+    grid-template-rows: 16px auto;
+    gap: 3px;
+  }
 }

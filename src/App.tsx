@@ -572,6 +572,7 @@ export default function App() {
                 <button onClick={() => resignDialog.current?.showModal()} disabled={cpuThinking || Boolean(state.result)}>投了</button>
               </details>
             </div>
+            {state.result && <button onClick={() => setView("review")}>感想戦へ戻る</button>}
             {notice && <p className="gameConditions" role="status">{notice}</p>}
             {playMode === "cpu" && nextGameFocus && !state.result && (
               <p className="engineStatus"><strong>今回の目標</strong>　{nextGameFocus}</p>
@@ -702,13 +703,18 @@ export default function App() {
 
       {view === "review" && (
         <main className="singleLayout">
-          {playMode === "cpu" && state.result && state.history.some(record => record.color === humanColor) && (
+          {playMode === "cpu" && state.result && (
             <Suspense fallback={<p role="status">感想戦を準備中…</p>}>
               <EngineCoachReview key={toSfen(state)} state={state} player={humanColor}
-                settings={engineSettings} onFocus={setNextGameFocus} />
+                settings={engineSettings} onFocus={setNextGameFocus} onClose={() => setView("play")} />
             </Suspense>
           )}
-          <ReviewPanel state={state} engineSettings={engineSettings} />
+          {playMode === "cpu" && state.result ? (
+            <details className="reviewDetails">
+              <summary>詳細な解析・形勢グラフ</summary>
+              <ReviewPanel state={state} engineSettings={engineSettings} />
+            </details>
+          ) : <ReviewPanel state={state} engineSettings={engineSettings} />}
         </main>
       )}
 
