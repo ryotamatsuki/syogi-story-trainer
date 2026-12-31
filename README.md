@@ -72,6 +72,21 @@ C:/Users/Owner/Desktop/workspace_new/proj_4_syogi/yaneuraou-V900-git-win64-all
 
 [GitHub Pages で遊ぶ](https://ryotamatsuki.github.io/syogi-story-trainer/)
 
-ブラウザの CPU 対戦・検討では、Web Worker 内のやねうら王 Wasm（単一スレッド版）が思考します。初回利用時にエンジンと評価データを読み込みます。起動できない環境では練習 CPU で対局を続けられます。
+ブラウザの CPU 対戦・検討では、Web Worker 内のやねうら王 Wasm（単一スレッド版）が思考します。ページを開くと盤面を先に操作でき、Web Worker が Wasm と評価データを並列に読み込んで USI の準備を完了します。盤面上部に読み込み・初期化・準備完了の状態を表示し、先に指した場合は準備完了後に応手します。起動・探索に失敗した場合は練習 CPU で対局を続けられます。「再試行」または設定画面の接続テストで再起動できます。
+
+GitHub Pages 用のビルドでは評価ファイルを可逆 gzip 圧縮して配信します（元のファイルも保持し、非対応ブラウザでは従来形式を使用）。Wasm や評価データの内容・探索時間は変更していません。
 
 [やねうら王 Wasm の対応ソースとライセンス](public/yaneuraou/SOURCE.md)
+
+### ブラウザ起動の再現・回帰テスト
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build:pages
+# dist を /syogi-story-trainer/ にマウントした静的サーバーを起動する
+APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-engine.mjs
+RUNS=3 node scripts/benchmark-browser-engine.mjs
+```
+
+ベンチマークは各試行で新しいブラウザーコンテキストを作り、キャッシュを無効にして、盤面表示、初手反映、USI準備完了、初回応手、エンジン関連レスポンスのボディ転送量を記録します。

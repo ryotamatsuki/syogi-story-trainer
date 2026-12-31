@@ -1,44 +1,124 @@
 import type { EngineLine, EngineMoveResult } from "./engineClient";
 
+export type BrowserEnginePhase = "idle" | "loading" | "initializing" | "ready" | "failed";
+
+interface StartupMetrics {
+  packed: boolean;
+  evaluationBytes: number;
+  wasmReadyMs: number;
+  evalReadyMs: number;
+  readyMs: number;
+}
+
+interface BrowserEngineStatus {
+  phase: BrowserEnginePhase;
+  metrics?: StartupMetrics;
+}
+
+let status: BrowserEngineStatus = { phase: "idle" };
+const listeners = new Set<() => void>();
 let worker: Worker | undefined;
+let startup: Promise<Worker> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
-function send(position?: string, moveTimeMs = 800, multiPV = 1): Promise<string[]> {
-  const result = queue.then(() => new Promise<string[]>((resolve, reject) => {
-    const active = worker ??= new Worker(`${import.meta.env.BASE_URL}yaneuraou/engine-worker.js`);
-    const cleanup = () => {
-      clearTimeout(timeout);
-      active.onmessage = null;
-      active.onerror = null;
-    };
+export const getBrowserEngineStatus = () => status;
+export function subscribeBrowserEngine(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function setStatus(phase: BrowserEnginePhase, metrics?: StartupMetrics) {
+  status = { phase, metrics };
+  listeners.forEach((listener) => listener());
+}
+
+// One shared startup promise, including for settings tests and queued searches.
+// Failures stay latched until explicit retry, so every CPU turn can fall back
+// immediately rather than repeatedly downloading or waiting for a timeout.
+export function startBrowserEngine(retry = false): Promise<Worker> {
+  if (retry && status.phase === "failed") startup = undefined;
+  if (startup) return startup;
+
+  setStatus("loading");
+  startup = new Promise<Worker>((resolve, reject) => {
+    let active: Worker;
+    let timeout: ReturnType<typeof setTimeout>;
+    let pending: { resolve: (lines: string[]) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> } | undefined;
     const fail = (message: string) => {
-      cleanup();
-      active.terminate();
-      worker = undefined;
-      reject(new Error(message));
-    };
-    const timeout = setTimeout(() => fail("やねうら王 Wasm の応答がタイムアウトしました。"), 45_000);
-    active.onmessage = ({ data }) => {
-      if (data.error) {
-        fail(data.error);
-        return;
+      if (active && worker !== active) return; // Ignore a retired worker.
+      clearTimeout(timeout);
+      const error = new Error(message);
+      if (pending) {
+        clearTimeout(pending.timer);
+        pending.reject(error);
+        pending = undefined;
       }
-      cleanup();
-      resolve(data.lines);
+      active?.terminate();
+      worker = undefined;
+      setStatus("failed");
+      reject(error);
+      // If startup already resolved, future requests must still reject.
+      startup = Promise.reject(error);
+      startup.catch(() => undefined);
     };
-    active.onerror = ({ message }) => fail(message || "やねうら王 Wasm を起動できません。");
-    active.postMessage({
-      position,
-      moveTimeMs: Math.max(50, Math.min(5000, Math.round(moveTimeMs) || 800)),
-      multiPV: Math.max(1, Math.min(10, Math.round(multiPV) || 1))
-    });
-  }));
+    try {
+      // Query flag distinguishes this protocol from a cached older Worker.
+      active = new Worker(`${import.meta.env.BASE_URL}yaneuraou/engine-worker.js?v=2&packed=${import.meta.env.MODE === "pages" ? 1 : 0}`);
+      worker = active;
+      timeout = setTimeout(() => fail("やねうら王 Wasm の起動がタイムアウトしました。"), 45_000);
+      active.onerror = ({ message }) => fail(message || "やねうら王 Wasm を起動できません。");
+      active.onmessageerror = () => fail("やねうら王 Wasm の応答を読み取れません。");
+      active.onmessage = ({ data }) => {
+        if (worker !== active) return;
+        if (data.type === "phase") {
+          setStatus(data.phase);
+        } else if (data.type === "ready") {
+          clearTimeout(timeout);
+          setStatus("ready", data.metrics);
+          resolve(active);
+        } else if (data.type === "result" && pending) {
+          clearTimeout(pending.timer);
+          pending.resolve(data.lines);
+          pending = undefined;
+        } else if (data.type === "error") {
+          fail(String(data.error));
+        }
+      };
+      // At most one command is in flight, enforced by the queue below.
+      workerSearch = (position, moveTimeMs, multiPV) => new Promise<string[]>((resolve, reject) => {
+        const timer = setTimeout(() => fail("やねうら王 Wasm の応答がタイムアウトしました。"), 15_000);
+        pending = { resolve, reject, timer };
+        try {
+          active.postMessage({ position, moveTimeMs, multiPV });
+        } catch (error) {
+          fail(String(error));
+        }
+      });
+    } catch (error) {
+      fail(String(error));
+    }
+  });
+  startup.catch(() => undefined);
+  return startup;
+}
+
+let workerSearch: (position: string, moveTimeMs: number, multiPV: number) => Promise<string[]>;
+
+function send(position: string, moveTimeMs = 800, multiPV = 1): Promise<string[]> {
+  const result = queue.then(async () => {
+    await startBrowserEngine();
+    if (status.phase !== "ready") throw new Error("やねうら王 Wasm を利用できません。");
+    return workerSearch(position,
+      Math.max(50, Math.min(5000, Math.round(moveTimeMs) || 800)),
+      Math.max(1, Math.min(10, Math.round(multiPV) || 1))
+    );
+  });
   queue = result.catch(() => undefined);
   return result;
 }
 
 export async function testBrowserEngine(): Promise<void> {
-  await send();
+  await startBrowserEngine(true);
 }
 
 export async function searchBrowserEngine(

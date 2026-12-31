@@ -1,59 +1,105 @@
-/* Runs the single-threaded engine off the UI thread using the USI protocol. */
-importScripts("./yaneuraou.mini.js");
+/* Single-threaded USI engine. All downloads, decompression and initialization
+ * happen in this worker, never on the UI thread. */
+const started = performance.now();
+const packed = new URL(self.location.href).searchParams.get("packed") === "1"
+  && typeof DecompressionStream === "function";
+const phase = (value) => self.postMessage({ type: "phase", phase: value });
 
-const engine = initialize();
-engine.catch(() => {});
+async function readWeight(name) {
+  let usePacked = packed;
+  let response = await fetch(`./${name}.data${usePacked ? ".packed" : ""}`);
+  // A stale or partially deployed static site can still serve the raw weights.
+  if (usePacked && response.status === 404) {
+    usePacked = false;
+    response = await fetch(`./${name}.data`);
+  }
+  if (!response.ok) throw new Error(`評価ファイルを取得できません (${response.status})`);
+  let bytes = 0;
+  const data = usePacked
+    ? await new Response(response.body.pipeThrough(new TransformStream({
+        transform(chunk, controller) {
+          bytes += chunk.byteLength;
+          controller.enqueue(chunk);
+        }
+      })).pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
+    : await response.arrayBuffer();
+  if (!usePacked) bytes = data.byteLength;
+  const expected = name === "nn" ? 7711372 : 1003104;
+  if (data.byteLength !== expected) throw new Error(`評価ファイルのサイズが不正です: ${name}`);
+  return { data: new Uint8Array(data), bytes, packed: usePacked };
+}
+
+function commandSession(module, run) {
+  const lines = [];
+  const receive = (line) => lines.push(line);
+  const send = (command) => {
+    if (module.postMessage(command) !== 0) throw new Error(`USI: ${command}`);
+  };
+  module.addMessageListener(receive);
+  try {
+    run(send, lines);
+    return lines;
+  } finally {
+    module.removeMessageListener(receive);
+  }
+}
 
 async function initialize() {
-  const module = await YaneuraOu_Mini({
-    locateFile: (file) => new URL(file, self.location.href).href
-  });
-  const weights = await Promise.all(["nn", "progress"].map(async (name) => {
-    const response = await fetch(`./${name}.data`);
-    if (!response.ok) throw new Error(`評価ファイルを取得できません (${response.status})`);
-    return new Uint8Array(await response.arrayBuffer());
-  }));
+  phase("loading");
+  // Start fetching the two weights before the synchronous JS import and
+  // overlap them with Wasm download/compilation.
+  const weightsPromise = Promise.all(["nn", "progress"].map(readWeight));
+  weightsPromise.catch(() => {}); // importScripts may fail independently.
+  importScripts("./yaneuraou.mini.js");
+  let wasmReadyMs, evalReadyMs;
+  const [module, weights] = await Promise.all([
+    YaneuraOu_Mini({ locateFile: (file) => new URL(file, self.location.href).href })
+      .then((value) => { wasmReadyMs = performance.now() - started; return value; }),
+    weightsPromise.then((value) => { evalReadyMs = performance.now() - started; return value; })
+  ]);
+  phase("initializing");
   module.FS.mkdir("/eval");
-  module.FS.writeFile("/eval/nn.bin", weights[0]);
-  module.FS.writeFile("/eval/progress.bin", weights[1]);
+  module.FS.writeFile("/eval/nn.bin", weights[0].data);
+  module.FS.writeFile("/eval/progress.bin", weights[1].data);
+  commandSession(module, (send, lines) => {
+    send("usi");
+    if (!lines.includes("usiok")) throw new Error("USI の初期化に失敗しました。");
+    send("setoption name USI_Hash value 32");
+    send("setoption name BookFile value no_book");
+    send("setoption name FV_SCALE value 24");
+    send("isready");
+    if (!lines.includes("readyok")) throw new Error("評価データを初期化できません。");
+    send("usinewgame");
+  });
+  self.postMessage({
+    type: "ready",
+    metrics: {
+      packed: weights.every((file) => file.packed),
+      evaluationBytes: weights.reduce((sum, file) => sum + file.bytes, 0),
+      wasmReadyMs,
+      evalReadyMs,
+      readyMs: performance.now() - started
+    }
+  });
   return module;
 }
 
-let ready = false;
+const engine = initialize();
+engine.catch((error) => self.postMessage({ type: "error", error: String(error) }));
+
 self.onmessage = async ({ data: { position, moveTimeMs, multiPV } }) => {
   try {
     const module = await engine;
-    const lines = [];
-    const receive = (line) => lines.push(line);
-    const send = (command) => {
-      if (module.postMessage(command) !== 0) throw new Error(`USI: ${command}`);
-    };
-    module.addMessageListener(receive);
-    try {
-      if (!ready) {
-        send("usi");
-        if (!lines.includes("usiok")) throw new Error("USI の初期化に失敗しました。");
-        send("setoption name USI_Hash value 32");
-        send("setoption name BookFile value no_book");
-        send("setoption name FV_SCALE value 24");
-        send("isready");
-        if (!lines.includes("readyok")) throw new Error("評価データを初期化できません。");
-        send("usinewgame");
-        ready = true;
+    const lines = commandSession(module, (send, lines) => {
+      send(`setoption name MultiPV value ${multiPV}`);
+      send(position);
+      send(`go movetime ${moveTimeMs}`);
+      if (!lines.some((line) => line.startsWith("bestmove "))) {
+        throw new Error("やねうら王から指し手が返りませんでした。");
       }
-      if (position) {
-        send(`setoption name MultiPV value ${multiPV}`);
-        send(position);
-        send(`go movetime ${moveTimeMs}`);
-        if (!lines.some((line) => line.startsWith("bestmove "))) {
-          throw new Error("やねうら王から指し手が返りませんでした。");
-        }
-      }
-      self.postMessage({ lines });
-    } finally {
-      module.removeMessageListener(receive);
-    }
+    });
+    self.postMessage({ type: "result", lines });
   } catch (error) {
-    self.postMessage({ error: String(error) });
+    self.postMessage({ type: "error", error: String(error) });
   }
 };

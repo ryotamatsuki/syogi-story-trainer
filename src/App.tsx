@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Board } from "./components/Board";
 import { AnalysisPanel } from "./components/AnalysisPanel";
 import { AssetPanel } from "./components/AssetPanel";
@@ -36,9 +36,12 @@ import { recordGameResult } from "./domain/progress";
 import {
   EngineSettings,
   bestMoveResultToMove,
+  isEngineBridgeAvailable,
   loadLocalEngineSettings,
   requestBestMove
 } from "./engine/engineClient";
+
+import { getBrowserEngineStatus, startBrowserEngine, subscribeBrowserEngine } from "./engine/browserEngine";
 
 type View =
   | "play"
@@ -69,6 +72,11 @@ export default function App() {
     loadLocalEngineSettings()
   );
   const [cpuThinking, setCpuThinking] = useState(false);
+  const browserEngine = useSyncExternalStore(subscribeBrowserEngine, getBrowserEngineStatus);
+  const browserRuntime = !isEngineBridgeAvailable();
+  useEffect(() => {
+    if (browserRuntime) void startBrowserEngine().catch(() => {});
+  }, [browserRuntime]);
   const [notice, setNotice] = useState("");
   const [sfenText, setSfenText] = useState("");
   const [requestedLessonId, setRequestedLessonId] = useState<string | undefined>();
@@ -447,6 +455,19 @@ export default function App() {
           </section>
 
           <section className="boardColumn">
+            {browserRuntime && playMode === "cpu" && (
+              <p className="engineStatus" role="status" aria-live="polite"
+                data-engine-phase={browserEngine.phase}
+                data-engine-metrics={browserEngine.metrics ? JSON.stringify(browserEngine.metrics) : undefined}>
+                {browserEngine.phase === "ready" ? "やねうら王 Wasm：準備完了"
+                  : browserEngine.phase === "failed" ? "やねうら王 Wasm：利用できません。練習CPUで対局できます。"
+                  : browserEngine.phase === "initializing" ? "やねうら王 Wasm：評価データを初期化中"
+                  : "やねうら王 Wasm：エンジン・評価データを読み込み中"}
+                {browserEngine.phase === "failed" && (
+                  <> <button onClick={() => void startBrowserEngine(true).catch(() => {})}>再試行</button></>
+                )}
+              </p>
+            )}
             <PieceStand
               state={state}
               color="white"
@@ -474,7 +495,7 @@ export default function App() {
             <div className="statusPanel">
               <span>手番</span>
               <strong>{colorLabels[state.turn]}</strong>
-              {cpuThinking && <p>CPU思考中</p>}
+              {cpuThinking && <p>{browserRuntime && (browserEngine.phase === "loading" || browserEngine.phase === "initializing" || browserEngine.phase === "idle") ? "CPU準備中（読み込み完了後に応手します）" : "CPU思考中"}</p>}
               {state.result && <p>{state.result}</p>}
               {notice && <p>{notice}</p>}
               {engineSettings.showEvalDuringGame && engineSettings.lightweightEval && (
