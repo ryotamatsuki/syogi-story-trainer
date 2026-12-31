@@ -2156,3 +2156,14 @@ progress {
     gap: 3px;
   }
 }
+
+
+.dojoScenicHeader {
+  min-height: 112px;
+  background-size: cover;
+  background-position: center;
+}
+.dojoCourseArt { object-fit: cover; aspect-ratio: 16 / 9; }
+.dojoSession .compactStand .handPiece { min-height: 44px; }
+.dojoStoryEntry { margin-bottom: 8px; }
+.storyLayout .storyPrimaryAction { min-height: 44px; }

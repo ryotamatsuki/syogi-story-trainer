@@ -133,13 +133,13 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson}:{
   const resumableBogin=saved?.type==="guide"&&saved.modelStart?saved:lastBogin;
   if(boginActive&&!session)return <BoginPanel onBack={()=>{setBoginActive(false);window.scrollTo(0,0);}} onGuide={startBoginGuide} onReview={openReviewNote} onResume={resumableBogin?()=>{setSession(resumableBogin);setBoginReview(Boolean(resumableBogin.complete));window.scrollTo(0,0);}:undefined} resumeLabel={resumableBogin?.complete?"前回の実戦の感想戦":"前回の実戦を再開"}/>;
   return <section className="dojo">
-    <header className="dojoHeader">
+    <header className="dojoHeader dojoScenicHeader" style={{ backgroundImage: `linear-gradient(90deg, #fffaf0 30%, transparent), url(${assets.dojoBackground})` }}>
       <div><h1>{section==="home"?"学習道場":"復習ノート"}</h1><p>{section==="home"?"定跡を覚え、相手の変化に対応し、実戦に生かす。":"忘れかけた手と、実戦で見つけた課題。"}</p></div>
       <img src={assets.fuPontaPortrait} alt="ポン太"/>
     </header>
     {notice&&<p role="status">{notice}</p>}
     {saved?.type==="guide"&&saved.modelStart&&saved.complete&&<div className="dojoCard dojoResume"><div><strong>前回の棒銀稽古</strong><p>感想戦を開いて指し手を振り返る。</p></div><button className="dojoBtn" onClick={()=>{setSession(saved);setBoginReview(true);setBoginActive(true);window.scrollTo(0,0);}}>感想戦</button></div>}
-    {saved&&!saved.complete&&<div className="dojoCard dojoResume"><div><strong>前回の続き</strong><p>{saved.type==="quiz"?saved.title:saved.type==="identify"?"戦法当てチャレンジ":`${courses.find(c=>c.id===saved.courseId)?.title}の実戦稽古`}</p></div><button className="dojoBtn primary" onClick={()=>{setSession(saved);if(saved.type==="guide"&&saved.modelStart)setBoginActive(true);window.scrollTo(0,0);}}>再開する</button></div>}
+    {saved&&!saved.complete&&<div className="dojoCard dojoResume"><div><strong>前回の続き</strong><p>{saved.type==="quiz"?saved.title:saved.type==="identify"?"戦法当てチャレンジ":`${courses.find(c=>c.id===saved.courseId)?.title}の実戦稽古`}</p></div><button className="dojoBtn primary" onClick={()=>{setSession(saved);if(saved.type==="guide"&&saved.modelStart)setBoginActive(true);window.scrollTo(0,0);}}>続きから</button></div>}
     <div className="dojoSwitch" role="group" aria-label="学習画面">
       <button className={section==="home"?"active":""} onClick={()=>setSection("home")}>冒険・稽古</button>
       <button className={section==="review"?"active":""} onClick={()=>setSection("review")}>復習・記録</button>
@@ -161,7 +161,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson}:{
           const total=pathTasks(c,"basic").length;
           const modelCount=modelTasks.filter(t=>(p.recall[t.id]?.independent??0)+(p.recall[t.id]?.assisted??0)>0).length;
           return <article key={c.id} className={`dojoCourse ${c.id===recommended.id?"recommended":""}`}>
-            <img className="dojoCourseArt" src={i===0?assets.silverEvent:i===1?assets.forestEvent:assets.castleEvent} alt=""/>
+            <img className="dojoCourseArt" src={i===0?assets.boginBackground:i===1?assets.forestEvent:assets.castleEvent} alt=""/>
             <div className="dojoCourseBody">
               <div className="dojoCourseKicker"><span>第{i+1}章</span><span className="dojoChip" data-unlocked={unlocked}>{done?"達成":unlocked?"挑戦可能":"冒険未解放"}</span></div>
               <h3>{c.chapter}</h3><strong>{c.title}</strong><p>{c.objective}</p>
@@ -211,7 +211,7 @@ function QuizScreen({task,session,onPause,onClear,onHint,onAnswer,onNext,notice}
     <div className="dojoExercise">
       <div className="dojoPrompt"><img src={task.courseId==="bogin"?assets.ginShinobiPortrait:assets.fuPontaPortrait} alt="師匠"/><div><span className="dojoEyebrow">{task.kind==="branch"?"相手の変化":task.kind==="personal"?"実戦局面":"次の一手"}</span><h2>{task.goal}</h2></div></div>
       {task.kind==="branch"&&!task.id.startsWith("bogin:model:")&&session.index===0&&<p className="dojoContext">{courses.find(c=>c.id===task.courseId)?.branch.context}</p>}
-      <TrainingBoard key={toSfen(state)} state={state} disabled={Boolean(session.solved)} onMove={onAnswer}/>
+      <TrainingBoard key={toSfen(state)} compact state={state} disabled={Boolean(session.solved)} onMove={onAnswer}/>
       <div className="dojoAction">
         {session.feedback&&<div role="status" className={`dojoFeedback ${session.solved?"solved":"tryAgain"}`}>{session.feedback}</div>}
         {notice&&<p role="status">{notice}</p>}
@@ -308,7 +308,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
   return <section className="dojo dojoSession"><div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{course.title}の実戦</strong><span>{session.target===null?`${session.humanTurns}手`:`${session.humanTurns}/5`}</span></div>
     {session.target!==null&&<progress max={5} value={session.humanTurns}/>}
     <div className="dojoExercise"><div className="dojoPrompt"><img src={assets.ginShinobiPortrait} alt="師匠"/><div><span className="dojoEyebrow">{session.difficulty==="intro"?"入門稽古":session.difficulty==="easy"?"やさしい稽古":"標準稽古"}</span><h2>{isInCheck(state,state.turn)?"王手に注意":course.objective}</h2></div></div>
-      <TrainingBoard key={toSfen(state)} state={state} onMove={m=>own(m)} disabled={state.turn!=="black"||Boolean(warnMove)}/>
+      <TrainingBoard key={toSfen(state)} compact state={state} onMove={m=>own(m)} disabled={state.turn!=="black"||Boolean(warnMove)}/>
       {warnMove&&<div className="dojoFeedback tryAgain" role="alert"><strong>少し考えてみよう</strong><p>この手で動かした駒は、次の一手で相手に取られる可能性があります。駒の交換・犠牲が狙いなら指しても大丈夫。</p><div className="dojoSwitch"><button onClick={()=>setWarnMove(null)}>考え直す</button><button onClick={()=>own(warnMove,true)}>この手を指す</button></div></div>}
       <div className="dojoAction"><p role="status">{session.response}</p>
         {state.turn==="white"?<button className="dojoBtn" onClick={()=>applyReply(chooseFallbackMove(state,engineSettings),"練習CPU（手動切替）")}>待たずに練習CPUで応手</button>:
