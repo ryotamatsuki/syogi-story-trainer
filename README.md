@@ -135,3 +135,4 @@ APP_URL=http://127.0.0.1:4173/syogi-story-trainer/ node scripts/smoke-browser-en
 - [実装計画](docs/bogin/IMPLEMENTATION_PLAN.md) · [要件対応表](docs/bogin/REQUIREMENTS_TRACEABILITY.md)
 - [QA結果と画面証拠](docs/bogin/QA_REPORT.md) · [品質評価と独立査読項目](docs/bogin/QUALITY_SCORE.md) · [リリースノート](docs/bogin/RELEASE_NOTES.md)
 - [独立試遊と教材査読の手順](docs/bogin/PLAYTEST_PROTOCOL.md)
+- [応用試験の査読台帳](docs/bogin/EXAM_REVIEW.md)

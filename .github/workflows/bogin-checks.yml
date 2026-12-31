@@ -50,3 +50,8 @@ jobs:
         with:
           name: bogin-chapter-screens
           path: reports/bogin-chapter/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bogin-playtest-${{ github.event.pull_request.head.sha }}
+          path: dist/
+          if-no-files-found: error

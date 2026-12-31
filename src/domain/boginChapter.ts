@@ -15,7 +15,10 @@ type Drill = {
   lesson: string;
   strategy?: Strategy;
   reply?: string;
+  counterexample?: { move: string; reply: string; explanation: string };
 };
+
+export const examPrompt = "盤面を見て、今の方針と最初の一手を選ぼう。";
 
 export const chapterScenes = ["里の門", "飛車と銀", "銀の突破", "相手の応手", "攻めか待ちか", "応用試験", "道場主", "修了"] as const;
 const at = boginMoves;
@@ -30,8 +33,10 @@ export const chapterDrills: Drill[] = [
   {id:"counter",name:"8筋の反撃",scene:3,moves:at("counter",14),goal:"相手が先にぶつけた歩に対応しよう。",answers:["8g8f"],strategy:"受ける",hints:["2筋と8筋のどちらが先に動いた？","8七の歩が8六の歩を取れる。"],reply:"8b8f",lesson:"相手が飛車で取り返したら、8七に持ち歩を打つ受けがある。"},
   {id:"block",name:"飛車の通り道",scene:4,moves:at("block",18),goal:"2三より手前に目を向け、飛車の利きを取り戻そう。",answers:["2h2f"],strategy:"待つ",hints:["2八の飛車と2四の銀の間を見よう。","2六の垂れ歩を取り除こう。"],reply:"8e8f",lesson:"銀の形が同じでも飛車が遮られれば攻めの条件は変わる。"},
   {id:"clear",name:"同じ銀、開いた道",scene:4,moves:at("breakthrough",18),goal:"今度は飛車の前が空いている。2三にいる歩へ対処しよう。",answers:["2d2c+","2d2c"],strategy:"攻める",hints:["前の局面と2六を比べよう。","2四の銀で2三の歩を取れる。"],reply:"3b2c",lesson:"2六が空いているので、銀を交換すれば飛車を通せる。"},
-  {id:"exam-defend",name:"旅人の盤・8筋",scene:5,moves:[...at("counter",14),"8g8f","8b8f","P*8g","8f8d","9g9f","8d8g+"],goal:"後手が8七に龍を作った。盤面から次の方針と一手を選ぼう。",answers:["7h8g"],strategy:"受ける",hints:["敵陣より先に、自陣に入った大駒を見よう。","7八の金が8七を守る。"],lesson:"金で侵入した龍を取れる。2筋を攻める前に、相手の即時の脅威を確認できた。"},
-  {id:"exam-attack",name:"旅人の盤・2筋",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:"方針を決めよう。攻めるなら、連携を生かして飛車を敵陣で成れるか考えよう。",answers:["2f2c+"],strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で、飛車を龍にできる。"}
+  {id:"exam-defend",name:"旅人の盤・一",scene:5,moves:[...at("counter",14),"8g8f","8b8f","P*8g","8f8d","9g9f","8d8g+"],goal:examPrompt,answers:["7h8g"],strategy:"受ける",hints:["敵陣より先に、自陣に入った大駒を見よう。","7八の金が8七を守る。"],lesson:"金で侵入した龍を取れる。2筋を攻める前に、相手の即時の脅威を確認できた。"},
+  {id:"exam-attack",name:"旅人の盤・二",scene:5,moves:[...at("block",18),"2h2f","9c9d","2d1c+","3b2c"],goal:examPrompt,answers:["2f2c+","2f2c"],strategy:"攻める",hints:["銀がいた2四は今どうなっている？","2三に利く1三の成銀と、2六の飛車を見よう。"],lesson:"銀が1三に移って飛車の道が開いた。成銀が横から支える2三で金を取れた。飛車が成れば斜め一升にも利く。"},
+  {id:"exam-wait",name:"旅人の盤・三",scene:5,moves:[...at("hold",22),"5i6h","3a2b"],goal:examPrompt,answers:["4i5h"],strategy:"待つ",hints:["銀の進出先と、玉のそばの金を比べよう。","3四の歩が狙う3五を避け、6八の玉に4九の金を近づけよう。"],reply:"5a4b",lesson:"銀を急いで前に出さず、金を玉の隣に寄せる。相手も玉を寄せたところで、次の仕掛けを見直せる。",
+    counterexample:{move:"3f3e",reply:"3d3e",explanation:"3五の銀を3四の歩で取られる。銀の行き先にある相手の利きを確認しよう。"}}
 ];
 
 export type DrillRecord = {
@@ -94,10 +99,11 @@ export function chapterResults(progress: ChapterProgress) {
   const independent = solved.filter(d => progress.drills[d.id].firstIndependent);
   const basic = chapterDrills.filter(d => d.scene <= 2 && d.id !== "silver");
   const basicIndependent = independent.filter(d => basic.includes(d)).length;
-  const complete = solved.length === chapterDrills.length && progress.practice && progress.review;
+  // The original twelve drills still establish completion for existing saves.
+  const complete = chapterDrills.every(d=>d.id==="exam-wait"||progress.drills[d.id]?.solved) && progress.practice && progress.review;
   return {
     solved, independent, review: chapterDrills.filter(d => !progress.drills[d.id]?.firstIndependent && d.id !== "silver"),
-    percent: Math.floor(100 * (solved.length + Number(progress.practice) + Number(progress.review)) / (chapterDrills.length + 2)),
+    percent: complete ? 100 : Math.floor(100 * (solved.length + Number(progress.practice) + Number(progress.review)) / (chapterDrills.length + 2)),
     complete, basicIndependent, basicTotal:basic.length,
     title: basicIndependent / basic.length >= .8 ? "銀" :
       progress.practice && chapterDrills.filter(d=>d.scene<=2).every(d=>progress.drills[d.id]?.solved) ? "銅" : null

@@ -3,7 +3,7 @@ import { assets } from "../data/assets";
 import { BoginStart } from "../domain/bogin";
 import { answerDrill, ChapterProgress, chapterDrills, chapterResults, chapterScenes, drillFocus, emptyDrill, showReply, strategies, vulnerableMove } from "../domain/boginChapter";
 import { replayUsi } from "../domain/dojo";
-import { applyMove, describeMove, GameState, Move, parseUsiMove } from "../domain/shogi";
+import { applyMove, describeMove, GameState, Move, moveToUsi, parseUsiMove } from "../domain/shogi";
 import { TrainingBoard } from "./TrainingBoard";
 import { BoginProfile, boginProfiles } from "../engine/boginOpponent";
 import "./boginChapter.css";
@@ -14,7 +14,7 @@ const scenes = [
   "「今なら利きがそろっている。歩を交換し、飛車を敵陣へ届けよう」",
   "「次は私が受けよう。角や飛車が動くと、あなたの作戦も変わる」",
   "「銀の位置は同じだね。飛車までの道を比べてみよう」",
-  "旅人が二枚の盤を持ってきた。しのび丸は口を閉じ、あなたが盤面を読むのを待っている。"
+  "旅人は盤を並べた。しのび丸は口を閉じ、あなたが盤面を読むのを待っている。"
 ];
 
 let audio: AudioContext | undefined;
@@ -132,7 +132,11 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
     if (next === record) return;
     saveRecord(next);
     const threat = !next.solved && vulnerableMove(state,candidate);
-    if (threat) {
+    const example=drill.counterexample?.move===moveToUsi(candidate)?drill.counterexample:undefined;
+    if (example) {
+      setBranch(showReply(state,example.move,example.reply));
+      setFeedback(example.explanation);
+    } else if (threat) {
       const after = applyMove(state,candidate);
       setBranch(applyMove(after,threat));
       setFeedback(`この手だと、相手には ${describeMove(after,threat)} で動かした大駒を取る応手があります。`);
@@ -163,6 +167,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
           </button></div>
         <img src={assets.ginShinobiPortrait} alt="師匠しのび丸"/>
       </div>
+      {results.complete&&!progress.drills["exam-wait"]?.solved&&<button className="dojoBtn" onClick={()=>open("drill",firstUnsolved)}>追加の応用試験へ</button>}
       {results.solved.length === 0 && <div className="silverChoices">
         <button className="dojoBtn" onClick={() => {update({skipStory:true});open("drill",0);}}>会話を飛ばして盤へ</button>
         <button className="dojoBtn" onClick={onLibrary}>見本から始める</button>
@@ -171,7 +176,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
       <nav className="silverMap" aria-label="章の進行地図">
         {chapterScenes.map((label,scene) => {
           const index = chapterDrills.findIndex(d => d.scene === scene);
-          const available = scene === 7 ? results.complete : scene === 6 ? firstUnsolved < 0 : firstUnsolved < 0 || chapterDrills[firstUnsolved].scene >= scene;
+          const available = scene === 7 ? results.complete : scene === 6 ? results.complete || firstUnsolved < 0 : firstUnsolved < 0 || chapterDrills[firstUnsolved].scene >= scene;
           const done = scene === 7 ? results.complete : scene === 6 ? progress.practice : chapterDrills.filter(d=>d.scene===scene).every(d=>progress.drills[d.id]?.solved);
           return <button className="dojoBtn" key={label} disabled={!available} onClick={() => open(scene === 7 ? "ending" : scene === 6 ? "trial" : "drill",index < 0 ? undefined : index)}>
             <span>{done ? "✓" : scene+1}</span>{label}

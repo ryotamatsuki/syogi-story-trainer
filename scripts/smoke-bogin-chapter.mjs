@@ -77,7 +77,12 @@ async function run(width) {
         }
         await click(page,drill.strategy);
       }
-      await move(page,drill.id==="open"?"2d2c":drill.answers[0]);
+      if(width===390&&drill.id==="exam-wait"){
+        await move(page,"3f3e");
+        await page.getByText(/3五の銀を3四の歩で取られる/).waitFor();
+        await click(page,"元の局面へ戻る");
+      }
+      await move(page,drill.id==="open"?"2d2c":width===390&&drill.id==="exam-attack"?"2f2c":drill.answers[0]);
       await page.getByRole("button",{name:"次へ進む",exact:true}).waitFor();
       if (drill.id==="gate"&&width!==390) console.log(`Edge ${width}px first click through correct move ${Math.round(performance.now()-start)}ms`);
       if (drill.id==="open"&&width===390) {
@@ -85,6 +90,7 @@ async function run(width) {
         await page.getByRole("button",{name:"2三 後手 金",exact:true}).waitFor();
       }
       if (drill.id==="dragon") await capture(page,width,"breakthrough");
+      if (drill.id==="exam-wait") await capture(page,width,"exam-wait");
       await click(page,"次へ進む");
     }
     await page.getByRole("heading",{name:"道場主との一局",exact:true}).waitFor();

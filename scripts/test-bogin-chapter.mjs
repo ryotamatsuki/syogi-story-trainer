@@ -21,6 +21,7 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   const d=await loadDomain();
   const audit=[];
   const practicePositions=new Set();
+  const examPositions=new Set();
   const solved={};
   const base=d.emptyChapter;
   for (const drill of d.chapterDrills) {
@@ -36,6 +37,9 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
     if (drill.scene<5) practicePositions.add(signature);
     else {
       assert(!practicePositions.has(signature),`${drill.id} duplicates a teaching position`);
+      assert(!examPositions.has(signature),`${drill.id} duplicates an exam position`);
+      assert.equal(drill.goal,d.examPrompt);
+      examPositions.add(signature);
       for (const line of d.boginLines) for (let n=0;n<=line.plies.length;n+=2) {
         const example=d.replayUsi(d.boginMoves(line.id,n));
         assert.notEqual(d.toSfen(example).split(" ").slice(0,3).join(" "),signature);
@@ -59,12 +63,21 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
     const mistake=d.answerDrill(drill,record,other);
     assert.equal(mistake.mistakes,1);
     assert.equal(d.answerDrill(drill,mistake,d.parseUsiMove(drill.answers[0])).firstIndependent,false);
-    audit.push({id:drill.id,moves:drill.moves,answers:drill.answers,reply:drill.reply,legal});
+    if(drill.counterexample) {
+      const example=d.legalAnswer(state,drill.counterexample.move);
+      assert(example);
+      assert(d.legalAnswer(d.applyMove(state,example),drill.counterexample.reply));
+    }
+    audit.push({id:drill.id,moves:drill.moves,answers:drill.answers,reply:drill.reply,counterexample:drill.counterexample,legal});
   }
   const ranked={...base,cursor:d.chapterDrills.length,drills:solved,practice:true,review:true};
   assert.deepEqual(d.restoreChapter(JSON.parse(JSON.stringify(ranked))),ranked);
   assert.equal(d.chapterResults(ranked).percent,100);
   assert.equal(d.chapterResults(ranked).complete,true);
+  const {["exam-wait"]:added,...previousDrills}=ranked.drills;
+  const legacy=d.restoreChapter({...ranked,drills:previousDrills});
+  assert.equal(d.chapterResults(legacy).complete,true);
+  assert.equal(legacy.drills["exam-wait"],undefined);
   assert.equal(d.chapterResults(ranked).title,"銀");
   assert.equal(d.chapterResults({...ranked,review:false}).complete,false);
   assert.equal(d.chapterResults({...ranked,drills:{}}).title,null);
@@ -89,19 +102,23 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   const practiced=d.recordAnswer(enrolled,id,true,false,today+day);
   assert.equal(d.enrollChapterReviews(practiced,chapter).recall[id].due,today+4*day);
   assert.equal(practiced.guides.bogin,undefined);
-  const position=d.initialState();
-  const engineResult={source:"usi",bestmove:"7g7f",info:[
-    {multipv:1,depth:12,scoreCp:32,pv:["7g7f"]},
-    {multipv:2,depth:12,scoreCp:25,pv:["3i3h"]},
-    {multipv:3,depth:12,scoreCp:20,pv:["6i5h"]}
+  const position=d.replayUsi(d.boginMoves("hold",22));
+  const engineResult={source:"usi",bestmove:"9g9f",info:[
+    {multipv:1,depth:12,scoreCp:32,pv:["9g9f"]},
+    {multipv:2,depth:12,scoreCp:25,pv:["3f2e"]},
+    {multipv:3,depth:12,scoreCp:20,pv:["7h6h"]}
   ]};
-  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"attack")),"3i3h");
-  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"defense")),"6i5h");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"attack")),"3f2e");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"defense")),"7h6h");
   assert.equal(d.chooseBoginReply(position,engineResult,"balanced"),undefined);
   const bounded={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],bound:true}]};
   assert.equal(d.chooseBoginReply(position,bounded,"attack"),undefined);
   const outsideWindow={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],scoreCp:-100}]};
   assert.equal(d.chooseBoginReply(position,outsideWindow,"attack"),undefined);
+  const interrupted={...engineResult,info:[...engineResult.info,{...engineResult.info[0],depth:13,bound:true}]};
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,interrupted,"attack")),"3f2e");
+  const stale={...interrupted,info:[...engineResult.info,{...engineResult.info[0],depth:14,bound:true}]};
+  assert.equal(d.assessBoginReply(position,stale,"attack").reason,"best-bound");
   const boundaries=[
     {id:"nifu",sfen:"4k4/9/9/9/9/9/4P4/9/4K4 b P 1",allowed:"P*4f",forbidden:"P*5f"},
     {id:"pawn-drop-mate",sfen:"4k4/2G3G2/4G4/9/9/9/9/9/4K4 b RP 1",allowed:"R*5b",forbidden:"P*5b",mate:true},

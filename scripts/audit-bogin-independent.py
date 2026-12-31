@@ -21,4 +21,9 @@ for row in rows:
         if reply := row.get("reply"):
             assert shogi.Move.from_usi(reply) in board.legal_moves, (row["id"], reply)
         board.pop()
+    if example := row.get("counterexample"):
+        move = shogi.Move.from_usi(example["move"])
+        assert move in board.legal_moves, (row["id"], move)
+        board.push(move)
+        assert shogi.Move.from_usi(example["reply"]) in board.legal_moves, (row["id"], example)
 print(f"PASS python-shogi, all {len(rows)} positions and {sum(len(row['legal']) for row in rows)} legal moves")
