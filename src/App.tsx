@@ -1,3 +1,4 @@
+import { useMoveEffect, moveEffectsEnabled, saveMoveEffects } from "./components/moveEffects";
 import type { ChangeEvent } from "react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Board } from "./components/Board";
@@ -112,6 +113,8 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [sfenText, setSfenText] = useState("");
   const [returnToStory, setReturnToStory] = useState(false);
+  const [effectsEnabled, setEffectsEnabled] = useState(moveEffectsEnabled);
+  const { active: mateEffect, play: playMateEffect } = useMoveEffect(750);
   const [requestedLessonId, setRequestedLessonId] = useState<string | undefined>();
   const gameFileInputRef = useRef<HTMLInputElement | null>(null);
   const cpuInFlightRef = useRef(false);
@@ -259,6 +262,17 @@ export default function App() {
     setNotice("");
     setView("play");
   };
+
+  const lastObservedGame = useRef(state);
+  useEffect(() => {
+    const previous = lastObservedGame.current;
+    lastObservedGame.current = state;
+    if ((view === "play" || view === "review") && !previous.result && state.result &&
+        state.history.length === previous.history.length + 1 &&
+        isInCheck(state, state.turn) && generateLegalMoves(state).length === 0) {
+      playMateEffect();
+    }
+  }, [state, view, playMateEffect]);
 
   const commitMove = (move: Move) => {
     try {
@@ -706,7 +720,8 @@ export default function App() {
       )}
 
       {view === "review" && (
-        <main className="singleLayout">
+        <main className={`singleLayout${mateEffect ? " mateCelebration" : ""}`}>
+          {mateEffect && <span className="moveCelebrationLabel" role="status">詰み</span>}
           {playMode === "cpu" && state.result && (
             <Suspense fallback={<p role="status">感想戦を準備中…</p>}>
               <EngineCoachReview key={toSfen(state)} state={state} player={humanColor}
@@ -735,6 +750,14 @@ export default function App() {
 
       {view === "settings" && (
         <main className="singleLayout">
+          <label className="panel moveEffectsSetting">
+            <input type="checkbox" checked={effectsEnabled} onChange={event => {
+              const enabled = event.target.checked;
+              setEffectsEnabled(enabled);
+              saveMoveEffects(enabled);
+            }} />
+            対局・稽古の演出
+          </label>
           <SettingsPanel
             settings={engineSettings}
             onSettingsChange={setEngineSettings}

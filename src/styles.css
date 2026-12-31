@@ -2167,3 +2167,37 @@ progress {
 .dojoSession .compactStand .handPiece { min-height: 44px; }
 .dojoStoryEntry { margin-bottom: 8px; }
 .storyLayout .storyPrimaryAction { min-height: 44px; }
+
+.moveEffectsSetting { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.moveCelebrationLabel {
+  display: block;
+  width: max-content;
+  margin-inline: auto;
+  padding: 4px 14px;
+  border-radius: 16px;
+  color: #fff6d6;
+  background: #244b39;
+  font-weight: 700;
+  pointer-events: none;
+}
+.boginCelebration .boardGrid::after,
+.mateCelebration .boardGrid::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border: 3px solid #d99d39;
+  animation: move-celebration 500ms ease-out both;
+  z-index: 2;
+}
+.mateCelebration .boardGrid::after {
+  animation-duration: 750ms;
+  border-color: #e9b859;
+}
+@keyframes move-celebration {
+  0% { opacity: 1; box-shadow: 0 0 12px #e8b642; }
+  100% { opacity: 0; box-shadow: 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boginCelebration .boardGrid::after, .mateCelebration .boardGrid::after { animation: none; }
+}

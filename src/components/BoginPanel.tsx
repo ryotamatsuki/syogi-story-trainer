@@ -1,3 +1,4 @@
+import { useMoveEffect } from "./moveEffects";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assets } from "../data/assets";
 import { BOGIN_STARTS, BoginLineId, BoginStart, boginLine, boginLines, boginMilestones, boginMoves, boginTaskId } from "../domain/bogin";
@@ -22,6 +23,7 @@ const modeLabel={overview:"棒銀の全体像",watch:"お手本を見る",guided
 export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
   onBack:()=>void;onGuide:(start:BoginStart,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;onReview:()=>void;onResume?:()=>void;resumeLabel?:string;
 }){
+  const breakthroughEffect = useMoveEffect(500);
   const [s,setS]=useState(loadStudy);
   const [p,setP]=useState(()=>{const old=readJson<Progress>(PROGRESS,initialProgress);return old&&Array.isArray(old.branches)?old:initialProgress;});
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1000);
@@ -67,6 +69,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
     const ok=moveToUsi(m)===next.usi;
     try{saveDojo(recordAnswer(loadDojo(),task.id,ok,cur.mode==="guided"||cur.hint>0||cur.wrong));}catch{setStorageError(true);}
     if(!ok){setFeedback("合法手です。この見本では別の狙いを練習します。ヒントを確認してもう一度。");save({...cur,wrong:true});return;}
+    if (cur.line === "breakthrough" && next.usi === "2h2c+") breakthroughEffect.play();
     setFeedback("");advance(cur.cursor+1);
   };
   const seek=(n:number)=>{
@@ -82,7 +85,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
   const lessonsDone=[true,p.watched,p.guided,p.recall,boginLines.filter(l=>l.id!=="breakthrough").every(l=>p.branches.includes(l.id)),(recall.guides.bogin??0)>0];
   const navIndex=stages.findIndex(x=>x[1]===s.mode);
   const nextMode=s.mode==="watch"?"guided":s.mode==="guided"?"recall":s.mode==="recall"?"branches":"practice";
-  return <section className={`dojo boginStudy ${["watch","guided","recall"].includes(s.mode)?"boginPlaying":""}`}>
+  return <section className={`dojo boginStudy ${breakthroughEffect.active ? "boginCelebration" : ""} ${["watch","guided","recall"].includes(s.mode)?"boginPlaying":""}`}>
     <header className="boginTop"><button className="dojoBtn" onClick={onBack}>← 道場</button><div><small>第一章　棒銀の里</small><strong>銀と飛車で攻める</strong></div><button className="dojoBtn" onClick={()=>enter("overview")}>全体像</button></header>
     <nav className="boginStages" aria-label="棒銀の学習段階">{stages.map(([label,mode],i)=><button key={mode} aria-current={navIndex===i?"step":undefined} onClick={()=>{if(s.mode!==mode)enter(mode);}}><span>{lessonsDone[i]?"✓":i+1}</span>{label}</button>)}</nav>
     {onResume&&["overview","branches","practice"].includes(s.mode)&&<button className="dojoBtn primary" onClick={onResume}>{resumeLabel}</button>}
@@ -107,6 +110,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
       <div className="boginPlayerLayout">
         <div className="boginBoardArea">
           <div className="boginCoach" role="status"><img src={assets.ginShinobiPortrait} alt=""/><div><strong>{peek!==null?"棋譜を見直し中":s.done?"手順を完了！":practice&&s.cursor%2===1?"後手の応手":practice?"先手の番":display===0?"初期局面":describeMove(replayUsi(boginMoves(s.line,display-1)),parseUsiMove(previous!.usi))}</strong><p>{s.done&&peek===null?line.takeaway:practice&&peek===null&&s.cursor%2===0?next?.goal:previous?.note??"飛車と銀が協力する流れを見てみよう。"}</p></div></div>
+          {breakthroughEffect.active && <span className="moveCelebrationLabel" role="status">棒銀で突破</span>}
           <TrainingBoard state={state} animateMove disabled={!practice||peek!==null||s.done||s.cursor%2===1} onMove={answer} guideMove={guide??(s.mode==="watch"&&previous?parseUsiMove(previous.usi):undefined)} focusSquares={s.mode==="watch"&&display>=13&&display<=21&&line.id==="breakthrough"?[{x:7,y:display>=19?2:3}]:[]}/>
           {s.mode==="watch"?<div className="boginTransport" role="group" aria-label="棋譜再生"><button onClick={()=>seek(0)} aria-label="最初へ">|◀</button><button onClick={()=>seek(display-1)} disabled={display===0} aria-label="一手戻る">◀</button><button className="play" onClick={()=>{if(s.done)save({...s,cursor:0,done:false});setPlaying(!playing);}} aria-label={playing?"一時停止":"自動再生"}>{playing?"Ⅱ":"▶"}</button><button onClick={()=>seek(display+1)} disabled={display===len} aria-label="一手進む">▶</button><button onClick={()=>seek(len)} aria-label="最後へ">▶|</button></div>:
           <div className="boginTransport practiceControls"><button onClick={()=>seek(display-1)} disabled={display===0}>一手戻る</button><button onClick={()=>setPeek(null)} disabled={peek===null}>稽古に戻る</button><button onClick={()=>seek(Math.min(s.cursor,display+1))} disabled={display>=s.cursor}>一手進む</button></div>}
