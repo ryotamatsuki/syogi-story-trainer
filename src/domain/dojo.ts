@@ -1,4 +1,5 @@
 import lessons from "../data/lessons.json";
+import { ChapterProgress, chapterDrills, chapterKey, restoreChapter } from "./boginChapter";
 import { beginnerBoginTopics, boginLines, boginTaskId } from "./bogin";
 import {
   applyMove, describeMove, GameState, generateLegalMoves, initialState,
@@ -136,7 +137,11 @@ export const modelTasks: Task[] = boginLines.flatMap(line=>line.plies.flatMap((p
     prefix:line.plies.slice(0,i).map(p=>p.usi),answers:[ply.usi],goal:ply.goal,
     explanation:ply.note+(opponent?" "+opponent.note:""),hint:hintForMove(ply.usi),opponent:opponent?.usi} satisfies Task];
 }));
-export const tasks = [...courses.flatMap(course => [...pathTasks(course,"basic"), ...pathTasks(course,"branch")]),...modelTasks];
+export const chapterReviewTasks: Task[] = chapterDrills.filter(drill => drill.scene < 5 && drill.id !== "silver" && drill.id !== "clear")
+  .map(drill=>({id:`bogin:chapter:${drill.id}`,courseId:"bogin",kind:drill.scene<3?"basic":"branch",
+    title:drill.name,prefix:drill.moves,answers:[...drill.answers],goal:drill.goal,
+    hint:drill.hints[0],explanation:drill.lesson,opponent:drill.reply}));
+export const tasks = [...courses.flatMap(course => [...pathTasks(course,"basic"), ...pathTasks(course,"branch")]),...modelTasks,...chapterReviewTasks];
 export function courseEnd(course: Course, kind: PathKind): string[] {
   return prefix(course[kind], course[kind].steps.length);
 }
@@ -166,7 +171,8 @@ export interface DojoProgress {
 export const emptyProgress = (): DojoProgress => ({ version: 1, recall:{}, guides:{}, personal:[], daily:{} });
 export function loadDojo(): DojoProgress {
   const p = readJson<DojoProgress>(DOJO_KEY,emptyProgress());
-  return p?.version === 1 && p.recall && p.guides && Array.isArray(p.personal) && p.daily ? p : emptyProgress();
+  const existing=p?.version === 1 && p.recall && p.guides && Array.isArray(p.personal) && p.daily ? p : emptyProgress();
+  return enrollChapterReviews(existing,restoreChapter(readJson(chapterKey,null)));
 }
 export function saveDojo(progress: DojoProgress) { writeJson(DOJO_KEY,progress); }
 const day = 86400000;
@@ -179,6 +185,15 @@ export function recordAnswer(progress: DojoProgress, id: string, success: boolea
     assisted:old.assisted+Number(success && assisted), mistakes:old.mistakes+Number(!success), streak,
     due: independent ? now+interval*day : now };
   return { ...progress, recall:{...progress.recall,[id]:item} };
+}
+export function enrollChapterReviews(progress: DojoProgress, chapter: ChapterProgress): DojoProgress {
+  let next=progress;
+  for (const task of chapterReviewTasks) {
+    const drill=chapter.drills[task.id.slice("bogin:chapter:".length)];
+    if (!drill?.solved || next.recall[task.id]) continue;
+    next=recordAnswer(next,task.id,true,!drill.firstIndependent,drill.solvedAt??0);
+  }
+  return next;
 }
 export function pathDone(progress: DojoProgress, course: Course, kind:PathKind) {
   return pathTasks(course,kind).every(t => {const r=progress.recall[t.id];return Boolean(r && r.independent+r.assisted>0);});

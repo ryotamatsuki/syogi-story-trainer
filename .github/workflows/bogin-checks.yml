@@ -1,0 +1,59 @@
+name: Bogin chapter checks
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "public/**"
+      - "package*.json"
+      - ".github/workflows/bogin-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  chapter:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python -m pip install python-shogi==1.1.1
+      - run: |
+          node scripts/test-dojo-domain.mjs
+          node scripts/test-bogin-domain.mjs
+          node scripts/test-bogin-chapter.mjs
+          python scripts/audit-bogin-independent.py
+          node scripts/audit-bogin-bank.mjs
+          python scripts/audit-bogin-independent.py .tmp/bogin-bank-audit.json
+          node scripts/validate-learning-data.mjs
+      - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium
+      - name: Play the chapter and legacy dojo in Chromium
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --base=/syogi-story-trainer/ --port 4173 --strictPort > /tmp/bogin-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 --fail --silent --show-error --output /dev/null http://127.0.0.1:4173/syogi-story-trainer/ || { cat /tmp/bogin-preview.log; exit 1; }
+          export APP_URL=http://127.0.0.1:4173/syogi-story-trainer/
+          node scripts/smoke-bogin-chapter.mjs
+          node scripts/smoke-bogin.mjs
+          node scripts/smoke-dojo.mjs
+          node scripts/smoke-coach-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bogin-chapter-screens
+          path: reports/bogin-chapter/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bogin-playtest-${{ github.event.pull_request.head.sha }}
+          path: dist/
+          if-no-files-found: error

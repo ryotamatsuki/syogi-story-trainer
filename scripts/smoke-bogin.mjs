@@ -37,7 +37,7 @@ async function guideMove(p){
 }
 try{
  const c=await browser.newContext(opts),p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(String(e)));
- await p.goto(root+"?mode=learn",{waitUntil:"domcontentloaded"});
+ await p.goto(root+"?mode=learn&view=model",{waitUntil:"domcontentloaded"});
  await p.getByRole("button",{name:"棒銀を学ぶ",exact:true}).click();
  await p.getByRole("heading",{name:"棒銀で敵陣を突破せよ"}).waitFor();
  const starter=p.getByRole("region",{name:"入門の3題"});
@@ -95,15 +95,15 @@ try{
  await p.getByRole("button",{name:"入門",exact:true}).click();await p.getByRole("button",{name:"5手の実戦稽古を始める"}).click();
  for(let i=0;i<5;i++){await guideMove(p);await p.waitForFunction(({gkey,n})=>{const s=JSON.parse(localStorage.getItem(gkey));return s.humanTurns===n&&(s.complete||s.response.includes("練習CPU"))},{gkey,n:i+1});if((await get(p,gkey)).complete)break;}
  await p.getByRole("button",{name:"感想戦へ進む"}).click();await p.getByRole("heading",{name:"感想戦",exact:true}).waitFor();
- await p.getByRole("button",{name:"実戦手",exact:true}).click();
+ await p.getByRole("button",{name:"実戦手と応手",exact:true}).click();
  await p.getByRole("button",{name:"AIの候補と比較"}).click();await p.getByRole("button",{name:"候補手を盤面で見る"}).waitFor({timeout:60000});await p.getByRole("button",{name:"候補手を盤面で見る"}).click();
  await p.getByRole("button",{name:"次の手",exact:true}).click();assert(await p.getByRole("button",{name:"AIの候補と比較"}).isEnabled());
  await p.getByRole("button",{name:"復習ノートへ",exact:true}).click();
  await p.getByRole("heading",{name:"復習ノート",exact:true}).waitFor();assert(await p.getByRole("button",{name:"復習を始める"}).isEnabled());
  assert(d.chapterDone(await get(p,pk),d.courses[0]));
- await p.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await p.locator(".boginMore summary").click();await p.getByRole("button",{name:"初手からお手本を見る"}).click();
+ await p.goto(root+"?mode=learn&course=bogin&view=model",{waitUntil:"domcontentloaded"});await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await p.locator(".boginMore summary").click();await p.getByRole("button",{name:"初手からお手本を見る"}).click();
  const sizes=[];for(const [w,h] of [[320,568],[390,844],[430,932],[768,1024],[1440,900]])sizes.push(await checkWidth(p,w,h));
  if(process.env.SCREENSHOT_DIR){await p.setViewportSize({width:390,height:844});await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-player.png"});await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-overview.png"});}
  assert.equal(errors.length,0,errors.join("\n"));console.log("PASS 3 beginner topics / all optional lines / arrows / rewind / auto / persistent board / resume / assessment / practice-to-review / chapter / review",JSON.stringify(sizes));await c.close();
- const real=await browser.newContext(opts),rp=await real.newPage();await rp.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await stage(rp,"実戦").click();await rp.getByRole("button",{name:"5手の実戦稽古を始める"}).click();await guideMove(rp);await rp.waitForFunction(()=>document.querySelector(".dojoAction")?.textContent.includes("やねうら王"),undefined,{timeout:60000});console.log("PASS genuine YaneuraOu", (await get(rp,gkey)).response);await real.close();
+ const real=await browser.newContext(opts),rp=await real.newPage();await rp.goto(root+"?mode=learn&course=bogin&view=model",{waitUntil:"domcontentloaded"});await rp.locator(".boginMore summary").click();await rp.getByRole("button",{name:"道場主との実戦稽古",exact:true}).click();await rp.getByRole("button",{name:"5手の実戦稽古を始める"}).click();await guideMove(rp);await rp.waitForFunction(()=>document.querySelector(".dojoAction")?.textContent.includes("やねうら王"),undefined,{timeout:60000});console.log("PASS genuine YaneuraOu", (await get(rp,gkey)).response);await real.close();
 }finally{await browser.close();}

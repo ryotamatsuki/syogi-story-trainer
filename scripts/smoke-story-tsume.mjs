@@ -15,7 +15,7 @@ const contentTypes = {
 };
 
 const server = http.createServer((request, response) => {
-  let pathname = decodeURIComponent(new URL(request.url ?? "/", "http://local").pathname);
+  let pathname = decodeURIComponent(new URL(request.url ?? "/", "http://local").pathname).replace(/^\/syogi-story-trainer\//, "/");
   if (pathname === "/") {
     pathname = "/index.html";
   }

@@ -18,6 +18,7 @@ try {
       mode:"recall",line:"breakthrough",cursor:20,hint:0,wrong:false
     })));
     await page.getByRole("button",{name:"棒銀を学ぶ",exact:true}).click();
+    await page.getByRole("button",{name:"見本棋譜・定跡稽古へ",exact:true}).click();
     await page.getByRole("button",{name:"2八 先手 飛",exact:true}).click();
     await page.getByRole("button",{name:/^2三 後手 金/}).click();
     await page.getByRole("button",{name:"成る",exact:true}).click();

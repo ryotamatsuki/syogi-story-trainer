@@ -4,6 +4,7 @@ import characters from "../data/characters.json";
 import lessons from "../data/lessons.json";
 import { assets, AssetKey } from "../data/assets";
 import { PROGRESS_EVENT, progressKeys, readJson, writeJson } from "../domain/progress";
+import { chapterKey, chapterResults, restoreChapter } from "../domain/boginChapter";
 
 interface StoryProgress {
   activeChapterId?: string;
@@ -40,6 +41,7 @@ interface StoryChapter {
 interface StoryPanelProps {
   onStartLesson?: (lessonId: string) => void;
   onStartTsume?: () => void;
+  onStartBogin?: () => void;
 }
 
 const lessonTitleById = new Map(
@@ -49,7 +51,7 @@ const lessonTitleById = new Map(
   ])
 );
 
-export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
+export function StoryPanel({ onStartLesson, onStartTsume, onStartBogin }: StoryPanelProps) {
   const [progress, setProgress] = useState<StoryProgress>(() => {
     return readStoryProgress();
   });
@@ -64,7 +66,13 @@ export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
     (character) => character.id === activeChapter.teacherId
   );
   const requirementStatus = useMemo(
-    () => getRequirementStatus(activeChapter),
+    () => {
+      const legacy=getRequirementStatus(activeChapter);
+      if(activeChapter.id==="silver_village"&&chapterResults(restoreChapter(readJson(chapterKey,null))).complete){
+        return [{label:"棒銀の里の修行・実戦・感想戦",done:true}];
+      }
+      return legacy;
+    },
     [activeChapter, progressTick]
   );
   const canComplete = requirementStatus.every((item) => item.done);
@@ -173,6 +181,7 @@ export function StoryPanel({ onStartLesson, onStartTsume }: StoryPanelProps) {
               ? "詰将棋道場へ"
               : "章の教材を開く"}
           </button>
+      {activeChapter.id==="silver_village"&&onStartBogin&&<button className="dojoBtn" onClick={onStartBogin}>棒銀の里で稽古する</button>}
 
       <div className="storyProgressPanel panel">
         <div>
