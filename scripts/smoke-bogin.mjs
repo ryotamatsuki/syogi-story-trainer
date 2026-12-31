@@ -101,9 +101,9 @@ try{
  await p.getByRole("button",{name:"復習ノートへ",exact:true}).click();
  await p.getByRole("heading",{name:"復習ノート",exact:true}).waitFor();assert(await p.getByRole("button",{name:"復習を始める"}).isEnabled());
  assert(d.chapterDone(await get(p,pk),d.courses[0]));
- await p.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await p.locator(".boginMore summary").click();await p.getByRole("button",{name:"初手からお手本を見る"}).click();
+ await p.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await p.locator(".boginMore summary").click();await p.getByRole("button",{name:"初手からお手本を見る"}).click();
  const sizes=[];for(const [w,h] of [[320,568],[390,844],[430,932],[768,1024],[1440,900]])sizes.push(await checkWidth(p,w,h));
- if(process.env.SCREENSHOT_DIR){await p.setViewportSize({width:390,height:844});await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-player.png"});await stage(p,"全体像").click();await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-overview.png"});}
+ if(process.env.SCREENSHOT_DIR){await p.setViewportSize({width:390,height:844});await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-player.png"});await p.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await p.screenshot({path:process.env.SCREENSHOT_DIR+"/bogin-overview.png"});}
  assert.equal(errors.length,0,errors.join("\n"));console.log("PASS 3 beginner topics / all optional lines / arrows / rewind / auto / persistent board / resume / assessment / practice-to-review / chapter / review",JSON.stringify(sizes));await c.close();
  const real=await browser.newContext(opts),rp=await real.newPage();await rp.goto(root+"?mode=learn&course=bogin",{waitUntil:"domcontentloaded"});await stage(rp,"実戦").click();await rp.getByRole("button",{name:"5手の実戦稽古を始める"}).click();await guideMove(rp);await rp.waitForFunction(()=>document.querySelector(".dojoAction")?.textContent.includes("やねうら王"),undefined,{timeout:60000});console.log("PASS genuine YaneuraOu", (await get(rp,gkey)).response);await real.close();
 }finally{await browser.close();}
