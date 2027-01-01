@@ -71,8 +71,10 @@ export function observedSkill(start:BoginStart,line:string[]) {
   if(start==="block" && line[0]==="2h2f")return "遮る歩を取って飛車と銀の連携を回復";
   if(start==="bishop" && line[0]==="7g7f")return "3三角の守りを見て角道を開通";
   if(start==="threat" && line[0]==="8g8f" && (line[1]!=="8b8f"||line[2]==="P*8g"))return "8筋の仕掛けを先に受ける";
-  if((start==="before"||start==="counter") && line[0]==="2e2d" &&
-     (line[1]!=="2c2d"||line[2]==="1e2d"))return "飛車と銀の支えを生かした歩の交換";
+  if((start==="before"||start==="counter") && line[0]==="2e2d"){
+    if(line[1]!=="2c2d")return "飛車と銀が支える2四への仕掛け";
+    if(line[2]==="1e2d")return "飛車と銀の支えを生かした歩の交換";
+  }
 }
 
 function validTrial(trial:Trial) {

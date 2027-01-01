@@ -231,7 +231,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     persist(resumableBogin);setBoginReview(Boolean(resumableBogin.complete));window.scrollTo(0,0);
   }:undefined;
   const resumeLabel=resumableBogin?.complete?"前回の実戦の感想戦":"前回の実戦を再開";
-  if(boginActive&&boginLibrary)return <BoginPanel onBack={()=>{setBoginLibrary(false);window.scrollTo(0,0);}} onGuide={startBoginGuide} onReview={openReviewNote} onResume={resumeBogin} resumeLabel={resumeLabel}/>;
+  if(boginActive&&boginLibrary)return <BoginPanel reducedMotion={chapter.reducedMotion} onBack={()=>{setBoginLibrary(false);window.scrollTo(0,0);}} onGuide={startBoginGuide} onReview={openReviewNote} onResume={resumeBogin} resumeLabel={resumeLabel}/>;
   if(boginActive)return <BoginChapter progress={chapter} update={updateChapter} notice={notice}
     onBack={()=>{if(onReturnToStory)onReturnToStory();else setBoginActive(false);window.scrollTo(0,0);}}
     onLibrary={()=>{setBoginLibrary(true);window.scrollTo(0,0);}}

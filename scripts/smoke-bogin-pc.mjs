@@ -127,6 +127,21 @@ async function sizes(page){
   const current=await stored(page,d.chapterKey);
   assert.equal(current.volume,0);assert.equal(current.ambience,0);
   assert.equal(current.reducedMotion,true);assert.equal(current.skipStory,true);
+  await page.evaluate(()=>{
+    const animate=Element.prototype.animate;
+    window.boardAnimations=0;
+    Element.prototype.animate=function(...args){
+      if(this.closest(".boardGrid"))window.boardAnimations++;
+      return animate.apply(this,args);
+    };
+  });
+  await click(page,"見本から始める");
+  await page.getByText("もっと練習する",{exact:true}).click();
+  await click(page,"初手からお手本を見る");
+  await click(page,"一手進む");
+  await expect(page.getByLabel("棋譜位置")).toHaveValue("1");
+  await click(page,"← 道場");
+  assert.equal(await page.evaluate(()=>window.boardAnimations),0,"library respects in-app reduced motion");
   await click(page,"駒の動きから");
   await expect(page.locator(".silverCoach")).toHaveCount(0);
   await expect(page.locator(".silverReduced")).toHaveCount(1);
@@ -144,6 +159,7 @@ async function sizes(page){
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>document.documentElement.style.fontSize="100%");
   await move(page,"2g2f");await expect(button(page,"次へ進む")).toBeVisible();
+  assert.equal(await page.evaluate(()=>window.boardAnimations),0,"drill respects in-app reduced motion");
   await layout(page,"rotation-back");
   await page.reload();await click(page,"修行の続きを指す");
   await title(page,d.chapterDrills[1].name);

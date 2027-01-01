@@ -1,6 +1,6 @@
 import {
   applyMove, describeMove, GameState, generateLegalMoves, getPiece, isInCheck, Move,
-  moveToUsi, otherColor, pieceText, squareLabel, Square
+  moveToUsi, otherColor, pieceText, squareLabel, Square, usiToSquare
 } from "./shogi";
 import type { EngineMoveResult } from "../engine/engineClient";
 
@@ -55,11 +55,15 @@ export function observeDecision(before: GameState, move: Move, reply?: Move): Co
     return {kind:"loss",fact:fact+"同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
       question:"その駒を支えるか、相手の利きから外す手はあるかな？",drill:onEighth?"counter":"block"};
   }
+  const pawn = move.from && getPiece(before.board,move.from);
+  const bishop = getPiece(before.board,usiToSquare("8h"));
+  const opensDiagonal = moveToUsi(move)==="7g7f" && pawn?.kind==="P" && !pawn.promoted &&
+    bishop?.color===before.turn && bishop.kind==="B" && !bishop.promoted;
   return {kind:"defer",fact:`${own}の良し悪しは、ここまでの手順だけでは判断を保留します。`,
     question:onEighth?"8筋の次の一手で、取られそうな駒があるか確かめよう。"
-      :moveToUsi(move)==="7g7f"?"角道が開いた。相手の角がどこまで利くか確かめよう。"
+      :opensDiagonal?"7七が空いた直後、8八の角の利きはどこまで伸びたかな？"
       :"仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
-    drill:onEighth?"counter":moveToUsi(move)==="7g7f"?"bishop":"push"};
+    drill:onEighth?"counter":opensDiagonal?"bishop":"push"};
 }
 
 // USI cp is from the mover's perspective. Never substitute an arbitrary

@@ -3,7 +3,7 @@ import { ChapterProgress, chapterDrills, chapterKey, restoreChapter } from "./bo
 import { beginnerBoginTopics, boginLines, boginTaskId } from "./bogin";
 import {
   applyMove, describeMove, GameState, generateLegalMoves, initialState,
-  Move, moveToUsi, parseUsiMove, toSfen, Color, pieceLabels, getPiece, squareLabel, isInCheck, otherColor
+  Move, moveToUsi, parseUsiMove, toSfen, Color, pieceText, getPiece, squareLabel, isInCheck, otherColor
 } from "./shogi";
 import { readJson, writeJson } from "./progress";
 
@@ -158,7 +158,7 @@ export function taskHint(task: Task, level: number): string {
   const move = parseUsiMove(task.answers[0]);
   if (level === 2) {
     const piece = move.from && getPiece(position.board,move.from);
-    return piece ? `${squareLabel(move.from!)}の${pieceLabels[piece.kind]}を見よう。` : "持ち駒と空きマスを確認しよう。";
+    return piece ? `${squareLabel(move.from!)}の${pieceText(piece)}を見よう。` : "持ち駒と空きマスを確認しよう。";
   }
   return `この課題の例：${describeMove(position,move)}。`;
 }
@@ -304,12 +304,13 @@ export function candidateFeatures(state:GameState, move:Move):string {
   const after=applyMove(state,move), target=getPiece(state.board,move.to);
   const piece=move.from?getPiece(state.board,move.from):null;
   const parts:string[]=[];
-  if(target)parts.push(`${pieceLabels[target.kind]}を取る手`);
+  if(target)parts.push(`${pieceText(target)}を取る手`);
   if(move.promote)parts.push("駒を成る手");
   if(isInCheck(after,otherColor(state.turn)))parts.push("王手になる手");
   if(piece?.kind==="K")parts.push("玉の位置を変える手");
-  if(piece?.kind==="R")parts.push("飛車の利きを変える手");
-  if(piece?.kind==="S")parts.push("銀の利きを変える手");
+  if(piece?.promoted)parts.push(`${pieceText(piece)}の利きを変える手`);
+  else if(piece?.kind==="R")parts.push("飛車の利きを変える手");
+  else if(piece?.kind==="S")parts.push("銀の利きを変える手");
   if(move.drop)parts.push("持ち駒を盤上に使う手");
   if(!parts.length)parts.push("駒の配置を変える手");
   const risk=!after.result&&generateLegalMoves(after).some(r=>r.to.x===move.to.x&&r.to.y===move.to.y);
