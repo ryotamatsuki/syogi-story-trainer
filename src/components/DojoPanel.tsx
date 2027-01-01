@@ -3,7 +3,7 @@ import { assets } from "../data/assets";
 import { TrainingBoard } from "./TrainingBoard";
 import { BoginPanel } from "./BoginPanel";
 import { BoginChapter } from "./BoginChapter";
-import { ChapterProgress, chapterKey, chapterResults, restoreChapter } from "../domain/boginChapter";
+import { ChapterProgress, chapterKey, chapterResults, replayComplete, restoreChapter } from "../domain/boginChapter";
 import { BoginReview } from "./BoginReview";
 import { BoginStart, BOGIN_STARTS, boginStart } from "../domain/bogin";
 import {
@@ -19,6 +19,8 @@ import { BoginProfile, boginProfiles, chooseBoginReply } from "../engine/boginOp
 
 const BOGIN_LAST_KEY = "syogi-story-trainer.bogin-last-game-v1";
 const BOGIN_TRIAL_KEY = "syogi-story-trainer.bogin-chapter-trial-v1";
+const BOGIN_FREE_REPLAY_KEY = "syogi-story-trainer.bogin-free-trial-v1";
+const BOGIN_REPLAY_KEY = "syogi-story-trainer.bogin-replay-trial-v1";
 const SESSION_KEY = "syogi-story-trainer.dojo-session-v1";
 type Quiz = {
   type:"quiz"; ids:string[]; index:number; title:string; hint:number; wrong:boolean;
@@ -26,7 +28,7 @@ type Quiz = {
 };
 type Guide = {
   type:"guide"; courseId:CourseId; kind:PathKind; moves:string[]; startLength:number;
-  difficulty:"intro"|"easy"|"normal"; humanTurns:number; hintText:string; response:string; target?:number|null; outcome?:string; modelStart?:BoginStart; chapterTrial?:boolean;
+  difficulty:"intro"|"easy"|"normal"; humanTurns:number; hintText:string; response:string; target?:number|null; outcome?:string; modelStart?:BoginStart; chapterTrial?:boolean; replayId?:string;
   complete?:boolean; profile?:BoginProfile;
 };
 type Identify={type:"identify";courseId:CourseId;selected?:CourseId;wrong:boolean;complete?:boolean};
@@ -36,7 +38,10 @@ function loadSession(key=SESSION_KEY):Session|null{
     const s=readJson<Session|null>(key,null);
     if(s?.type==="quiz"&&Array.isArray(s.ids)&&s.ids.length&&s.index>=0&&s.index<s.ids.length&&s.ids.every(id=>findTask(id)))return s;
     if(s?.type==="identify"&&courses.some(c=>c.id===s.courseId))return s;
-    if(s?.type==="guide"&&courses.some(c=>c.id===s.courseId)&&["basic","branch"].includes(s.kind)&&Array.isArray(s.moves)&&s.moves.slice(0,s.startLength).join(" ")===(s.modelStart&&BOGIN_STARTS.some(x=>x.id===s.modelStart)?boginStart(s.modelStart):courseEnd(courses.find(c=>c.id===s.courseId)!,s.kind)).join(" ")){replayUsi(s.moves);return s;}
+    if(s?.type==="guide"&&courses.some(c=>c.id===s.courseId)&&["basic","branch"].includes(s.kind)&&Array.isArray(s.moves)&&s.moves.slice(0,s.startLength).join(" ")===(s.modelStart&&BOGIN_STARTS.some(x=>x.id===s.modelStart)?boginStart(s.modelStart):courseEnd(courses.find(c=>c.id===s.courseId)!,s.kind)).join(" ")){
+      if(s.replayId!==undefined && (typeof s.replayId!=="string" || !s.replayId || !s.chapterTrial || !s.modelStart)) return null;
+      replayUsi(s.moves);return s;
+    }
   }catch{}
   return null;
 }
@@ -61,7 +66,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     const next={...chapterRef.current,...patch};
     chapterRef.current=next;
     setChapter(next);
-    try{writeJson(chapterKey,next);}catch{setNotice("端末に章の進捗を保存できません。この画面を開いている間は続けられます。");}
+    writeJson(chapterKey,next); // App owns the single pending-save warning.
   }
   const [lastBogin,setLastBogin]=useState(()=>{
     const previous=loadSession(BOGIN_LAST_KEY);
@@ -71,12 +76,27 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     const previous=loadSession(BOGIN_TRIAL_KEY);
     return previous?.type==="guide"&&previous.chapterTrial?previous:null;
   });
+  const [replayGuide,setReplayGuide]=useState(()=>{
+    const previous=loadSession(BOGIN_REPLAY_KEY);
+    return previous?.type==="guide"&&previous.replayId?previous:null;
+  });
+  const [freeGuide,setFreeGuide]=useState(()=>{
+    const previous=loadSession(BOGIN_FREE_REPLAY_KEY);
+    return previous?.type==="guide"&&previous.replayId==="free"?previous:null;
+  });
   const [difficulty,setDifficulty]=useState<Guide["difficulty"]>("easy");
   const [openCourse,setOpenCourse]=useState<CourseId|null>(null);
   const [section,setSection]=useState<"home"|"review">(reviewOnly?"review":"home");
   useEffect(()=>{const sync=()=>setP(loadDojo());window.addEventListener(PROGRESS_EVENT,sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener(PROGRESS_EVENT,sync);window.removeEventListener("storage",sync);};},[]);
   const persist=(next:Session|null)=>{
-    setSession(next);setSaved(next);
+    setSession(next);
+    if(next?.type==="guide"&&next.replayId){
+      if(next.replayId==="free")setFreeGuide(next);
+      else setReplayGuide(next);
+      writeJson(next.replayId==="free"?BOGIN_FREE_REPLAY_KEY:BOGIN_REPLAY_KEY,next);
+      return;
+    }
+    setSaved(next);
     const chapterTrial=next?.type==="guide"&&next.chapterTrial;
     if(chapterTrial)setChapterGuide(next);
     try{
@@ -96,14 +116,14 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     persist({type:"guide",courseId:c.id,kind,moves,startLength:moves.length,difficulty,target:full?null:5,humanTurns:0,hintText:"",response:"基本局面から、ここで学んだ作戦を実戦で使ってみよう。"});
     window.scrollTo(0,0);
   };
-  const startBoginGuide=(start:BoginStart,full:boolean,diff:Guide["difficulty"],chapterTrial=false,profile?:BoginProfile)=>{
+  const startBoginGuide=(start:BoginStart,full:boolean,diff:Guide["difficulty"],chapterTrial=false,profile?:BoginProfile,replayId?:string)=>{
     const moves=boginStart(start);setBoginReview(false);
-    persist({type:"guide",courseId:"bogin",kind:"basic",modelStart:start,chapterTrial,profile,moves,startLength:moves.length,difficulty:diff,target:full?null:5,humanTurns:0,hintText:"",response:"ここから相手の応手を見て、自分で判断しよう。"});
+    persist({type:"guide",courseId:"bogin",kind:"basic",modelStart:start,chapterTrial,replayId,profile,moves,startLength:moves.length,difficulty:diff,target:full?null:5,humanTurns:0,hintText:"",response:"ここから相手の応手を見て、自分で判断しよう。"});
     window.scrollTo(0,0);
   };
   const openReviewNote=()=>{setBoginReview(false);setBoginActive(false);setSession(null);setSection("review");window.scrollTo(0,0);};
-  const exit=()=>{setSession(null);if(session?.type==="guide"&&session.modelStart)setBoginActive(false);window.scrollTo(0,0);};
-  const clear=()=>{persist(null);window.scrollTo(0,0);};
+  const exit=()=>{setSession(null);if(session?.type==="guide"&&session.modelStart)setBoginActive(!!session.replayId);window.scrollTo(0,0);};
+  const clear=()=>{if(session?.type==="guide"&&session.replayId){setBoginActive(true);setBoginReview(false);setSession(null);window.scrollTo(0,0);}else persist(null);};
   const due=dueTasks(p);
   const day=dateKey();
   const today=dailyTasks(day);
@@ -153,18 +173,38 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
   }
   const returnFromReview=()=>{setBoginReview(false);setSession(null);setBoginActive(true);window.scrollTo(0,0);};
   if(session?.type==="guide"&&session.modelStart&&session.complete&&boginReview)return <BoginReview moves={session.moves} startLength={session.startLength} engineSettings={engineSettings}
-    onBack={returnFromReview} onRetry={()=>startBoginGuide(session.modelStart!,session.target===null,session.difficulty,session.chapterTrial,session.profile)} onReviewNote={openReviewNote}
-    onPractice={session.chapterTrial?task=>startQuiz([task],"感想戦からの復習",undefined,true):undefined}
-    onComplete={session.chapterTrial&&qualifiesForPractice(session)?()=>{updateChapter({practice:true,review:true});returnFromReview();}:undefined}/>;
+    replayMode={session.replayId==="free"?"自由再戦":session.replayId?"章の再攻略":undefined}
+    alreadyReviewed={!!session.replayId&&chapter.replay?.id===session.replayId&&chapter.replay.review}
+    onBack={returnFromReview} onRetry={()=>startBoginGuide(session.modelStart!,session.target===null,session.difficulty,session.chapterTrial,session.profile,session.replayId)} onReviewNote={openReviewNote}
+    onPractice={session.chapterTrial&&!session.replayId?task=>startQuiz([task],"感想戦からの復習",undefined,true):undefined}
+    onComplete={session.chapterTrial&&qualifiesForPractice(session)?()=>{
+      if(session.replayId){
+        const current=chapterRef.current.replay;
+        if(current?.id===session.replayId){
+          const next={...current,practice:true,review:true};
+          updateChapter({replay:next,...(!replayComplete(current)&&replayComplete(next)?{replayClears:(chapterRef.current.replayClears??0)+1}:{})});
+        }
+      }else updateChapter({practice:true,review:true});
+      returnFromReview();
+    }:undefined}/>;
   if(session?.type==="guide")return <GuideScreen session={session} engineSettings={engineSettings} onUpdate={persist} onPause={exit} onClear={clear} notice={notice} onReview={session.modelStart?()=>{setBoginReview(true);window.scrollTo(0,0);}:undefined}
       onFinish={(next)=>{
         if(session.complete)return;
-        if(next.humanTurns>=5||next.outcome!=="自分から投了")progress(old=>({...old,guides:{...old.guides,[next.courseId]:(old.guides[next.courseId]??0)+1}}));
+        if(!next.replayId&&(next.humanTurns>=5||next.outcome!=="自分から投了"))progress(old=>({...old,guides:{...old.guides,[next.courseId]:(old.guides[next.courseId]??0)+1}}));
         const finished={...next,complete:true};
-        if(next.modelStart){setLastBogin(finished);try{writeJson(BOGIN_LAST_KEY,finished);}catch{}}
-        if(next.chapterTrial&&qualifiesForPractice(next))updateChapter({practice:true});
+        if(next.modelStart&&!next.replayId){setLastBogin(finished);writeJson(BOGIN_LAST_KEY,finished);}
+        if(next.chapterTrial&&qualifiesForPractice(next)){
+          if(next.replayId){
+            const current=chapterRef.current.replay;
+            if(current?.id===next.replayId)updateChapter({replay:{...current,practice:true}});
+          }else updateChapter({practice:true});
+        }
         persist(finished);
       }}/>;
+  const currentReplayGuide=replayGuide&&replayGuide.replayId===chapter.replay?.id?replayGuide:null;
+  const resumeReplayGuide=currentReplayGuide?()=>{
+    persist(currentReplayGuide);setBoginReview(Boolean(currentReplayGuide.complete));window.scrollTo(0,0);
+  }:undefined;
   const latestBogin=saved?.type==="guide"&&saved.modelStart?saved:lastBogin;
   const resumableBogin=boginLibrary?latestBogin:chapterGuide??latestBogin;
   const resumeBogin=resumableBogin?()=>{persist(resumableBogin);setBoginReview(Boolean(resumableBogin.complete));window.scrollTo(0,0);}:undefined;
@@ -174,7 +214,10 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     onBack={()=>{if(onReturnToStory)onReturnToStory();else setBoginActive(false);window.scrollTo(0,0);}}
     onLibrary={()=>{setBoginLibrary(true);window.scrollTo(0,0);}}
     onReviewNote={openReviewNote} dueReviews={due.filter(task=>task.id.startsWith("bogin:chapter:")).length}
-    onGuide={(start,full,diff,profile)=>startBoginGuide(start,full,diff,true,profile)}
+    onGuide={(start,full,diff,profile,replayId)=>startBoginGuide(start,full,diff,true,profile,replayId)}
+    onFreeResume={freeGuide?()=>{persist(freeGuide);setBoginReview(Boolean(freeGuide.complete));window.scrollTo(0,0);}:undefined}
+    freeResumeLabel={freeGuide?.complete?"自由再戦の感想戦":"自由再戦を再開"}
+    onReplayResume={resumeReplayGuide} replayResumeLabel={currentReplayGuide?.complete?"再攻略の感想戦へ":"再攻略の実戦を再開"}
     onResume={resumeBogin} resumeLabel={resumeLabel}
     onNextChapter={()=>{setBoginActive(false);setOpenCourse("shiken");window.scrollTo(0,0);}}/>;
   return <section className="dojo">
@@ -287,7 +330,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
     if(cur.moves.join(" ")!==key||cur.complete||applied.current===key)return;
     applied.current=key;
     const after=applyMove(state,move);
-    try{capturePersonalReview(after,"black");}catch{}
+    if(!cur.replayId)try{capturePersonalReview(after,"black");}catch{}
     const next={...cur,moves:[...cur.moves,moveToUsi(move)],response:`${source}：${describeMove(state,move)}`,hintText:""};
     if(after.result||(cur.target!==null&&cur.humanTurns>=(cur.target??5)))callbacks.current.onFinish(next);
     else callbacks.current.onUpdate(next);
@@ -300,7 +343,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       return;
     }
     if(pending.current?.key!==key){
-      pending.current={key,promise:requestBestMove(state,{...engineSettings,multiPV:session.difficulty==="easy"?3:1})};
+      pending.current={key,promise:requestBestMove(state,{...engineSettings,multiPV:session.difficulty==="easy"||(session.replayId&&session.profile)?3:1})};
     }
     pending.current.promise.then(result=>{
       if(!live||current.current.moves.join(" ")!==key)return;
@@ -312,7 +355,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       }
       let move=legalAnswer(state,result.bestmove);
       let source=result.source==="usi"?"やねうら王":"練習CPU";
-      if(result.source==="usi"&&session.difficulty==="easy"){
+      if(result.source==="usi"&&(session.difficulty==="easy"||(session.replayId&&session.profile))){
         const profile=session.profile;
         const alternative=profile?chooseBoginReply(state,result,profile):findEasyEngineMove(state,result);
         if(alternative){move=alternative;source=profile?`やねうら王（${boginProfiles[profile]}）`:"やねうら王（稽古候補）";}
@@ -351,8 +394,8 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
     }catch{if(current.current.moves.join(" ")===key)setError("候補を取得できませんでした。玉の安全と相手の利きを確認しよう。");}
     finally{if(alive.current)setHintBusy(false);}
   };
-  if(session.complete)return <section className="dojo dojoComplete"><img src={assets.fuPontaHappy} alt="ポン太"/><h1>{session.outcome==="自分から投了"&&session.humanTurns<5?"実戦稽古を終了":"実戦稽古、達成！"}</h1><p>{course.title}から自分で{session.humanTurns}手考えました。{session.outcome??state.result??"勝敗ではなく、作戦を実戦で試すことが目的です。"}</p><p>駒を取られた場面があれば復習ノートに保存しました。</p>{onReview&&<button className="dojoBtn primary" onClick={onReview}>感想戦へ進む</button>}<button className="dojoBtn" onClick={onClear}>学習道場に戻る</button></section>;
-  return <section className="dojo dojoSession"><div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{course.title}の実戦</strong><span>{session.target===null?`${session.humanTurns}手`:`${session.humanTurns}/5`}</span></div>
+  if(session.complete)return <section className="dojo dojoComplete"><img src={assets.fuPontaHappy} alt="ポン太"/><h1>{session.outcome==="自分から投了"&&session.humanTurns<5?"実戦稽古を終了":"実戦稽古、達成！"}</h1><p>{session.replayId==="free"?"自由再戦 · ":session.replayId?"章の再攻略 · ":""}{course.title}から自分で{session.humanTurns}手考えました。{session.outcome??state.result??"勝敗ではなく、作戦を実戦で試すことが目的です。"}</p><p>{session.replayId?"初回の棋譜・称号・復習ノートは変更しません。":"駒を取られた場面があれば復習ノートに保存しました。"}</p>{onReview&&<button className="dojoBtn primary" onClick={onReview}>感想戦へ進む</button>}<button className="dojoBtn" onClick={onClear}>学習道場に戻る</button></section>;
+  return <section className="dojo dojoSession"><div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{session.replayId==="free"?"自由再戦":session.replayId?"章の再攻略":course.title+"の実戦"}</strong><span>{session.target===null?`${session.humanTurns}手`:`${session.humanTurns}/5`}</span></div>
     {session.target!==null&&<progress max={5} value={session.humanTurns}/>}
     <div className="dojoExercise"><div className="dojoPrompt"><img src={assets.ginShinobiPortrait} alt="師匠"/><div><span className="dojoEyebrow">{session.difficulty==="intro"?"入門稽古":session.difficulty==="easy"?"やさしい稽古":"標準稽古"}</span><h2>{isInCheck(state,state.turn)?"王手に注意":course.objective}</h2></div></div>
       <TrainingBoard key={toSfen(state)} compact state={state} onMove={m=>own(m)} disabled={state.turn!=="black"||Boolean(warnMove)}/>
@@ -361,7 +404,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
         {state.turn==="white"?<button className="dojoBtn" onClick={()=>applyReply(chooseFallbackMove(state,engineSettings),"練習CPU（手動切替）")}>待たずに練習CPUで応手</button>:
           <button className="dojoBtn" disabled={hintBusy} onClick={()=>void hint()}>{hintBusy?"候補を確認中…":"師匠に候補を聞く"}</button>}
         {session.hintText&&<p className="dojoHint">{session.hintText}</p>}
-        {(error||notice)&&<p role="status">{error||notice}</p>}
+        {error&&<p role="status">{error}</p>}
         {session.target===null&&state.turn==="black"&&<div className="dojoSwitch">
           {session.humanTurns>=5&&<button onClick={()=>onFinish({...session,outcome:"途中で稽古を終了しました。"})}>稽古を終える</button>}
           <button onClick={()=>onFinish({...session,outcome:"自分から投了"})}>投了</button>

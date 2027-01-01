@@ -34,7 +34,7 @@ import {
   undoLastMove
 } from "./domain/shogi";
 import { downloadGameFile, importGameFileContent, importSfen } from "./domain/gameFormats";
-import { progressKeys, readJson, recordGameResult } from "./domain/progress";
+import { hasUnsavedProgress, progressKeys, readJson, recordGameResult, subscribeToProgress, retryUnsavedProgress } from "./domain/progress";
 import { handicapOptions, startHandicapGame } from "./domain/handicap";
 import {
   EngineSettings,
@@ -105,6 +105,7 @@ export default function App() {
     loadLocalEngineSettings()
   );
   const [cpuThinking, setCpuThinking] = useState(false);
+  const unsaved = useSyncExternalStore(subscribeToProgress, hasUnsavedProgress);
   const browserEngine = useSyncExternalStore(subscribeBrowserEngine, getBrowserEngineStatus);
   const browserRuntime = !isEngineBridgeAvailable();
   useEffect(() => {
@@ -436,6 +437,7 @@ export default function App() {
 
   return (
     <div className="appShell">
+      {unsaved && <p role="alert" className="panel">一部の進捗を保存できません。この画面で続けられますが、再読み込みや終了で失われます。 <button onClick={retryUnsavedProgress}>保存を再試行</button></p>}
       <input
         ref={gameFileInputRef}
         className="fileInput"
