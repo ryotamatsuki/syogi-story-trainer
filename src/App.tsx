@@ -84,6 +84,8 @@ interface PendingPromotion {
 export default function App() {
   const [view, setView] = useState<View>(() => {const mode=new URLSearchParams(window.location.search).get("mode");return mode==="hasami"?"hasami":mode==="learn"?"dojo":"play";});
   const [mobileMore,setMobileMore]=useState(false);
+  const [hasamiBack,setHasamiBack]=useState<View>("play");
+  const openHasami=()=>{if(view!=="hasami")setHasamiBack(view);setView("hasami");setMobileMore(false);window.scrollTo(0,0);};
   const [state, setState] = useState(() => initialState());
   const [playMode, setPlayMode] = useState<PlayMode>("cpu");
   const [cpuDifficulty, setCpuDifficulty] = useState<CpuDifficulty>("normal");
@@ -457,7 +459,7 @@ export default function App() {
           </div>
         </div>
         <nav className="tabs desktopTabs" aria-label="画面切り替え">
-          <button className={view === "hasami" ? "active" : ""} onClick={() => setView("hasami")}>はさみ将棋</button>
+          <button className={view === "hasami" ? "active" : ""} onClick={openHasami}>はさみ将棋</button>
           <button className={view === "dojo" ? "active" : ""} onClick={() => setView("dojo")}>学習道場</button>
           <button className={view === "dojo-review" ? "active" : ""} onClick={() => setView("dojo-review")}>復習ノート</button>
           <button className={view === "play" ? "active" : ""} onClick={() => setView("play")}>
@@ -494,10 +496,10 @@ export default function App() {
         <button className={view==="hasami"?"active":""} aria-expanded={mobileMore} onClick={()=>setMobileMore(v=>!v)}>その他</button>
       </nav>
       {mobileMore&&<div className="mobileMore" role="group" aria-label="その他の機能">
-        {([["hasami","はさみ将棋"],["story","従来のストーリー"],["lesson","解説教材"],["review","対局レビュー"],["analysis","検討"],["settings","設定"],["assets","アセット"]] as [View,string][]).map(([id,label])=><button key={id} onClick={()=>{setView(id);setMobileMore(false);}}>{label}</button>)}
+        {([["hasami","はさみ将棋"],["story","従来のストーリー"],["lesson","解説教材"],["review","対局レビュー"],["analysis","検討"],["settings","設定"],["assets","アセット"]] as [View,string][]).map(([id,label])=><button key={id} onClick={()=>{if(id==="hasami")openHasami();else{setView(id);setMobileMore(false);}}}>{label}</button>)}
       </div>}
-      {view==="hasami"&&<Suspense fallback={<p role="status">読み込み中…</p>}><HasamiPanel onBack={()=>setView("play")}/></Suspense>}
-      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")} onOpenStory={()=>setView("story")} onHasami={()=>setView("hasami")} openBogin={boginFromStory} onReturnToStory={boginFromStory?()=>{setBoginFromStory(false);setView("story");}:undefined}/></Suspense></main>}
+      {view==="hasami"&&<Suspense fallback={<p role="status">読み込み中…</p>}><HasamiPanel onBack={()=>{setView(hasamiBack);window.scrollTo(0,0);}}/></Suspense>}
+      {(view==="dojo"||view==="dojo-review")&&<main className="dojoMain"><Suspense fallback={<p role="status">学習道場を読み込み中…</p>}><DojoPanel key={view} reviewOnly={view==="dojo-review"} engineSettings={engineSettings} onLegacyLesson={()=>setView("lesson")} onOpenStory={()=>setView("story")} onHasami={openHasami} openBogin={boginFromStory} onReturnToStory={boginFromStory?()=>{setBoginFromStory(false);setView("story");}:undefined}/></Suspense></main>}
 
       {view === "play" && (
         <main className="playLayout">
@@ -618,7 +620,7 @@ export default function App() {
               </Suspense>
             )}
             <button className="dojoEntry" onClick={() => setView("dojo")}>定跡を学ぶ・学習道場へ</button>
-            <button className="dojoBtn" onClick={()=>setView("hasami")}>こども向け・はさみ将棋で遊ぶ</button>
+            <button className="dojoBtn" onClick={openHasami}>こども向け・はさみ将棋で遊ぶ</button>
           </section>
 
           <dialog className="gameDialog" ref={setupDialog} aria-labelledby="new-game-title">

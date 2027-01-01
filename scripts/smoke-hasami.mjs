@@ -23,6 +23,8 @@ try{
  await p.goto(base+"?mode=hasami");
  await p.getByRole("heading",{name:"はさみしょうぎ"}).waitFor();
  assert.equal(await p.locator(".hasamiSquare").count(),25);
+ assert.equal(await p.locator(".hasamiStatus").innerText(),"歩（ふ）の ばん！");
+ await p.screenshot({path:out+"/hasami-mini-390.png"});
  assert(!requests.some(u=>u.includes("/yaneuraou/")), "hasami must not load shogi engine");
  const old={"syogi-story-trainer.bogin-chapter-v1":"{\"test\":1}","syogi-story-trainer.bogin-study-v1":"{\"test\":2}","syogi-story-trainer.bogin-last-game-v1":"{\"test\":3}"};
  await p.evaluate(data=>{for(const [k,v] of Object.entries(data))localStorage.setItem(k,v);},old);
@@ -61,6 +63,8 @@ try{
  await click("← もどる");await p.getByRole("heading",{name:"通常対局"}).waitFor();
  await click("その他");await p.getByRole("group",{name:"その他の機能"}).getByRole("button",{name:"はさみ将棋",exact:true}).click();
  await p.getByRole("heading",{name:"はさみしょうぎ"}).waitFor();
+ await click("学習道場");await p.getByRole("button",{name:"こども向け・はさみ将棋で遊ぶ",exact:true}).click();
+ await click("← もどる");await p.getByRole("heading",{name:"学習道場",exact:true}).waitFor();
  assert.deepEqual(errors,[]);
  console.log("PASS tutorial, mini CPU, save/reload, undo, standard local multiplayer, five widths, complete game, restart, old record integrity, entry");
 }finally{await context.tracing.stop({path:out+"/hasami-trace.zip"});await browser.close();}

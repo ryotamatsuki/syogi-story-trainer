@@ -27,7 +27,7 @@ export function HasamiPanel({onBack}:{onBack:()=>void}){
   const timer=setTimeout(()=>{
    const m=chooseHasamiMove(game,save.difficulty);
    if(m){setSelected(null);setMessage("");persist({...save,moves:[...save.moves,m]});}
-  },450);
+  },game.removed.length?900:450);
   return()=>clearTimeout(timer);
  },[cpu,game,save,setup]);
  function square(index:number){
@@ -44,12 +44,12 @@ export function HasamiPanel({onBack}:{onBack:()=>void}){
  }
  function begin(){persist({...settings,moves:[]});setSetup(false);setTutorial(false);setSelected(null);setMessage("");}
  const result=s.reason==="draw"?"ひきわけ！":s.winner===1?"歩（ふ）の かち！":s.winner===2?"と の かち！":"";
- const pending=!tutorial&&s.lead&&Math.abs(s.captured[0]-s.captured[1])>=s.lead&&!s.reason;
+ const pending=!tutorial&&s.lead>0&&Math.abs(s.captured[0]-s.captured[1])>=s.lead&&!s.reason;
  return <main className="hasamiMain">
   <header className="hasamiHeader"><button className="dojoBtn" onClick={onBack}>← もどる</button><h1>はさみしょうぎ</h1><button className="dojoBtn" onClick={()=>{setSettings(save);setSetup(true);}}>あたらしく</button></header>
   <section className="hasamiCard hasamiIntro">
    <img src={assets.fuPontaHappy} alt=""/>
-   <div><strong>{tutorial?"はさんで とってみよう！":save.variant==="mini"?"ミニ・はさみしょうぎ":"9×9 はさみしょうぎ"}</strong><p>{tutorial?"下の歩を 右のと のとなりへ うごかそう。":save.variant==="mini"?"2まい とったら かち！": "5まい とるか、取り返されずに3まい差で かち！"}</p></div>
+   <div><strong>{tutorial?"はさんで とってみよう！":save.variant==="mini"?"ミニ 5×5":"9×9 はさみしょうぎ"}</strong><p>{tutorial?"下の歩を「と」の右となりへ うごかそう。":save.variant==="mini"?"2まい とったら かち！": "5まい とるか、取り返されずに3まい差で かち！"}</p></div>
    <button className="dojoBtn" onClick={()=>{setTutorial(!tutorial);setTutorialState(practiceHasami());setSelected(null);setMessage("");}}>{tutorial?"たいきょくへ":"まず れんしゅう"}</button>
   </section>
   <div className="hasamiLayout">

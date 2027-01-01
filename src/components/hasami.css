@@ -3,9 +3,9 @@
 .hasamiHeader h1{font-size:clamp(1.25rem,5vw,1.8rem);margin:0;line-height:1.2;text-align:center}
 .hasamiHeader button{padding:8px;font-size:.82rem;flex-shrink:0}
 .hasamiCard{background:#fffdf5;border:1px solid #b7c9b6;border-radius:16px;padding:12px}
-.hasamiIntro{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.hasamiIntro img{width:60px;height:60px;object-fit:contain;flex-shrink:0}
-.hasamiIntro div{flex:1;min-width:0}.hasamiIntro strong{font-size:1.05rem}.hasamiIntro p{font-size:.85rem;line-height:1.4;margin:3px 0}
+.hasamiIntro{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px}
+.hasamiIntro img{width:48px;height:48px;object-fit:contain;flex-shrink:0}
+.hasamiIntro div{flex:1;min-width:0}.hasamiIntro strong{font-size:1rem}.hasamiIntro p{font-size:.85rem;line-height:1.4;margin:3px 0}
 .hasamiIntro button{font-size:.78rem;padding:7px;flex-shrink:0}
 .hasamiLayout{display:grid;gap:12px;min-width:0}.hasamiGame{min-width:0;display:grid;gap:8px}
 .hasamiScore{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hasamiScore>div{display:flex;align-items:center;justify-content:center;gap:10px;background:#f9f8ee;border:2px solid transparent;border-radius:12px;padding:7px}
@@ -16,7 +16,7 @@
 .hasamiSquare{appearance:none;display:grid;place-items:center;width:100%;min-width:0;min-height:0;padding:1px;border:0;border-radius:0;background:#e9be7e;position:relative;aspect-ratio:1;color:#482a1a}
 .hasamiSquare:nth-child(even){background:#f1cc94}.hasamiSquare.target{background:#dae99e;box-shadow:inset 0 0 0 2px #638e38}.hasamiSquare.selected{box-shadow:inset 0 0 0 3px #167962;background:#b9e0b6}.hasamiSquare.last{box-shadow:inset 0 0 0 2px #df9b25}.hasamiSquare.taken{background:#f9dc93}
 .hasamiToken{display:grid;place-items:center;clip-path:polygon(50% 0,94% 16%,100% 100%,0% 100%,6% 16%);width:84%;height:86%;font-weight:900;font-size:clamp(1rem,5vw,2.15rem);line-height:1;background:#fff0bc;color:#55311b;text-shadow:0 1px #fff;box-shadow:inset 0 -3px #0001}
-.hasamiToken.two{background:#684b39;color:#fff6d6;text-shadow:none;transform:rotate(180deg)}.hasamiScore .hasamiToken.two{transform:none}
+.hasamiToken.two{background:#684b39;color:#fff6d6;text-shadow:none;clip-path:polygon(0 0,100% 0,94% 84%,50% 100%,6% 84%)}.hasamiScore .hasamiToken.two{clip-path:polygon(50% 0,94% 16%,100% 100%,0% 100%,6% 16%)}
 .hasamiDot{width:24%;aspect-ratio:1;border-radius:50%;background:#467f47}.hasamiSpark{font-size:1.25rem;color:#a96f16;animation:hasamiPop .35s ease-out}@keyframes hasamiPop{from{transform:scale(.4)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.hasamiSpark{animation:none}}
 .hasamiMessage{min-height:1.5em;text-align:center;font-weight:bold;margin:0;font-size:.95rem}.hasamiActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hasamiPrimary{background:#28795e;color:white;border:0;border-radius:12px;font-size:1.15rem;font-weight:800;padding:12px;min-height:48px;width:100%}
