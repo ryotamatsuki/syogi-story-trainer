@@ -6,6 +6,9 @@ import { loadDojo, saveDojo, recordAnswer, replayUsi, modelTasks, dueTasks, task
 import { Move, moveToUsi, parseUsiMove, describeMove } from "../domain/shogi";
 import { readJson, writeJson } from "../domain/progress";
 import { TrainingBoard } from "./TrainingBoard";
+import { BoginRouteMap, BoginMapOverview, BoginDrillLinks, BoginForkCompare, RouteCoverage } from "./BoginMap";
+import { ChapterProgress } from "../domain/boginChapter";
+import { MapPosition, nearestFork, mapForks } from "../domain/boginMap";
 
 type Mode="overview"|"watch"|"guided"|"recall"|"branches"|"practice";
 type Study={mode:Mode;line:BoginLineId;cursor:number;hint:number;wrong:boolean;done?:boolean};
@@ -20,11 +23,15 @@ function loadStudy():Study{
 }
 const stages=[["全体像","overview"],["見本","watch"],["一緒に指す","guided"],["自力","recall"],["変化","branches"],["実戦","practice"]] as const;
 const modeLabel={overview:"棒銀の全体像",watch:"お手本を見る",guided:"師匠と一緒に指す",recall:"自力で再現する",branches:"相手の変化に対応",practice:"実戦へ"};
-export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
+export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel,chapter,onDrill,onMapGuide,onMapResume,mapResumeLabel,entryPosition,onEntryConsumed}:{
   onBack:()=>void;onGuide:(start:BoginStart,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;onReview:()=>void;onResume?:()=>void;resumeLabel?:string;
+  chapter:ChapterProgress;onDrill:(id:string)=>void;onMapGuide:(position:MapPosition,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;
+  onMapResume?:()=>void;mapResumeLabel?:string;entryPosition?:MapPosition;onEntryConsumed:()=>void;
 }){
   const breakthroughEffect = useMoveEffect(500);
   const [s,setS]=useState(loadStudy);
+  const [forkFocus,setForkFocus]=useState<string>();
+  const [mapDifficulty,setMapDifficulty]=useState<"intro"|"easy"|"normal">("intro");
   const [p,setP]=useState(()=>{const old=readJson<Progress>(PROGRESS,initialProgress);return old&&Array.isArray(old.branches)?old:initialProgress;});
   const [success, setSuccess] = useState("");
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1000);
@@ -49,11 +56,14 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
     const v={...current.current,cursor:n,hint:0,wrong:false};
     if(n===len)complete(v);else save(v);
   };
-  function enter(mode:Mode,id:BoginLineId="breakthrough"){
-    setPlaying(false);setPeek(null);setFeedback("");setSuccess("");
-    save({mode,line:id,cursor:mode==="guided"||mode==="recall"?boginLine(id).fork:mode==="watch"&&id!=="breakthrough"?boginLine(id).fork-1:0,hint:0,wrong:false});
+  function enter(mode:Mode,id:BoginLineId="breakthrough",position?:number){
+    setPlaying(false);setPeek(null);setFeedback("");setSuccess("");setForkFocus(undefined);
+    const cursor=position??(mode==="guided"||mode==="recall"?boginLine(id).fork:mode==="watch"&&id!=="breakthrough"?Math.max(0,boginLine(id).fork-1):0);
+    save({mode,line:id,cursor,hint:0,wrong:false,done:mode==="watch"&&cursor===boginLine(id).plies.length?true:undefined});
     window.scrollTo(0,0);
   }
+  const watchFrom=(id:BoginLineId,cursor:number)=>enter("watch",id,cursor);
+  useEffect(()=>{if(entryPosition){watchFrom(entryPosition.line,entryPosition.cursor);onEntryConsumed();}},[entryPosition]);
   useEffect(()=>{
     if(s.done||peek!==null)return;
     if(s.mode==="watch"&&playing&&s.cursor<len){const id=setTimeout(()=>advance(s.cursor+1),speed);return()=>clearTimeout(id);}
@@ -75,7 +85,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
     setFeedback("");advance(cur.cursor+1);
   };
   const seek=(n:number)=>{
-    const clamped=Math.max(0,Math.min(len,n));setPlaying(false);
+    const clamped=Math.max(0,Math.min(len,n));setPlaying(false);setForkFocus(undefined);
     if(s.mode==="watch"){setFeedback("");save({...s,cursor:clamped,done:clamped===len});if(clamped===len&&s.line==="breakthrough")progress({...p,watched:true});}
     else setPeek(clamped===s.cursor?null:clamped);
   };
@@ -86,14 +96,20 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
   const due=dueTasks(recall).filter(t=>t.id.startsWith("bogin:model:")).length;
   const lessonsDone=[true,p.watched,p.guided,p.recall,boginLines.filter(l=>l.id!=="breakthrough").every(l=>p.branches.includes(l.id)),(recall.guides.bogin??0)>0];
   const navIndex=stages.findIndex(x=>x[1]===s.mode);
+  const closeFork=s.mode==="watch"?(mapForks.find(n=>n.id===forkFocus&&n.routes.includes(s.line))??nearestFork(s.line,display)):undefined;
   const nextMode=s.mode==="watch"?"guided":s.mode==="guided"?"recall":s.mode==="recall"?"branches":"practice";
   return <section className={`dojo boginStudy ${breakthroughEffect.active ? "boginCelebration" : ""} ${["watch","guided","recall"].includes(s.mode)?"boginPlaying":""}`}>
     <header className="boginTop"><button className="dojoBtn" onClick={onBack}>← 道場</button><div><small>第一章　棒銀の里</small><strong>銀と飛車で攻める</strong></div><button className="dojoBtn" onClick={()=>enter("overview")}>全体像</button></header>
     {s.mode!=="overview"&&<nav className="boginStages" aria-label="棒銀の学習段階">{stages.map(([label,mode],i)=><button key={mode} aria-current={navIndex===i?"step":undefined} onClick={()=>{if(s.mode!==mode)enter(mode);}}><span>{lessonsDone[i]?"✓":i+1}</span>{label}</button>)}</nav>}
-    {onResume&&["overview","branches","practice"].includes(s.mode)&&<button className="dojoBtn primary" onClick={onResume}>{resumeLabel}</button>}
+    {onMapResume&&["overview","branches","practice"].includes(s.mode)&&<button className="dojoBtn primary" onClick={onMapResume}>{mapResumeLabel}</button>}
+    {onResume&&["overview","branches","practice"].includes(s.mode)&&<button className="dojoBtn" onClick={onResume}>{resumeLabel}</button>}
     {storageError&&<p role="alert" className="dojoMuted">端末に保存できません。画面を開いている間は続けられます。</p>}
     {s.mode==="overview"?<>
       <div className="boginHero dojoCard"><div><span className="dojoEyebrow">相掛かり棒銀・入門</span><h1>棒銀で敵陣を突破せよ</h1><p>飛車だけでなく銀を前へ送り、2筋に攻めを集中する。相手の守りと反撃も見ながら攻めよう。</p></div><img src={assets.ginShinobiPortrait} alt="師匠しのび丸"/></div>
+      <div className="boginMapHeroActions">
+        <button className="dojoBtn primary" onClick={()=>watchFrom("breakthrough",0)}>初手からお手本を見る</button>
+      </div>
+      <BoginMapOverview onWatch={watchFrom} onMap={()=>enter("branches")}/>
       <div className="dojoCard boginTimeline" role="region" aria-label="入門の3題">
         {beginnerBoginTopics.map(({id,label})=>(
           <button className="dojoBtn" key={id} onClick={()=>enter("recall",id)}>
@@ -104,15 +120,15 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
       <details className="dojoCard boginMore">
         <summary>もっと練習する</summary>
         <div className="boginTimeline">
-          <button className="dojoBtn" onClick={()=>enter("watch")}>初手からお手本を見る</button>
           <button className="dojoBtn" onClick={()=>enter("branches")}>追加の変化を指す</button>
           <button className="dojoBtn" onClick={()=>enter("practice")}>道場主との実戦稽古</button>
           <button className="dojoBtn" onClick={onReview}>復習ノートへ</button>
         </div>
       </details>
+      <div className="dojoCard"><BoginDrillLinks chapter={chapter} onDrill={onDrill}/></div>
     </>:s.mode==="branches"?<>
-      <div className="dojoCard"><h1>相手の変化で作戦を変える</h1><p>同じ準備をしても相手の受け方が違えば、攻める条件は変わる。角交換、飛車の遮断、反撃などを実際に指して比較する。</p></div>
-      <div className="boginBranchTree"><div className="dojoCard"><strong>共通：飛車先を伸ばし、右銀を進出</strong><small>相手の駒の利きと次の狙いに注目しよう。</small></div>{boginLines.map(l=><div className="dojoCard boginBranch" key={l.id}><span className="dojoEyebrow">{l.id==="breakthrough"?"本筋":l.fork+"手目で分岐"}</span><h2>{l.title}</h2>{(["bishop","counter","block"] as BoginLineId[]).includes(l.id)&&<p className="boginFork">本筋：△{describeMove(replayUsi(boginMoves(l.id,l.fork-1)),parseUsiMove(boginLine("breakthrough").plies[l.fork-1].usi))} ／ 変化：△{describeMove(replayUsi(boginMoves(l.id,l.fork-1)),parseUsiMove(l.plies[l.fork-1].usi))}</p>}<p>{l.summary}</p><div className="dojoSwitch"><button onClick={()=>enter("watch",l.id)}>手順を見る</button>{l.id!=="breakthrough"&&<button onClick={()=>enter("recall",l.id)}>{p.branches.includes(l.id)?"もう一度":"分岐を指す"}</button>}</div></div>)}</div>
+      <div className="dojoCard"><h1>相手の変化で作戦を変える</h1><p>共通の駒組みから、相手の応手が変わる局面をたどろう。</p></div>
+      <BoginRouteMap progress={recall} chapter={chapter} onWatch={watchFrom} onPractice={id=>enter("recall",id)} onDrill={onDrill} completed={p.branches}/>
       <button className="dojoBtn primary" onClick={()=>enter("practice")}>実戦へ進む</button>
     </>:s.mode==="practice"?<>
       <div className="dojoCard"><h1>道場主に挑戦</h1><p>見本から離れて、自分で相手の応手を判断する。勝敗より攻めと受けの判断を振り返ろう。</p><h2>開始局面</h2><div className="boginOptions">{BOGIN_STARTS.map(x=><button key={x.id} aria-pressed={start===x.id} className="dojoBtn" onClick={()=>setStart(x.id)}>{x.label}</button>)}</div><TrainingBoard state={replayUsi(boginMoves(BOGIN_STARTS.find(x=>x.id===start)!.line,BOGIN_STARTS.find(x=>x.id===start)!.cursor))} disabled onMove={()=>{}}/><h2>難易度</h2><div className="dojoSwitch">{(["intro","easy","normal"] as const).map((d,i)=><button key={d} className={d===difficulty?"active":""} onClick={()=>setDifficulty(d)}>{["入門","やさしい","標準"][i]}</button>)}</div><p className="dojoMuted">入門は練習CPU。やさしい・標準はやねうら王、利用できなければ練習CPU。</p><button className="dojoBtn primary" onClick={()=>onGuide(start,false,difficulty)}>5手の実戦稽古を始める</button><button className="dojoBtn" onClick={()=>onGuide(start,true,difficulty)}>終局まで指導対局</button></div>
@@ -130,10 +146,22 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
           {practice&&peek===null&&!s.done&&s.cursor%2===0&&<div className="boginPractice"><button className="dojoBtn" disabled={s.hint>=3} onClick={()=>save({...s,hint:s.hint+1})}>ヒント {s.hint}/3</button>{s.mode==="guided"&&guide&&<p>見本：{describeMove(state,guide)}（矢印の手）</p>}{s.hint>0&&task&&<p className="dojoHint">{taskHint(task,s.hint)}</p>}{feedback&&<p role="alert" className="dojoFeedback tryAgain">{feedback}</p>}</div>}
         </div>
         <div className="boginNotes">
+          {closeFork&&<BoginForkCompare fork={closeFork} line={s.line} display={display} onWatch={(id,cursor)=>{watchFrom(id,cursor);setForkFocus(closeFork.id);}}/>}
+          {s.mode==="watch"&&<details className="dojoCard"><summary>このルートの分岐点</summary><div className="boginDrillList">{mapForks.filter(n=>n.routes.includes(s.line)).map(n=><button key={n.id} className="dojoBtn" onClick={()=>watchFrom(s.line,n.depth)}>{n.depth+1}手目の分岐 · {n.children.length}通り</button>)}</div></details>}
           {previous&&<div className="dojoCard"><h2>この一手の意味</h2><p>{previous.note}</p></div>}
           {s.done&&<div className="dojoCard"><h2>{line.id==="breakthrough"?"見本のゴールへ到達":"変化を確認できた"}</h2><p>{line.takeaway}</p><button className="dojoBtn primary" onClick={()=>enter(line.id==="breakthrough"?nextMode:"branches")}>{line.id==="breakthrough"?modeLabel[nextMode]:"他の変化を見る"}</button></div>}
           <details className="dojoCard boginNotation"><summary>棋譜と作戦地図</summary><p className="dojoMuted">{practice?"学習済みの手だけ確認できます。":"指し手をタップして、その局面へ。"}</p><div className="boginMoves">{line.plies.slice(0,practice?s.cursor:len).map((m,i)=><button key={i} className={display===i+1?"current":""} onClick={()=>seek(i+1)}>{i+1} {i%2?"△":"▲"}{describeMove(replayUsi(boginMoves(s.line,i)),parseUsiMove(m.usi))}</button>)}</div></details>
           {s.line==="breakthrough"&&s.mode==="watch"&&<div className="boginMilestones">{boginMilestones.map(m=><button key={m.title} className="dojoBtn" onClick={()=>seek(m.cursor)}>{m.title}へ</button>)}</div>}
+          {(s.mode==="watch"||s.done)&&<div className="dojoCard boginMapActions">
+            <h2>この局面から実戦</h2>
+            <p>先手番の局面から開始。初回の称号・対局記録は変わりません。{onMapResume&&" 新しい実戦を始めると前回のマップ実戦を置き換えます。"}</p>
+            <label>難易度 <select aria-label="マップ実戦の難易度" value={mapDifficulty} onChange={e=>setMapDifficulty(e.target.value as typeof mapDifficulty)}><option value="intro">入門</option><option value="easy">やさしい</option><option value="normal">標準</option></select></label>
+            <button className="dojoBtn primary" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},false,mapDifficulty)}>この局面から5手稽古</button>
+            <button className="dojoBtn" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},true,mapDifficulty)}>この局面から終局まで</button>
+            {display%2!==0&&<small>先手番になるまで一手進めるか戻ってください。</small>}
+            {onMapResume&&<button className="dojoBtn" onClick={onMapResume}>{mapResumeLabel}</button>}
+          </div>}
+          <div className="dojoCard"><RouteCoverage id={s.line} progress={recall}/><BoginDrillLinks chapter={chapter} onDrill={onDrill} line={s.line}/></div>
           <button className="dojoBtn" onClick={()=>enter("branches")}>本筋・変化を比べる</button>
         </div>
       </div>

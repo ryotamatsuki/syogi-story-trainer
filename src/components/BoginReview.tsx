@@ -70,7 +70,7 @@ export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onR
           {onPractice&&practice&&<button className="dojoBtn" onClick={()=>onPractice(practice)}>関連稽古「{practice.title}」</button>}
         </div></div></div>
     </>:<p>まだ稽古で指した手がありません。</p>}
-    {onComplete&&<>{!tried&&<p className="dojoMuted">感想戦を終えるには、上の盤で実戦と別の合法手を1回試してください。</p>}<button className="dojoBtn primary" disabled={!tried} onClick={onComplete}>感想戦を終えて章へ</button></>}
+    {onComplete&&<>{!tried&&<p className="dojoMuted">感想戦を終えるには、上の盤で実戦と別の合法手を1回試してください。</p>}<button className="dojoBtn primary" disabled={!tried} onClick={onComplete}>{replayMode==="定跡マップ実戦"?"感想戦を終えて定跡へ":"感想戦を終えて章へ"}</button></>}
     <div className="dojoSwitch"><button onClick={onRetry}>同じ局面から再挑戦</button><button onClick={onReviewNote}>復習ノートへ</button></div>
   </section>;
 }

@@ -8,6 +8,7 @@ export async function loadDomain() {
     stdin:{contents:`
       export * from "./src/domain/boginChapter";
       export * from "./src/domain/bogin";
+      export * from "./src/domain/boginMap";
       export * from "./src/domain/dojo";
       export * from "./src/domain/shogi";
       export * from "./src/engine/boginOpponent";
