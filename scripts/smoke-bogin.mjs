@@ -44,7 +44,7 @@ try{
  for(const [width,height] of [[320,568],[390,844],[430,932]]) {
   await p.setViewportSize({width,height});
   assert.equal(await starter.getByRole("button").count(),3);
-  assert.equal(await p.getByRole("button",{name:"初手からお手本を見る"}).isVisible(),false);
+  assert.equal(await p.getByRole("button",{name:"初手からお手本を見る"}).isVisible(),true);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
  for(const topic of d.beginnerBoginTopics){

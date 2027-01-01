@@ -30,6 +30,8 @@ jobs:
           node scripts/test-dojo-domain.mjs
           node scripts/test-bogin-domain.mjs
           node scripts/test-bogin-chapter.mjs
+          node scripts/test-bogin-map.mjs
+          python scripts/audit-bogin-independent.py .tmp/bogin-map-audit.json
           python scripts/audit-bogin-independent.py
           node scripts/audit-bogin-bank.mjs
           python scripts/audit-bogin-independent.py .tmp/bogin-bank-audit.json

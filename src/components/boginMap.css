@@ -1,0 +1,46 @@
+/* Mobile-first, common move segments appear once. Depth is conveyed by rail
+   and labels, not by a fixed-width tree which would clip a phone board. */
+.boginMapEntry {display:grid;gap:8px;margin:12px 0}
+.boginMapEntry .dojoBtn{min-height:48px;width:100%}
+.boginMapEntry small,.boginMapIntro small,.boginMapSegment small,.boginMapEndpoint small,.boginDrillList small,.boginCompare small{display:block;color:#536859;font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.boginMapHeroActions{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.boginMapRoot,.boginMapChildren{list-style:none;padding:0;margin:0;min-width:0}
+.boginMapChildren{margin-left:6px;padding-left:7px;border-left:2px solid #8ead9b}
+.boginMapNode{min-width:0;margin:8px 0}
+.boginMapSegment{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:8px;border-radius:10px;background:#e4eee3;border:1px solid #a8c0ad;min-width:0}
+.boginMapSegment>div{min-width:0;overflow-wrap:anywhere}
+.boginMapSegment .dojoBtn{flex-shrink:0;min-height:44px;padding:8px;font-size:.79rem}
+.boginMapEndpoint.dojoCard{margin:6px 0;padding:10px;min-width:0;background:#fcfaf2}
+.boginMapEndpoint h2,.boginMapIntro h2,.boginLinkedDrills h2,.boginCompare h2{font-size:1.05rem;margin:4px 0 6px;line-height:1.35;overflow-wrap:anywhere}
+.boginMapEndpoint p,.boginMapIntro p,.boginLinkedDrills p,.boginCompare p{font-size:.85rem;line-height:1.45;margin:5px 0}
+.boginMapForkLabel{font-size:.78rem;color:#345b49;font-weight:700;margin:6px 0}
+.boginCoverage{display:grid;gap:4px;font-size:.78rem;margin:7px 0}
+.boginCoverage progress{width:100%;accent-color:#427b65;height:9px}
+.boginDrillList{display:grid;gap:5px}
+.boginDrillList button,.boginCompareGrid button{text-align:left;min-height:48px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.boginDrillList button span,.boginCompareGrid button strong,.boginCompareGrid button span{display:block}
+.boginCompareGrid{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.boginCompareGrid button[aria-pressed=true]{border:2px solid #427b65;background:#e5efe4}
+.boginCompareHeader{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.boginCompareHeader>.dojoBtn{font-size:.8rem;min-height:44px;flex-shrink:0}
+.boginMapActions{display:grid;gap:8px}
+.boginMapActions .dojoBtn{min-height:44px}
+.boginMapPanel{min-width:0}
+.boginMapEndpoint>.dojoBtn{width:100%;min-height:44px;margin:4px 0}
+@media(min-width:720px){
+  .boginMapHeroActions,.boginMapActions,.boginCompareGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .boginMapChildren{margin-left:14px;padding-left:14px}
+  .boginDrillList{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.boginMapOverview{display:grid;gap:8px}
+.boginMapOverview h2{font-size:1.05rem;margin:0}
+.boginMapOverview .dojoBtn{min-height:44px;white-space:normal}
+.boginMapOverviewBranches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:2px solid #8ead9b;padding-top:10px}
+.boginMapOverviewBranches small{display:block;font-size:.76rem;line-height:1.35}
+.boginMapActions h2,.boginMapActions p,.boginMapActions label,.boginMapActions small{grid-column:1/-1}
+
+.boginMapIndex{border:1px solid #a8c0ad;border-radius:10px;padding:8px;margin:8px 0}
+.boginMapIndex summary{cursor:pointer;min-height:36px;display:list-item;font-size:.9rem;font-weight:700}
+.boginMapIndex>div{margin:8px 0}
+.boginMapIndex strong{font-size:.85rem;display:block;margin:4px 0}
