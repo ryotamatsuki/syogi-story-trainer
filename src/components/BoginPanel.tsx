@@ -20,8 +20,8 @@ function loadStudy():Study{
 }
 const stages=[["全体像","overview"],["見本","watch"],["一緒に指す","guided"],["自力","recall"],["変化","branches"],["実戦","practice"]] as const;
 const modeLabel={overview:"棒銀の全体像",watch:"お手本を見る",guided:"師匠と一緒に指す",recall:"自力で再現する",branches:"相手の変化に対応",practice:"実戦へ"};
-export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
-  onBack:()=>void;onGuide:(start:BoginStart,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;onReview:()=>void;onResume?:()=>void;resumeLabel?:string;
+export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel,reducedMotion=false}:{
+  onBack:()=>void;onGuide:(start:BoginStart,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;onReview:()=>void;onResume?:()=>void;resumeLabel?:string;reducedMotion?:boolean;
 }){
   const breakthroughEffect = useMoveEffect(500);
   const [s,setS]=useState(loadStudy);
@@ -70,7 +70,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
     const ok=moveToUsi(m)===next.usi;
     try{saveDojo(recordAnswer(loadDojo(),task.id,ok,cur.mode==="guided"||cur.hint>0||cur.wrong));}catch{setStorageError(true);}
     if(!ok){setFeedback("合法手です。この見本では別の狙いを練習します。ヒントを確認してもう一度。");save({...cur,wrong:true});return;}
-    if (cur.line === "breakthrough" && next.usi === "2h2c+") breakthroughEffect.play();
+    if (!reducedMotion && cur.line === "breakthrough" && next.usi === "2h2c+") breakthroughEffect.play();
     setSuccess(next.note.startsWith("見送り成功") ? next.note : "");
     setFeedback("");advance(cur.cursor+1);
   };
@@ -123,7 +123,7 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel}:{
         <div className="boginBoardArea">
           <div className="boginCoach" role="status"><img src={assets.ginShinobiPortrait} alt=""/><div><strong>{peek!==null?"棋譜を見直し中":s.done?"手順を完了！":practice&&s.cursor%2===1?"後手の応手":practice?"先手の番":display===0?"初期局面":describeMove(replayUsi(boginMoves(s.line,display-1)),parseUsiMove(previous!.usi))}</strong><p>{success&&peek===null?success:s.done&&peek===null?line.takeaway:practice&&peek===null&&s.cursor%2===0?next?.goal:previous?.note??"飛車と銀が協力する流れを見てみよう。"}</p></div></div>
           {breakthroughEffect.active && <span className="moveCelebrationLabel" role="status">棒銀で突破</span>}
-          <TrainingBoard state={state} animateMove disabled={!practice||peek!==null||s.done||s.cursor%2===1} onMove={answer} guideMove={guide??(s.mode==="watch"&&previous?parseUsiMove(previous.usi):undefined)} focusSquares={s.mode==="watch"&&display>=13&&display<=21&&line.id==="breakthrough"?[{x:7,y:display>=19?2:3}]:[]}/>
+          <TrainingBoard state={state} animateMove={!reducedMotion} disabled={!practice||peek!==null||s.done||s.cursor%2===1} onMove={answer} guideMove={guide??(s.mode==="watch"&&previous?parseUsiMove(previous.usi):undefined)} focusSquares={s.mode==="watch"&&display>=13&&display<=21&&line.id==="breakthrough"?[{x:7,y:display>=19?2:3}]:[]}/>
           {s.mode==="watch"?<div className="boginTransport" role="group" aria-label="棋譜再生"><button onClick={()=>seek(0)} aria-label="最初へ">|◀</button><button onClick={()=>seek(display-1)} disabled={display===0} aria-label="一手戻る">◀</button><button className="play" onClick={()=>{if(s.done)save({...s,cursor:0,done:false});setPlaying(!playing);}} aria-label={playing?"一時停止":"自動再生"}>{playing?"Ⅱ":"▶"}</button><button onClick={()=>seek(display+1)} disabled={display===len} aria-label="一手進む">▶</button><button onClick={()=>seek(len)} aria-label="最後へ">▶|</button></div>:
           <div className="boginTransport practiceControls"><button onClick={()=>seek(display-1)} disabled={display===0}>一手戻る</button><button onClick={()=>setPeek(null)} disabled={peek===null}>稽古に戻る</button><button onClick={()=>seek(Math.min(s.cursor,display+1))} disabled={display>=s.cursor}>一手進む</button></div>}
           {s.mode==="watch"&&<div className="boginScrub"><input type="range" aria-label="棋譜位置" min={0} max={len} value={display} onChange={e=>seek(Number(e.target.value))}/><button className="dojoBtn" onClick={()=>setSpeed(speed===1000?1800:1000)}>{speed===1000?"標準速度":"ゆっくり"}</button></div>}

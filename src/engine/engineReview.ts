@@ -1,3 +1,4 @@
+import { comparisonScores } from "../domain/boginCoach";
 import { CandidateMove, GameReview, MoveReview, buildReview } from "../domain/review";
 import { MoveRecord, initialState, moveToUsi, previewMove } from "../domain/shogi";
 import {
@@ -16,10 +17,10 @@ export async function buildEngineReview(
   const base = buildReview(history, start);
   if (history.length === 0) return base;
 
-  const scores = [...base.scores];
+  // Keep the chart on a single local scale and the engine comparisons in the table.
   const moves: MoveReview[] = [...base.moves];
   let cursor = start;
-  const total = history.length + 1;
+  const total = history.length;
 
   for (let index = 0; index < history.length; index += 1) {
     if (shouldCancel?.()) {
@@ -34,41 +35,23 @@ export async function buildEngineReview(
       Math.max(3, settings.multiPV),
       start.initialSfen
     );
-    const candidates = engineLinesToCandidates(cursor, result).map((candidate) => ({
-      label: candidate.label,
-      usi: candidate.usi,
-      score: candidate.scoreForMover ?? 0
-    }));
-
-    if (candidates.length > 0) {
-      scores[index] = engineLinesToCandidates(cursor, result)[0].scoreBlack ?? scores[index];
+    const pair = comparisonScores(result,record.usi);
+    const candidates = engineLinesToCandidates(cursor, result).filter(c=>
+      pair && c.depth===pair.depth && Number.isFinite(c.scoreForMover) && c.mate===undefined &&
+      ![...(result.info??[])].reverse().find(l=>(l.multipv??1)===c.multipv && l.pv?.length)?.bound
+    ).map(c=>({label:c.label,usi:c.usi,score:c.scoreForMover!,rank:c.multipv}));
+    if (pair && candidates[0]?.usi===result.bestmove && candidates.some(c=>c.usi===record.usi)) {
       moves[index] = overlayEngineMoveReview(moves[index], record, candidates);
+    } else {
+      moves[index] = {...moves[index], tags:["engine-unavailable"], candidates:[],bestMove:undefined,
+        childLabel:"判断保留",parentLabel:"比較値なし",childComment:"本譜で相手の応手を見直そう。",
+        parentComment:"同じ深さの確定した比較値がありません。"};
     }
-
     cursor = previewMove(cursor, record.move, record.color);
     onProgress?.(index + 1, total);
   }
 
-  try {
-    if (shouldCancel?.()) {
-      throw new Error("解析をキャンセルしました。");
-    }
-    const finalResult = await requestEngineAnalysis(
-      history.map((record) => record.usi),
-      settings,
-      Math.max(250, Math.min(settings.moveTimeMs, 700)),
-      Math.max(3, settings.multiPV),
-      start.initialSfen
-    );
-    const finalCandidates = engineLinesToCandidates(cursor, finalResult);
-    if (finalCandidates[0]?.scoreBlack !== undefined) {
-      scores[history.length] = finalCandidates[0].scoreBlack;
-    }
-    onProgress?.(total, total);
-  } catch {
-    onProgress?.(history.length, total);
-  }
-
+  if (shouldCancel?.()) throw new Error("解析をキャンセルしました。");
   const goodMoves = [...moves]
     .filter((review) => review.tags.includes("engine-good"))
     .slice(0, 3);
@@ -80,28 +63,28 @@ export async function buildEngineReview(
   return {
     ...base,
     moves,
-    goodMoves: goodMoves.length > 0 ? goodMoves : base.goodMoves,
-    missedMoves: missedMoves.length > 0 ? missedMoves : base.missedMoves,
-    scores,
-    trainingTarget: missedMoves[0] ?? base.trainingTarget,
+    goodMoves,
+    missedMoves,
+    openingNotes:moves.filter(m=>m.openingNote),
+    trainingTarget: missedMoves[0],
     summary:
       missedMoves.length > 0
         ? "やねうら王の解析で、次に直すと伸びやすい手を見つけました。"
-        : "やねうら王の解析では、大きく形勢を損ねた手は少なめでした。",
-    parentSummary: `やねうら王MultiPVで${history.length}手を解析しました。候補手順位と評価差はエンジン出力を優先しています。`
+        : "比較できた手だけを表示します。気になる場面は本譜で確認しよう。",
+    parentSummary: `やねうら王の比較値あり ${moves.filter(m=>!m.tags.includes("engine-unavailable")).length}/${history.length}手。候補外や未確定の手は判断を保留しました。`
   };
 }
 
 function overlayEngineMoveReview(
   base: MoveReview,
   record: MoveRecord,
-  candidates: CandidateMove[]
+  candidates: (CandidateMove & {rank:number})[]
 ): MoveReview {
   const actualUsi = moveToUsi(record.move);
   const actualIndex = candidates.findIndex((candidate) => candidate.usi === actualUsi);
-  const actualRank = actualIndex >= 0 ? actualIndex + 1 : candidates.length + 1;
-  const bestScore = candidates[0]?.score ?? 0;
-  const actualScore = actualIndex >= 0 ? candidates[actualIndex].score : bestScore - 700;
+  const actualRank = candidates[actualIndex].rank;
+  const bestScore = candidates[0].score;
+  const actualScore = candidates[actualIndex].score;
   const bestGap = Math.max(0, Math.round(bestScore - actualScore));
   const classification = classifyEngineReview(actualRank, bestGap);
   const bestMove = candidates[0];
@@ -121,7 +104,7 @@ function overlayEngineMoveReview(
 }
 
 function classifyEngineReview(actualRank: number, bestGap: number) {
-  if (bestGap >= 600 || actualRank >= 4) {
+  if (bestGap >= 600) {
     return {
       childLabel: "大きな見直しポイント",
       parentLabel: "エンジン疑問手",
@@ -140,10 +123,10 @@ function classifyEngineReview(actualRank: number, bestGap: number) {
     };
   }
 
-  if (bestGap >= 250 || actualRank === 3) {
+  if (bestGap >= 250) {
     return {
       childLabel: "もう一歩",
-      parentLabel: "エンジン次善候補外",
+      parentLabel: "比較候補あり",
       tags: ["engine-missed"],
       childComment: (label: string, bestMove?: CandidateMove) =>
         bestMove

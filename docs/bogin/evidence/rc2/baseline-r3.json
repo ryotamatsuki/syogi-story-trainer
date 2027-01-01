@@ -1,0 +1,195 @@
+{
+  "source": "27d2e852d37e946dd34ce739948cc1c09f54d5ea",
+  "style": {
+    "reference": {
+      "n": 20,
+      "attack": {
+        "before": 4,
+        "after": 4,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "no-preference-gain": 13,
+          "no-comparable-alternative": 6,
+          "best-bound": 1
+        },
+        "excluded": {
+          "depth": 23,
+          "bound": 11,
+          "score": 0,
+          "window": 5,
+          "safety": 0
+        }
+      },
+      "defense": {
+        "before": 0,
+        "after": 3,
+        "deltaPoints": 15,
+        "changed": 3,
+        "reasons": {
+          "no-preference-gain": 10,
+          "no-comparable-alternative": 6,
+          "changed": 3,
+          "best-bound": 1
+        },
+        "excluded": {
+          "depth": 23,
+          "bound": 11,
+          "score": 0,
+          "window": 5,
+          "safety": 0
+        }
+      },
+      "balanced": {
+        "before": 0,
+        "after": 0,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "standard": 20
+        },
+        "excluded": {
+          "depth": 0,
+          "bound": 0,
+          "score": 0,
+          "window": 0,
+          "safety": 0
+        }
+      }
+    },
+    "holdout": {
+      "n": 12,
+      "attack": {
+        "before": 1,
+        "after": 1,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "no-preference-gain": 7,
+          "no-comparable-alternative": 4,
+          "best-bound": 1
+        },
+        "excluded": {
+          "depth": 20,
+          "bound": 4,
+          "score": 0,
+          "window": 3,
+          "safety": 0
+        }
+      },
+      "defense": {
+        "before": 0,
+        "after": 0,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "no-preference-gain": 7,
+          "no-comparable-alternative": 4,
+          "best-bound": 1
+        },
+        "excluded": {
+          "depth": 20,
+          "bound": 4,
+          "score": 0,
+          "window": 3,
+          "safety": 0
+        }
+      },
+      "balanced": {
+        "before": 0,
+        "after": 0,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "standard": 12
+        },
+        "excluded": {
+          "depth": 0,
+          "bound": 0,
+          "score": 0,
+          "window": 0,
+          "safety": 0
+        }
+      }
+    },
+    "additional": {
+      "n": 10,
+      "attack": {
+        "before": 2,
+        "after": 2,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "no-preference-gain": 3,
+          "no-comparable-alternative": 4,
+          "best-bound": 3
+        },
+        "excluded": {
+          "depth": 7,
+          "bound": 4,
+          "score": 0,
+          "window": 9,
+          "safety": 0
+        }
+      },
+      "defense": {
+        "before": 0,
+        "after": 2,
+        "deltaPoints": 20,
+        "changed": 2,
+        "reasons": {
+          "changed": 2,
+          "no-comparable-alternative": 4,
+          "best-bound": 3,
+          "no-preference-gain": 1
+        },
+        "excluded": {
+          "depth": 7,
+          "bound": 4,
+          "score": 0,
+          "window": 9,
+          "safety": 0
+        }
+      },
+      "balanced": {
+        "before": 0,
+        "after": 0,
+        "deltaPoints": 0,
+        "changed": 0,
+        "reasons": {
+          "standard": 10
+        },
+        "excluded": {
+          "depth": 0,
+          "bound": 0,
+          "score": 0,
+          "window": 0,
+          "safety": 0
+        }
+      }
+    }
+  },
+  "difficulty": {
+    "intro/normal": {
+      "games": 36,
+      "leftWins": 0,
+      "rightWins": 19,
+      "draws": 0,
+      "capped": 17
+    },
+    "easy/normal": {
+      "games": 36,
+      "leftWins": 0,
+      "rightWins": 0,
+      "draws": 0,
+      "capped": 36
+    },
+    "intro/easy": {
+      "games": 36,
+      "leftWins": 0,
+      "rightWins": 20,
+      "draws": 0,
+      "capped": 16
+    }
+  }
+}

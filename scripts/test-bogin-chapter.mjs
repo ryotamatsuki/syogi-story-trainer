@@ -7,9 +7,13 @@ export async function loadDomain() {
   await build({
     stdin:{contents:`
       export * from "./src/domain/boginChapter";
+      export * from "./src/domain/boginCoach";
+      export * from "./src/domain/boginMastery";
       export * from "./src/domain/bogin";
       export * from "./src/domain/dojo";
       export * from "./src/domain/shogi";
+      export * from "./src/domain/gameFormats";
+      export * from "./src/domain/tsume";
       export * from "./src/engine/boginOpponent";
     `,resolveDir:process.cwd()},
     bundle:true,platform:"node",format:"esm",outfile:".tmp/bogin-chapter-domain.mjs"
@@ -73,6 +77,7 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   const ranked={...base,cursor:d.chapterDrills.length,drills:solved,practice:true,review:true};
   assert.deepEqual(d.restoreChapter(JSON.parse(JSON.stringify(ranked))),ranked);
   assert.equal(d.chapterResults(ranked).percent,100);
+  assert.equal(d.chapterResults(ranked).independent.length,11);
   assert.equal(d.chapterResults(ranked).complete,true);
   const {["exam-wait"]:added,...previousDrills}=ranked.drills;
   const legacy=d.restoreChapter({...ranked,drills:previousDrills});
@@ -105,18 +110,27 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   const position=d.replayUsi(d.boginMoves("hold",22));
   const engineResult={source:"usi",bestmove:"9g9f",info:[
     {multipv:1,depth:12,scoreCp:32,pv:["9g9f"]},
-    {multipv:2,depth:12,scoreCp:25,pv:["3f2e"]},
-    {multipv:3,depth:12,scoreCp:20,pv:["7h6h"]}
+    {multipv:2,depth:12,scoreCp:25,pv:["P*2d","3c2d","2h2d"]},
+    {multipv:3,depth:12,scoreCp:20,pv:["6g6f"]}
   ]};
-  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"attack")),"3f2e");
-  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"defense")),"7h6h");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"attack")),"P*2d");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,engineResult,"defense")),"6g6f");
+  assert.equal(d.boginStylePreference(position,d.parseUsiMove("3f2e"),"attack"),0,"advancing alone is not an attack");
+  assert.equal(d.boginStylePreference(position,d.parseUsiMove("7h6h"),"defense"),0,"king distance alone is not a defense");
+  assert.equal(d.assessBoginReply(position,{...engineResult,source:"fallback"},"defense").reason,"engine-unavailable");
+  for (const alternative of [{mate:4},{scoreCp:undefined},{pv:["9z9z"]},{scoreCp:-69},{depth:11}]) {
+    const only={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],...alternative}]};
+    assert.equal(d.chooseBoginReply(position,only,"attack"),undefined);
+  }
+  const inCheck=d.parseSfenPosition("4r3k/9/9/9/9/9/9/9/4K4 b - 1");
+  assert.equal(d.assessBoginReply(inCheck,engineResult,"defense").reason,"in-check");
   assert.equal(d.chooseBoginReply(position,engineResult,"balanced"),undefined);
   const bounded={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],bound:true}]};
   assert.equal(d.chooseBoginReply(position,bounded,"attack"),undefined);
   const outsideWindow={...engineResult,info:[engineResult.info[0],{...engineResult.info[1],scoreCp:-100}]};
   assert.equal(d.chooseBoginReply(position,outsideWindow,"attack"),undefined);
   const interrupted={...engineResult,info:[...engineResult.info,{...engineResult.info[0],depth:13,bound:true}]};
-  assert.equal(d.moveToUsi(d.chooseBoginReply(position,interrupted,"attack")),"3f2e");
+  assert.equal(d.moveToUsi(d.chooseBoginReply(position,interrupted,"attack")),"P*2d");
   const stale={...interrupted,info:[...engineResult.info,{...engineResult.info[0],depth:14,bound:true}]};
   assert.equal(d.assessBoginReply(position,stale,"attack").reason,"best-bound");
   const boundaries=[

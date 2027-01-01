@@ -1,0 +1,30 @@
+{
+  "commit": "27d2e852d37e946dd34ce739948cc1c09f54d5ea",
+  "sha256": "c40e27edeb45cb1fcf08865639e8ca9582fe1074c4c6fbcf5c31e22b8a0599e3",
+  "files": {
+    "assets/DojoPanel-DqBsIe1A.css": "be807401106d4846fd7a07c4bac5cd163d05394e6ba01e34a76494bbc1969a44",
+    "assets/DojoPanel-K-EeWu1g.js": "f5f522d00ba807845d92aa55d238557f6030a39091a142e35ce02aaba3695316",
+    "assets/EngineCoachReview-BrXZV_Cn.js": "8f4a46b8f3bb1aa9d3123d4670f3af9119b9ad7916b6226bcd467c7860d78326",
+    "assets/PlayCoach-kg3EFzxc.js": "9276596086bf11fe3da193a725add676d71bd41bbf466c25d4cff0eb496f2011",
+    "assets/TrainingBoard-BmT-K8Pz.js": "054d650d3b95594b23fb0556a18c55970ec262b8991639915d723e1e2ccf6040",
+    "assets/core-DhEqZVGG.js": "8261a5e51510afea7347ee6c40e783127639b88b158982711196012d6d50ceb3",
+    "assets/dojo-DkGcP6ag.js": "e9f71e7037c43f587274a2ae6adf1306b2df7720a83e5c77a90b5fb089d3d379",
+    "assets/index-CUG5AR6C.css": "acdc5781e15d40dbf382d6173b8eb65c8ac94cb34ad9a2dfd37f740f90d3d9e4",
+    "assets/index-TTmbwxRF.js": "96d10430904026de1dc0023ff1adfa74aa10ea63d36eeb386b207d285b7f8a51",
+    "assets/komorebi-dojo-DaiFhf_z.webp": "a835732c863195657430197abd5740f22ad4622a78af510cce4826aa78539df1",
+    "assets/komorebi-ponta-CRcHR6U_.webp": "3de387c1a7e26536e50aea21bb50f61f3108b56afce2672aeea948528a6de4fd",
+    "assets/komorebi-shinobi-B9WVDnlh.webp": "8f2e66900d8ae959ec89fbb819242411c97d0b2b3a49f6f74ee5bb4f8ffbf0ac",
+    "assets/komorebi-village-CJ8S8uXA.webp": "b53b6648ee5207e73d498d3b56b5763a1a90b5bea769f68a344be8fd8130854d",
+    "index.html": "8cf753ab1e3eae45d20dd2ca60b83a9818d76751a149999487b2160759075947",
+    "yaneuraou/COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "yaneuraou/EVAL-LICENSE.txt": "6a456efcc079d87bc3fd74637de7a8da3f170b0f58c707f70db9038fb45c3f85",
+    "yaneuraou/SOURCE.md": "82cb3179b87c54f587cf7ae4aec226d93e0880293ae22ea86267a8c93851b71e",
+    "yaneuraou/engine-worker.js": "2c3cbf9616c1412212827efb5237d498c7a378857eb2662bf210b257d0a8a756",
+    "yaneuraou/nn.data": "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508",
+    "yaneuraou/nn.data.packed": "e5f45954645c5886a08c0ecbfb7451fc434c93403b3e68a21f7a0c16e99ef204",
+    "yaneuraou/progress.data": "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1",
+    "yaneuraou/progress.data.packed": "42920616a53966cc7cc33b8f07800c7544a27fbceff43a2f0cfb7f5e315a6ea3",
+    "yaneuraou/yaneuraou.mini.js": "c1554353ca8291628a59af130909a0748e5599bec8caa61cb246d568dd30d554",
+    "yaneuraou/yaneuraou.mini.wasm": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45"
+  }
+}

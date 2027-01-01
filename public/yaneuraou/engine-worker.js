@@ -4,6 +4,7 @@ const started = performance.now();
 const packed = new URL(self.location.href).searchParams.get("packed") === "1"
   && typeof DecompressionStream === "function";
 const phase = (value) => self.postMessage({ type: "phase", phase: value });
+let pvInterval;
 
 async function readWeight(name) {
   let usePacked = packed;
@@ -64,6 +65,7 @@ async function initialize() {
   commandSession(module, (send, lines) => {
     send("usi");
     if (!lines.includes("usiok")) throw new Error("USI の初期化に失敗しました。");
+    pvInterval = lines.find(line => line.startsWith("option name PvInterval "))?.match(/default (\d+) min 0\b/)?.[1];
     send("setoption name USI_Hash value 32");
     send("setoption name BookFile value no_book");
     send("setoption name FV_SCALE value 24");
@@ -92,6 +94,10 @@ self.onmessage = async ({ data: { position, moveTimeMs, multiPV, searchMove } })
     const module = await engine;
     const lines = commandSession(module, (send, lines) => {
       send(`setoption name MultiPV value ${multiPV}`);
+      // For the chapter's eight-line search, keep the last completed
+      // iteration even if the engine times out partway through the next.
+      // Restore the engine's advertised default for ordinary play.
+      if (pvInterval) send(`setoption name PvInterval value ${multiPV === 8 ? 0 : pvInterval}`);
       send(position);
       send(`go movetime ${moveTimeMs}${searchMove ? ` searchmoves ${searchMove}` : ""}`);
       if (!lines.some((line) => line.startsWith("bestmove "))) {

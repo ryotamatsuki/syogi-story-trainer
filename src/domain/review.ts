@@ -185,37 +185,37 @@ function classifyMove({
   if (bestGap >= 520 || deltaForMover <= -420) {
     tags.push("missed");
     return {
-      childLabel: "大きくもったいない手",
-      parentLabel: "悪手候補",
+      childLabel: "別の一手を試そう",
+      parentLabel: "簡易評価の差が大きい",
       tags
     };
   }
   if (bestGap >= 260 || deltaForMover <= -180) {
     tags.push("missed");
     return {
-      childLabel: "もったいない手",
-      parentLabel: "疑問手候補",
+      childLabel: "応手まで比べよう",
+      parentLabel: "別候補あり",
       tags
     };
   }
   if (actualRank <= 2 && (deltaForMover >= 80 || captured || promoted || gaveCheck)) {
     tags.push("good");
     return {
-      childLabel: deltaForMover >= 240 ? "すごくよい手" : "よい手",
-      parentLabel: deltaForMover >= 240 ? "好手" : "自然な好手",
+      childLabel: "手の狙いを振り返ろう",
+      parentLabel: "簡易評価の上位候補",
       tags
     };
   }
   if (bestGap >= 120 || deltaForMover <= -80) {
     return {
       childLabel: "もう一歩",
-      parentLabel: "小さな損",
+      parentLabel: "簡易評価に差あり",
       tags
     };
   }
   return {
-    childLabel: "自然な手",
-    parentLabel: "問題なし",
+    childLabel: "この後を考えよう",
+    parentLabel: "判断保留",
     tags
   };
 }
@@ -226,22 +226,22 @@ function makeChildComment(
   bestGap: number,
   bestMove?: CandidateMove
 ): string {
-  if (label.includes("よい")) {
+  if (label==="手の狙いを振り返ろう") {
     if (record.captured) {
       return `${record.label}で駒を取れました。取った駒はあとで打てるので大切です。`;
     }
     if (record.move.promote) {
-      return `${record.label}で駒が成れました。成った駒は働きが強くなります。`;
+      return `${record.label}で駒が成りました。動ける場所はどう変わったかな？`;
     }
-    return `${record.label}は駒の働きが増えるよい手です。`;
+    return `${record.label}の後、相手にどんな応手があったかな？`;
   }
-  if (label.includes("もったいない") && bestMove) {
+  if ((label==="別の一手を試そう"||label==="応手まで比べよう") && bestMove) {
     return `ここは${bestMove.label}も見たい局面でした。次は相手の王様と自分の王様を両方見てみましょう。`;
   }
   if (bestGap >= 120 && bestMove) {
     return `${record.label}も指せますが、${bestMove.label}のような候補もありました。`;
   }
-  return `${record.label}は自然な手です。次は攻める駒と守る駒のバランスを見ましょう。`;
+  return `${record.label}の後、攻める駒と守る駒のバランスを見ましょう。`;
 }
 
 function makeParentComment(
@@ -252,8 +252,8 @@ function makeParentComment(
   bestMove?: CandidateMove
 ): string {
   const sign = deltaForMover >= 0 ? "+" : "";
-  const bestText = bestMove ? ` 推奨候補は ${bestMove.label} (${bestMove.usi})。` : "";
-  return `実戦手 ${record.label} (${record.usi})。手番側評価変化 ${sign}${deltaForMover}、候補順位 ${actualRank} 位、最善との差 ${bestGap}。${bestText}`;
+  const bestText = bestMove ? ` 簡易評価の第一候補は ${bestMove.label} (${bestMove.usi})。` : "";
+  return `実戦手 ${record.label} (${record.usi})。手番側評価変化 ${sign}${deltaForMover}、候補順位 ${actualRank} 位、第一候補との差 ${bestGap}。${bestText}`;
 }
 
 function makeSummary(
@@ -262,15 +262,15 @@ function makeSummary(
   openingNotes: MoveReview[]
 ): string {
   if (reviews.length === 0) {
-    return "対局後に、よかった手ともったいない手をここで振り返れます。";
+    return "対局後に、実戦手と別の候補をここで振り返れます。";
   }
   if (missedMoves.length > 0) {
-    return "大きく崩れた手を見直すと、次の対局でかなり指しやすくなります。";
+    return "駒の損得などで差がついた場面です。交換や犠牲の先は、本譜と別の手で確かめよう。";
   }
   if (openingNotes.length > 0) {
-    return "大きな崩れは少なめです。序盤の形を少し整えると、もっと指しやすくなります。";
+    return "序盤の形を見本と比べてみよう。違う手を選んだのはどこかな？";
   }
-  return "全体として大きな崩れは少なめです。良い形を続けて作れています。";
+  return "この簡易評価だけでは手の良し悪しは決められません。気になった局面を指し直してみよう。";
 }
 
 function makeParentSummary(
@@ -284,5 +284,5 @@ function makeParentSummary(
   const averageGap = Math.round(
     reviews.reduce((sum, review) => sum + review.bestGap, 0) / reviews.length
   );
-  return `解析対象 ${reviews.length} 手。平均最善差 ${averageGap}。疑問手候補 ${missedMoves.length} 件、序盤メモ ${openingNotes.length} 件。`;
+  return `解析対象 ${reviews.length} 手。簡易評価の平均候補差 ${averageGap}。比較対象 ${missedMoves.length} 件、序盤メモ ${openingNotes.length} 件。`;
 }

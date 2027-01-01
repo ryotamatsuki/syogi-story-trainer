@@ -1,0 +1,243 @@
+{
+  "sha": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "artifact": "f37798534f1fcd94cbb91fbfa27c8d82478ca2c61b917f37685403eaa6dde68c",
+  "started": "2027-01-01T02:01:42.434Z",
+  "engine": "edge",
+  "browser": "159.0.4402.78",
+  "width": 1440,
+  "automated": true,
+  "physicalDeviceCertification": false,
+  "measurements": [
+    {
+      "i": 1,
+      "task": "board",
+      "cold": 290,
+      "warm": 85
+    },
+    {
+      "i": 1,
+      "task": "reply",
+      "cold": 902,
+      "warm": 953
+    },
+    {
+      "i": 1,
+      "task": "analysis",
+      "cold": 990,
+      "warm": 1117
+    },
+    {
+      "i": 2,
+      "task": "board",
+      "cold": 258,
+      "warm": 91
+    },
+    {
+      "i": 2,
+      "task": "reply",
+      "cold": 902,
+      "warm": 967
+    },
+    {
+      "i": 2,
+      "task": "analysis",
+      "cold": 983,
+      "warm": 1180
+    },
+    {
+      "i": 3,
+      "task": "board",
+      "cold": 274,
+      "warm": 97
+    },
+    {
+      "i": 3,
+      "task": "reply",
+      "cold": 949,
+      "warm": 1101
+    },
+    {
+      "i": 3,
+      "task": "analysis",
+      "cold": 1003,
+      "warm": 1131
+    },
+    {
+      "i": 4,
+      "task": "board",
+      "cold": 241,
+      "warm": 101
+    },
+    {
+      "i": 4,
+      "task": "reply",
+      "cold": 958,
+      "warm": 1096
+    },
+    {
+      "i": 4,
+      "task": "analysis",
+      "cold": 1066,
+      "warm": 1253
+    },
+    {
+      "i": 5,
+      "task": "board",
+      "cold": 743,
+      "warm": 183
+    },
+    {
+      "i": 5,
+      "task": "reply",
+      "cold": 915,
+      "warm": 1040
+    },
+    {
+      "i": 5,
+      "task": "analysis",
+      "cold": 984,
+      "warm": 1124
+    },
+    {
+      "i": 6,
+      "task": "board",
+      "cold": 292,
+      "warm": 91
+    },
+    {
+      "i": 6,
+      "task": "reply",
+      "cold": 917,
+      "warm": 1155
+    },
+    {
+      "i": 6,
+      "task": "analysis",
+      "cold": 1018,
+      "warm": 1137
+    },
+    {
+      "i": 7,
+      "task": "board",
+      "cold": 271,
+      "warm": 94
+    },
+    {
+      "i": 7,
+      "task": "reply",
+      "cold": 923,
+      "warm": 1071
+    },
+    {
+      "i": 7,
+      "task": "analysis",
+      "cold": 984,
+      "warm": 1112
+    },
+    {
+      "i": 8,
+      "task": "board",
+      "cold": 258,
+      "warm": 85
+    },
+    {
+      "i": 8,
+      "task": "reply",
+      "cold": 979,
+      "warm": 1038
+    },
+    {
+      "i": 8,
+      "task": "analysis",
+      "cold": 1013,
+      "warm": 1078
+    },
+    {
+      "i": 9,
+      "task": "board",
+      "cold": 257,
+      "warm": 122
+    },
+    {
+      "i": 9,
+      "task": "reply",
+      "cold": 1005,
+      "warm": 1074
+    },
+    {
+      "i": 9,
+      "task": "analysis",
+      "cold": 988,
+      "warm": 1156
+    },
+    {
+      "i": 10,
+      "task": "board",
+      "cold": 289,
+      "warm": 94
+    },
+    {
+      "i": 10,
+      "task": "reply",
+      "cold": 991,
+      "warm": 1102
+    },
+    {
+      "i": 10,
+      "task": "analysis",
+      "cold": 990,
+      "warm": 1149
+    }
+  ],
+  "served": 25,
+  "rehearsal": {
+    "drills": 13,
+    "realReplies": 5,
+    "analysis": "usi",
+    "related": true,
+    "historyPreserved": true,
+    "branch": true,
+    "retryReply": "usi",
+    "retryGoal": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。"
+  },
+  "ended": "2027-01-01T02:04:06.609Z",
+  "stats": {
+    "board": {
+      "cold": {
+        "n": 10,
+        "p50": 271,
+        "p90": 292
+      },
+      "warm": {
+        "n": 10,
+        "p50": 94,
+        "p90": 122
+      }
+    },
+    "reply": {
+      "cold": {
+        "n": 10,
+        "p50": 923,
+        "p90": 991
+      },
+      "warm": {
+        "n": 10,
+        "p50": 1071,
+        "p90": 1102
+      }
+    },
+    "analysis": {
+      "cold": {
+        "n": 10,
+        "p50": 990,
+        "p90": 1018
+      },
+      "warm": {
+        "n": 10,
+        "p50": 1131,
+        "p90": 1180
+      }
+    }
+  },
+  "errors": []
+}

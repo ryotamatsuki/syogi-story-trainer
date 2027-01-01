@@ -80,12 +80,10 @@ export interface EngineTestResult {
 }
 
 export const defaultEngineSettings: EngineSettings = {
-  enginePath:
-    "C:\\Users\\Owner\\Desktop\\workspace_new\\proj_4_syogi\\yaneuraou-V900-git-win64-all\\NNUE_halfkp_256x2_32_32\\YaneuraOu_NNUE_halfkp_256x2_32_32-V900Git_AVX2.exe",
-  workingDirectory:
-    "C:\\Users\\Owner\\Desktop\\workspace_new\\proj_4_syogi\\yaneuraou-V900-git-win64-all\\NNUE_halfkp_256x2_32_32",
-  evalDirectory:
-    "C:\\Users\\Owner\\Desktop\\workspace_new\\proj_4_syogi\\yaneuraou-V900-git-win64-all\\NNUE_halfkp_256x2_32_32\\eval",
+  // Native paths are local configuration. Pages uses the bundled worker.
+  enginePath: "",
+  workingDirectory: "",
+  evalDirectory: "",
   preset: "normal",
   threads: 1,
   hashMB: 256,
@@ -133,7 +131,7 @@ export async function discoverEngines(): Promise<EngineCandidate[]> {
   if (isTauriRuntime()) {
     try {
       return await invokeTauri<EngineCandidate[]>("discover_engines", {
-        root: "C:/Users/Owner/Desktop/workspace_new/proj_4_syogi/yaneuraou-V900-git-win64-all"
+        root: "yaneuraou-V900-git-win64-all"
       });
     } catch {
       return [];

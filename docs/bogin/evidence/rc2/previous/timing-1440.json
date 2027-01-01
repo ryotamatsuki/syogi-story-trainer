@@ -1,0 +1,278 @@
+{
+  "start": "2026-12-31T19:16:15.525Z",
+  "date": "2026-12-31T19:21:29.972Z",
+  "browser": "159.0.4402.78",
+  "width": 1440,
+  "candidate": "b7a99b235739c7c8ecbf38274a969da1703d46ab",
+  "baseline": "27d2e852d37e946dd34ce739948cc1c09f54d5ea",
+  "node": "v22.17.0",
+  "os": "Windows_NT 10.0.26300",
+  "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+  "method": "nearest rank p50/p90, fresh Edge context per scenario, same context second load warm, isolated storage",
+  "groups": [
+    {
+      "version": "base",
+      "temp": "cold",
+      "route": "all",
+      "n": 20,
+      "boardMs": [
+        314,
+        391
+      ],
+      "successMs": [
+        433,
+        533
+      ],
+      "replyMs": [
+        1118,
+        1154
+      ],
+      "analysisMs": [
+        1393,
+        1427
+      ]
+    },
+    {
+      "version": "base",
+      "temp": "cold",
+      "route": "first",
+      "n": 10,
+      "boardMs": [
+        314,
+        391
+      ],
+      "successMs": [
+        429,
+        538
+      ],
+      "replyMs": [
+        1117,
+        1161
+      ],
+      "analysisMs": [
+        1387,
+        1427
+      ]
+    },
+    {
+      "version": "base",
+      "temp": "cold",
+      "route": "experienced",
+      "n": 10,
+      "boardMs": [
+        311,
+        349
+      ],
+      "successMs": [
+        433,
+        488
+      ],
+      "replyMs": [
+        1118,
+        1148
+      ],
+      "analysisMs": [
+        1393,
+        1409
+      ]
+    },
+    {
+      "version": "base",
+      "temp": "warm",
+      "route": "all",
+      "n": 20,
+      "boardMs": [
+        171,
+        194
+      ],
+      "successMs": [
+        267,
+        324
+      ],
+      "replyMs": [
+        1047,
+        1073
+      ],
+      "analysisMs": [
+        1373,
+        1391
+      ]
+    },
+    {
+      "version": "base",
+      "temp": "warm",
+      "route": "first",
+      "n": 10,
+      "boardMs": [
+        166,
+        194
+      ],
+      "successMs": [
+        263,
+        298
+      ],
+      "replyMs": [
+        1042,
+        1072
+      ],
+      "analysisMs": [
+        1380,
+        1386
+      ]
+    },
+    {
+      "version": "base",
+      "temp": "warm",
+      "route": "experienced",
+      "n": 10,
+      "boardMs": [
+        175,
+        194
+      ],
+      "successMs": [
+        267,
+        324
+      ],
+      "replyMs": [
+        1047,
+        1073
+      ],
+      "analysisMs": [
+        1370,
+        1391
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "cold",
+      "route": "all",
+      "n": 20,
+      "boardMs": [
+        327,
+        362
+      ],
+      "successMs": [
+        448,
+        485
+      ],
+      "replyMs": [
+        1022,
+        1047
+      ],
+      "analysisMs": [
+        1399,
+        1430
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "cold",
+      "route": "first",
+      "n": 10,
+      "boardMs": [
+        326,
+        351
+      ],
+      "successMs": [
+        439,
+        485
+      ],
+      "replyMs": [
+        1021,
+        1033
+      ],
+      "analysisMs": [
+        1401,
+        1430
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "cold",
+      "route": "experienced",
+      "n": 10,
+      "boardMs": [
+        352,
+        362
+      ],
+      "successMs": [
+        472,
+        481
+      ],
+      "replyMs": [
+        1022,
+        1047
+      ],
+      "analysisMs": [
+        1395,
+        1429
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "warm",
+      "route": "all",
+      "n": 20,
+      "boardMs": [
+        174,
+        195
+      ],
+      "successMs": [
+        274,
+        312
+      ],
+      "replyMs": [
+        929,
+        972
+      ],
+      "analysisMs": [
+        1385,
+        1409
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "warm",
+      "route": "first",
+      "n": 10,
+      "boardMs": [
+        176,
+        195
+      ],
+      "successMs": [
+        273,
+        317
+      ],
+      "replyMs": [
+        929,
+        972
+      ],
+      "analysisMs": [
+        1388,
+        1407
+      ]
+    },
+    {
+      "version": "candidate",
+      "temp": "warm",
+      "route": "experienced",
+      "n": 10,
+      "boardMs": [
+        171,
+        184
+      ],
+      "successMs": [
+        274,
+        310
+      ],
+      "replyMs": [
+        925,
+        957
+      ],
+      "analysisMs": [
+        1384,
+        1409
+      ]
+    }
+  ]
+}

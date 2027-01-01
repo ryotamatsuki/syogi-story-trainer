@@ -106,6 +106,7 @@ export function StoryPanel({ onStartLesson, onStartTsume, onStartBogin }: StoryP
   };
 
   const completeActive = () => {
+    if (progress.completed[activeChapter.id]) return;
     if (!canComplete) {
       setBadgeToast("章の条件を先に達成しましょう。下のボタンから必要な教材へ進めます。");
       return;

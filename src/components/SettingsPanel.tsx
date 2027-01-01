@@ -28,7 +28,10 @@ export function SettingsPanel({
   const [statusSeverity, setStatusSeverity] = useState<string | undefined>();
   const [testing, setTesting] = useState(false);
   const [distributionMode, setDistributionMode] = useState(
-    () => localStorage.getItem("syogi-story-trainer.distribution-mode") ?? "external"
+    () => {
+      try { return localStorage.getItem("syogi-story-trainer.distribution-mode") ?? "external"; }
+      catch { return "external"; }
+    }
   );
 
   useEffect(() => {
@@ -57,8 +60,14 @@ export function SettingsPanel({
 
   const handleSave = () => {
     const normalized = normalizeSettings(draft);
-    saveLocalEngineSettings(normalized);
     onSettingsChange(normalized);
+    try { saveLocalEngineSettings(normalized); }
+    catch {
+      setDetails([]);
+      setMessage("この画面に適用しました。端末に設定を保存できません。");
+      setStatusSeverity("warning");
+      return;
+    }
     setMessage("設定を保存しました。");
     setDetails([]);
     setStatusSeverity("success");
@@ -116,7 +125,8 @@ export function SettingsPanel({
 
   const updateDistributionMode = (mode: string) => {
     setDistributionMode(mode);
-    localStorage.setItem("syogi-story-trainer.distribution-mode", mode);
+    try { localStorage.setItem("syogi-story-trainer.distribution-mode", mode); }
+    catch { setMessage("端末に配布モードを保存できません。"); setStatusSeverity("warning"); }
   };
 
   const setupChecks = [
@@ -375,7 +385,7 @@ export function SettingsPanel({
         </div>
       )}
 
-      <div className="distributionSection">
+      {isDesktop && <div className="distributionSection">
         <h3>配布準備</h3>
         <div className="segmented">
           <button
@@ -403,7 +413,7 @@ export function SettingsPanel({
         <button className="ghostAction" onClick={handleUpdateCheck}>
           更新確認
         </button>
-      </div>
+      </div>}
 
       <div className="distributionSection">
         <h3>ライセンス表示</h3>
@@ -413,7 +423,18 @@ export function SettingsPanel({
             ブラウザ版やねうら王のライセンスと対応ソース
           </a>
         </p>
+        {!isDesktop && import.meta.env.MODE==="pages" && <>
+          <p><a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>同梱ライブラリの利用条件</a></p>
+          <p><a href={`${import.meta.env.BASE_URL}yaneuraou/EVAL-LICENSE.txt`}>評価データの利用条件</a></p>
+        </>}
       </div>
+      {!isDesktop && <div className="distributionSection">
+        <h3>道場の対局ルール</h3>
+        <p>同じ盤面・持ち駒・手番が4回生じると千日手で終了し、連続王手なら王手を続けた側が負けます。入玉の宣言勝ち、持将棋の点数判定、時計による裁定は扱いません。</p>
+        <h3>この端末に残るもの</h3>
+        <p>設定、稽古の結果、道場の中断局面、感想戦や復習の記録は、このブラウザに保存します。名前や連絡先は不要です。通常対局を残すときは「JSON保存」を使ってください。</p>
+        <p>共用端末では別のブラウザプロフィールを使いましょう。サイトデータの削除で記録が消えます。保存した棋譜ファイルは別に残ります。</p>
+      </div>}
     </section>
   );
 }

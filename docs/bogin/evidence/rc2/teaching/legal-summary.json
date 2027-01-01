@@ -1,0 +1,208 @@
+{
+  "games": {
+    "positions": 8698,
+    "moves": 661011,
+    "drops": 377913,
+    "promotions": 17315,
+    "inCheck": 1507,
+    "checkmates": 144,
+    "uniquePositions": 8380
+  },
+  "boundary": [
+    {
+      "id": "fixture-double-check",
+      "sfen": "4r3k/9/9/9/9/1b7/9/9/4K4 b BGS 1",
+      "check": true,
+      "moves": 3
+    },
+    {
+      "id": "reverse-double-check",
+      "sfen": "4k4/9/9/7B1/9/9/9/9/K3R4 w bgs 1",
+      "check": true,
+      "moves": 3
+    },
+    {
+      "id": "fixture-pinned-silver",
+      "sfen": "4r3k/9/9/9/9/9/4S4/9/4K4 b P 1",
+      "check": false,
+      "moves": 76
+    },
+    {
+      "id": "reverse-pinned-silver",
+      "sfen": "4k4/9/4s4/9/9/9/9/9/K3R4 w p 1",
+      "check": false,
+      "moves": 76
+    },
+    {
+      "id": "fixture-drop-interposition",
+      "sfen": "4r3k/9/9/9/9/9/9/9/4K4 b RBGSNLP 1",
+      "check": true,
+      "moves": 52
+    },
+    {
+      "id": "reverse-drop-interposition",
+      "sfen": "4k4/9/9/9/9/9/9/9/K3R4 w rbgsnlp 1",
+      "check": true,
+      "moves": 52
+    },
+    {
+      "id": "fixture-knight-check",
+      "sfen": "8k/9/9/9/9/9/3n5/9/4K4 b RBGSNLP 1",
+      "check": true,
+      "moves": 5
+    },
+    {
+      "id": "reverse-knight-check",
+      "sfen": "4k4/9/5N3/9/9/9/9/9/K8 w rbgsnlp 1",
+      "check": true,
+      "moves": 5
+    },
+    {
+      "id": "fixture-lance-promotion",
+      "sfen": "8k/4L4/9/9/9/9/9/9/K8 b L 1",
+      "check": false,
+      "moves": 74
+    },
+    {
+      "id": "reverse-lance-promotion",
+      "sfen": "8k/9/9/9/9/9/9/4l4/K8 w l 1",
+      "check": false,
+      "moves": 74
+    },
+    {
+      "id": "fixture-knight-promotion",
+      "sfen": "8k/9/4N4/9/9/9/9/9/K8 b N 1",
+      "check": false,
+      "moves": 66
+    },
+    {
+      "id": "reverse-knight-promotion",
+      "sfen": "8k/9/9/9/9/9/4n4/9/K8 w n 1",
+      "check": false,
+      "moves": 66
+    },
+    {
+      "id": "fixture-tokin-file",
+      "sfen": "8k/9/9/9/4+P4/9/9/9/K8 b P 1",
+      "check": false,
+      "moves": 79
+    },
+    {
+      "id": "reverse-tokin-file",
+      "sfen": "8k/9/9/9/4+p4/9/9/9/K8 w p 1",
+      "check": false,
+      "moves": 79
+    },
+    {
+      "id": "fixture-drop-escape",
+      "sfen": "4k4/2G6/4G4/9/9/9/9/9/4K4 b P 1",
+      "check": false,
+      "moves": 86
+    },
+    {
+      "id": "reverse-drop-escape",
+      "sfen": "4k4/9/9/9/9/9/4g4/6g2/4K4 w p 1",
+      "check": false,
+      "moves": 86
+    },
+    {
+      "id": "fixture-drop-capture",
+      "sfen": "3gk4/2G3G2/4G4/9/9/9/9/9/4K4 b P 1",
+      "check": false,
+      "moves": 91
+    },
+    {
+      "id": "reverse-drop-capture",
+      "sfen": "4k4/9/9/9/9/9/4g4/2g3g2/4KG3 w p 1",
+      "check": false,
+      "moves": 91
+    },
+    {
+      "id": "fixture-quiet-promotion",
+      "sfen": "8k/9/3B5/9/9/9/9/9/K8 b - 1",
+      "check": false,
+      "moves": 27
+    },
+    {
+      "id": "reverse-quiet-promotion",
+      "sfen": "8k/9/9/9/9/9/5b3/9/K8 w - 1",
+      "check": false,
+      "moves": 27
+    },
+    {
+      "id": "fixture-horse-and-dragon",
+      "sfen": "8k/9/9/1+R7/9/9/4+b4/9/K8 b GS 1",
+      "check": false,
+      "moves": 177
+    },
+    {
+      "id": "reverse-horse-and-dragon",
+      "sfen": "8k/9/4+B4/9/9/7+r1/9/9/K8 w gs 1",
+      "check": false,
+      "moves": 177
+    },
+    {
+      "id": "fixture-promoted-minors",
+      "sfen": "8k/9/9/1+L+N+S5/9/9/9/9/K8 b - 1",
+      "check": false,
+      "moves": 17
+    },
+    {
+      "id": "reverse-promoted-minors",
+      "sfen": "8k/9/9/9/9/5+s+n+l1/9/9/K8 w - 1",
+      "check": false,
+      "moves": 17
+    },
+    {
+      "id": "fixture-nifu",
+      "sfen": "4k4/9/9/9/9/9/4P4/9/4K4 b P 1",
+      "check": false,
+      "moves": 70
+    },
+    {
+      "id": "reverse-nifu",
+      "sfen": "4k4/9/4p4/9/9/9/9/9/4K4 w p 1",
+      "check": false,
+      "moves": 70
+    },
+    {
+      "id": "fixture-pawn-drop-mate",
+      "sfen": "4k4/2G3G2/4G4/9/9/9/9/9/4K4 b RP 1",
+      "check": false,
+      "moves": 166
+    },
+    {
+      "id": "reverse-pawn-drop-mate",
+      "sfen": "4k4/9/9/9/9/9/4g4/2g3g2/4K4 w rp 1",
+      "check": false,
+      "moves": 166
+    },
+    {
+      "id": "fixture-mandatory-promotion",
+      "sfen": "8k/4P4/9/9/9/9/9/9/K8 b - 1",
+      "check": false,
+      "moves": 4
+    },
+    {
+      "id": "reverse-mandatory-promotion",
+      "sfen": "8k/9/9/9/9/9/9/4p4/K8 w - 1",
+      "check": false,
+      "moves": 4
+    },
+    {
+      "id": "fixture-leave-check",
+      "sfen": "4r3k/9/9/9/9/9/P8/9/4K4 b - 1",
+      "check": true,
+      "moves": 4
+    },
+    {
+      "id": "reverse-leave-check",
+      "sfen": "4k4/9/8p/9/9/9/9/9/K3R4 w - 1",
+      "check": true,
+      "moves": 4
+    }
+  ],
+  "sourceSHA256": "3b3bda6dab84ce95124f5bcc6d4fd7d3c3175776f5ba4cb949a426ac6d476875",
+  "mismatches": 0,
+  "examples": []
+}

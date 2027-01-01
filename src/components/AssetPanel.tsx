@@ -2,6 +2,7 @@ import { useState } from "react";
 import assetLibrary from "../data/asset-library.json";
 import metadata from "../assets/generated/metadata/metadata.json";
 import { assets, AssetKey } from "../data/assets";
+import { readJson, writeJson } from "../domain/progress";
 
 const ASSET_PREF_KEY = "syogi-story-trainer.asset-preferences";
 
@@ -16,17 +17,13 @@ interface AssetItem {
 
 export function AssetPanel() {
   const [format, setFormat] = useState(() => {
-    const raw = localStorage.getItem(ASSET_PREF_KEY);
-    return raw ? JSON.parse(raw).format ?? "svg" : "svg";
+    return readJson<{format?: string}>(ASSET_PREF_KEY,{})?.format ?? "svg";
   });
   const items = assetLibrary as AssetItem[];
 
   const saveFormat = (nextFormat: string) => {
     setFormat(nextFormat);
-    localStorage.setItem(
-      ASSET_PREF_KEY,
-      JSON.stringify({ format: nextFormat, updatedAt: new Date().toISOString() }, null, 2)
-    );
+    writeJson(ASSET_PREF_KEY, { format: nextFormat, updatedAt: new Date().toISOString() });
   };
 
   return (

@@ -18,8 +18,9 @@ for row in rows:
     actual = set(row["legal"])
     assert expected == actual, (row["id"], expected - actual, actual - expected)
     for usi in row["answers"]:
+        assert usi in expected, (row["id"], "answer", usi)
         board.push_usi(usi)
-        if reply := row.get("reply"):
+        if reply := row.get("replyByAnswer", {}).get(usi, row.get("reply")):
             assert shogi.Move.from_usi(reply) in board.legal_moves, (row["id"], reply)
         board.pop()
     if example := row.get("counterexample"):

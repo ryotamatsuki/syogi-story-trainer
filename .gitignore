@@ -6,6 +6,7 @@ src-tauri/target/
 *.log
 reports/
 .tmp/
+__pycache__/
 
 # Local USI engines and evaluation data are intentionally user supplied.
 yaneuraou-V900-git-win64-all/

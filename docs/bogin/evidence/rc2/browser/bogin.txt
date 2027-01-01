@@ -1,0 +1,2 @@
+PASS 3 beginner topics / all optional lines / arrows / rewind / auto / persistent board / resume / assessment / practice-to-review / chapter / review [{"w":320,"scroll":320,"board":284,"bottom":494.5625},{"w":390,"scroll":390,"board":354,"bottom":702.59375},{"w":430,"scroll":430,"board":394,"bottom":743.59375},{"w":768,"scroll":768,"board":426.390625,"bottom":778.984375},{"w":1440,"scroll":1440,"board":473,"bottom":957.59375}]
+PASS genuine YaneuraOu やねうら王（稽古候補）：4四角

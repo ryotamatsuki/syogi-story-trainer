@@ -45,6 +45,7 @@ export function PieceStand({
               key={kind}
               className={`handPiece ${selectedDrop === kind && active ? "selected" : ""}`}
               disabled={!active || count <= 0}
+              aria-pressed={active && selectedDrop === kind}
               onClick={() => onSelectDrop(kind)}
             >
               <span>{pieceLabels[kind]}</span>

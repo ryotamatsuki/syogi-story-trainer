@@ -3,7 +3,7 @@ import { ChapterProgress, chapterDrills, chapterKey, restoreChapter } from "./bo
 import { beginnerBoginTopics, boginLines, boginTaskId } from "./bogin";
 import {
   applyMove, describeMove, GameState, generateLegalMoves, initialState,
-  Move, moveToUsi, parseUsiMove, toSfen, Color, pieceLabels, getPiece, squareLabel, isInCheck, otherColor
+  Move, moveToUsi, parseUsiMove, toSfen, Color, pieceText, getPiece, squareLabel, isInCheck, otherColor
 } from "./shogi";
 import { readJson, writeJson } from "./progress";
 
@@ -120,7 +120,11 @@ export interface Task {
   actualReply?: string;
 }
 export function replayUsi(moves: string[]): GameState {
-  return moves.reduce((state, usi) => applyMove(state, parseUsiMove(usi)), initialState());
+  return moves.reduce((state, usi) => {
+    const move=parseUsiMove(usi);
+    if (state.result || moveToUsi(move)!==usi) throw new Error("終局後または不正な指し手です。");
+    return applyMove(state,move);
+  }, initialState());
 }
 export function pathTasks(course: Course, kind: PathKind): Task[] {
   const path = course[kind];
@@ -154,7 +158,7 @@ export function taskHint(task: Task, level: number): string {
   const move = parseUsiMove(task.answers[0]);
   if (level === 2) {
     const piece = move.from && getPiece(position.board,move.from);
-    return piece ? `${squareLabel(move.from!)}の${pieceLabels[piece.kind]}を見よう。` : "持ち駒と空きマスを確認しよう。";
+    return piece ? `${squareLabel(move.from!)}の${pieceText(piece)}を見よう。` : "持ち駒と空きマスを確認しよう。";
   }
   return `この課題の例：${describeMove(position,move)}。`;
 }
@@ -165,14 +169,38 @@ export interface DojoProgress {
   version: 1;
   recall: Record<string, Recall>;
   guides: Partial<Record<CourseId, number>>;
+  creditedGames?: string[];
   personal: Task[];
   daily: Record<string,string[]>;
 }
 export const emptyProgress = (): DojoProgress => ({ version: 1, recall:{}, guides:{}, personal:[], daily:{} });
+export function creditGame(p:DojoProgress,course:CourseId,id:string):DojoProgress {
+  const credits=Array.isArray(p.creditedGames)?p.creditedGames:[];
+  if(credits.includes(id))return p;
+  return {...p,creditedGames:[id,...credits].slice(0,100),guides:{...p.guides,[course]:(p.guides[course]??0)+1}};
+}
+export function restoreDojo(p: DojoProgress|null): DojoProgress {
+  const restored=emptyProgress();
+  if (p?.version!==1) return restored;
+  const count=(n:unknown)=>typeof n==="number" && Number.isSafeInteger(n) && n>=0;
+  restored.recall=Object.fromEntries(Object.entries(p.recall??{}).filter(([,r])=>r &&
+    [r.attempts,r.independent,r.assisted,r.mistakes,r.streak,r.due].every(count)));
+  for (const {id} of courses) if(count(p.guides?.[id])) restored.guides[id]=p.guides[id];
+  restored.daily=Object.fromEntries(Object.entries(p.daily??{}).filter(([,ids])=>
+    Array.isArray(ids)&&ids.every(id=>typeof id==="string")));
+  if(Array.isArray(p.creditedGames))restored.creditedGames=p.creditedGames.filter(id=>typeof id==="string").slice(0,100);
+  if(Array.isArray(p.personal))restored.personal=p.personal.filter(t=>t?.kind==="personal" &&
+    [t.id,t.title,t.goal,t.hint,t.explanation].every(value=>typeof value==="string") &&
+    Array.isArray(t.prefix) && Array.isArray(t.answers) && t.answers.length &&
+    [...t.prefix,...t.answers].every(usi=>typeof usi==="string" && /^(?:[PLNSGBR]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(usi)));
+  return restored;
+}
 export function loadDojo(): DojoProgress {
-  const p = readJson<DojoProgress>(DOJO_KEY,emptyProgress());
-  const existing=p?.version === 1 && p.recall && p.guides && Array.isArray(p.personal) && p.daily ? p : emptyProgress();
-  return enrollChapterReviews(existing,restoreChapter(readJson(chapterKey,null)));
+  const existing=restoreDojo(readJson<DojoProgress|null>(DOJO_KEY,null));
+  // The notebook only reads drill results. Replaying every certified game
+  // while advancing a single task would block the UI on mobile.
+  const drills=readJson<Partial<ChapterProgress>|null>(chapterKey,null)?.drills;
+  return enrollChapterReviews(existing,restoreChapter({drills}));
 }
 export function saveDojo(progress: DojoProgress) { writeJson(DOJO_KEY,progress); }
 const day = 86400000;
@@ -276,12 +304,13 @@ export function candidateFeatures(state:GameState, move:Move):string {
   const after=applyMove(state,move), target=getPiece(state.board,move.to);
   const piece=move.from?getPiece(state.board,move.from):null;
   const parts:string[]=[];
-  if(target)parts.push(`${pieceLabels[target.kind]}を取る手`);
+  if(target)parts.push(`${pieceText(target)}を取る手`);
   if(move.promote)parts.push("駒を成る手");
   if(isInCheck(after,otherColor(state.turn)))parts.push("王手になる手");
   if(piece?.kind==="K")parts.push("玉の位置を変える手");
-  if(piece?.kind==="R")parts.push("飛車の利きを変える手");
-  if(piece?.kind==="S")parts.push("銀の利きを変える手");
+  if(piece?.promoted)parts.push(`${pieceText(piece)}の利きを変える手`);
+  else if(piece?.kind==="R")parts.push("飛車の利きを変える手");
+  else if(piece?.kind==="S")parts.push("銀の利きを変える手");
   if(move.drop)parts.push("持ち駒を盤上に使う手");
   if(!parts.length)parts.push("駒の配置を変える手");
   const risk=!after.result&&generateLegalMoves(after).some(r=>r.to.x===move.to.x&&r.to.y===move.to.y);

@@ -27,6 +27,9 @@ export interface MoveRecord {
   piece: PieceKind;
   captured?: PieceKind;
   comment?: string;
+  /** Repetition is about position, side and hands, never the move number. */
+  beforeKey?: string;
+  gaveCheck?: boolean;
 }
 
 export type Board = Array<Array<Piece | null>>;
@@ -195,7 +198,7 @@ export function describeMove(state: GameState, move: Move): string {
       ? getPiece(state.board, move.from)
       : null;
 
-  const pieceName = movingPiece ? pieceLabels[movingPiece.kind] : "?";
+  const pieceName = movingPiece ? pieceText(movingPiece) : "?";
   const suffix = move.drop ? "打" : move.promote ? "成" : "";
   return `${squareLabel(move.to)}${pieceName}${suffix}`;
 }
@@ -524,6 +527,28 @@ function findKing(board: Board, color: Color): Square | null {
   return null;
 }
 
+export function positionKey(state: GameState): string {
+  return toSfen(state).split(" ").slice(0,3).join(" ");
+}
+
+// A fourfold repetition ends this training game. Perpetual check loses even
+// when the repeated position is the one immediately after an evasion.
+function repetitionResult(state: GameState): string | undefined {
+  if (state.history.length < 12) return;
+  const key = positionKey(state);
+  let previous = 0;
+  for (let i = state.history.length - 2; i >= 0; i -= 2) {
+    if (state.history[i].beforeKey !== key || ++previous < 3) continue;
+    const cycle = state.history.slice(i);
+    for (const color of [state.turn, otherColor(state.turn)]) {
+      if (cycle.every(item => item.color !== color || item.gaveCheck)) {
+        return `${colorLabels[otherColor(color)]}の勝ち（連続王手の千日手）`;
+      }
+    }
+    return "千日手（指し直し）";
+  }
+}
+
 export function applyMove(state: GameState, move: Move): GameState {
   const legalMoves = generateLegalMoves(state);
   const legalMove = legalMoves.find((candidate) => movesEqual(candidate, move));
@@ -544,7 +569,9 @@ export function applyMove(state: GameState, move: Move): GameState {
     label: describeMove(state, legalMove),
     color: state.turn,
     piece: movingPiece?.kind ?? "P",
-    captured: captured?.kind
+    captured: captured?.kind,
+    beforeKey: positionKey(state),
+    gaveCheck: isInCheck(next, otherColor(state.turn))
   };
   next.history = [...state.history, record];
   next.moveNumber = state.moveNumber + 1;
@@ -556,6 +583,9 @@ export function applyMove(state: GameState, move: Move): GameState {
     next.result = isInCheck(next, opponent)
       ? `${colorLabels[state.turn]}の勝ち`
       : "合法手なし";
+  } else {
+    const result = repetitionResult(next);
+    if (result) next.result = result;
   }
 
   return next;
@@ -574,7 +604,10 @@ export function previewMove(
 }
 
 function applyMoveUnchecked(state: GameState, move: Move, color: Color): GameState {
-  const next = cloneState(state);
+  // Simulations never modify old move records. Copying a full game for every
+  // possible drop made late-game validation grow with the length of the game.
+  const next = { ...state, board: state.board.map(row=>row.slice()),
+    hands: { black: {...state.hands.black}, white: {...state.hands.white} } };
   next.result = undefined;
 
   if (move.drop) {
@@ -771,7 +804,8 @@ export function importGameJson(payload: unknown): GameState {
         ? (entry as { comment?: unknown }).comment
         : undefined;
 
-    if (typeof usi !== "string" || usi.length < 4) {
+    if (cursor.result) throw new Error("終局後に指し手があります。");
+    if (typeof usi !== "string" || !/^(?:[PLNSGBR]\*[1-9][a-i]|[1-9][a-i][1-9][a-i]\+?)$/.test(usi)) {
       throw new Error(`${index + 1}手目の指し手形式が正しくありません。`);
     }
 
@@ -791,6 +825,8 @@ export function importGameJson(payload: unknown): GameState {
   }, start);
 
   if (typeof data.result === "string" && data.result.length > 0) {
+    if(imported.result && data.result!==imported.result)
+      throw new Error("保存された対局結果と終局局面が一致しません。");
     return { ...imported, result: data.result };
   }
 

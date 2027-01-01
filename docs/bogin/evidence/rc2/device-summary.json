@@ -1,0 +1,22 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "archive_sha256": "f37798534f1fcd94cbb91fbfa27c8d82478ca2c61b917f37685403eaa6dde68c",
+  "manual_devices": 0,
+  "attempts": 0,
+  "status": "unmeasured",
+  "platforms": {
+    "ios-safari": {
+      "sessions": 0,
+      "ready": 0
+    },
+    "android-chrome": {
+      "sessions": 0,
+      "ready": 0
+    },
+    "pc": {
+      "sessions": 0,
+      "ready": 0
+    }
+  },
+  "devices": {}
+}

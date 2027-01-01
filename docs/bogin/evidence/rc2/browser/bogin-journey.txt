@@ -1,0 +1,8 @@
+Browser 159.0.4402.78 automatic
+PASS story-to-same-retry no JS exceptions or cross-origin requests
+PASS fallback-reload-review no JS exceptions or cross-origin requests
+PASS resignation-preservation no JS exceptions or cross-origin requests
+shiken basic + branch + 5 moves + review + retry
+mino basic + branch + 5 moves + review + retry
+yagura basic + branch + 5 moves + review + retry
+PASS three-other-chapters no JS exceptions or cross-origin requests

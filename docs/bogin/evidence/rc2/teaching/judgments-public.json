@@ -1,0 +1,35 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "items": 38,
+  "learning": 10,
+  "assessed": 28,
+  "pairs": 658,
+  "pairs_by_group": {
+    "G / G": 10,
+    "G / R": 50,
+    "G / T": 50,
+    "G / exam": 15,
+    "G / learn": 50,
+    "R / R": 45,
+    "R / T": 100,
+    "R / exam": 30,
+    "R / learn": 100,
+    "T / T": 45,
+    "T / exam": 30,
+    "T / learn": 100,
+    "exam / exam": 3,
+    "exam / learn": 30
+  },
+  "flagged_pairs": 14,
+  "signals": {
+    "normal": 0,
+    "edge": 0,
+    "mirror_normal": 0,
+    "mirror_edge": 0,
+    "usi": 0,
+    "first": 14,
+    "specific": 5,
+    "both": 0
+  },
+  "independent_semantic_review": null
+}

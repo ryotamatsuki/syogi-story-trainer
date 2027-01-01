@@ -1,0 +1,236 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "created": "2027-01-01T01:42:33.823Z",
+  "node": "v22.17.0",
+  "platform": "win32",
+  "fileCount": 25,
+  "bytes": 16126981,
+  "files": {
+    "THIRD_PARTY_NOTICES.txt": {
+      "bytes": 8115,
+      "sha256": "15e043eb214400a2d17b018ca2983cf1ec7d8e6d7e66e4bfabe2bc9fa1f94f04"
+    },
+    "assets/DojoPanel-Bt0_0oxM.js": {
+      "bytes": 73470,
+      "sha256": "954ac5424f865c2227863e230d5d0d02c3fc60ccfb112f638b5d8e06b12985c3"
+    },
+    "assets/DojoPanel-CbkaS8uN.css": {
+      "bytes": 7783,
+      "sha256": "5448d20941b82892b694ab084cb8a584f8d03aae1ecbcbc4890711072ac825ee"
+    },
+    "assets/EngineCoachReview-DaDqh-Uz.js": {
+      "bytes": 7123,
+      "sha256": "935f88b856359ce4e735467d4d8b7c3cbf9c9f838d000fe3adf3b51448917afd"
+    },
+    "assets/PlayCoach-B8ewvYqu.js": {
+      "bytes": 1388,
+      "sha256": "8c0894b7b3a1074a9fee3cdbcdd2796c8e75aab9eb4670d2fc7eef999c6ab28e"
+    },
+    "assets/TrainingBoard-BFmmk0xc.js": {
+      "bytes": 1274,
+      "sha256": "378a44a0398fadcc35253402287929e46bb96c2c6c5ed2ce31fe973170943d2a"
+    },
+    "assets/core-DhEqZVGG.js": {
+      "bytes": 2441,
+      "sha256": "8261a5e51510afea7347ee6c40e783127639b88b158982711196012d6d50ceb3"
+    },
+    "assets/dojo-CqCNjZ3S.js": {
+      "bytes": 13740,
+      "sha256": "8ce18cfa7fbca86c642b93c6e551964eaeea2908865a1ff8f1135b9fb84a5bdd"
+    },
+    "assets/index-CUG5AR6C.css": {
+      "bytes": 42140,
+      "sha256": "acdc5781e15d40dbf382d6173b8eb65c8ac94cb34ad9a2dfd37f740f90d3d9e4"
+    },
+    "assets/index-kCe4UnVi.js": {
+      "bytes": 341282,
+      "sha256": "1d1c31603348a4219453083afa1c83d67ff2d990c57ef3c0a8498df5d865b61d"
+    },
+    "assets/komorebi-dojo-DaiFhf_z.webp": {
+      "bytes": 156948,
+      "sha256": "a835732c863195657430197abd5740f22ad4622a78af510cce4826aa78539df1"
+    },
+    "assets/komorebi-ponta-CRcHR6U_.webp": {
+      "bytes": 61776,
+      "sha256": "3de387c1a7e26536e50aea21bb50f61f3108b56afce2672aeea948528a6de4fd"
+    },
+    "assets/komorebi-shinobi-B9WVDnlh.webp": {
+      "bytes": 54194,
+      "sha256": "8f2e66900d8ae959ec89fbb819242411c97d0b2b3a49f6f74ee5bb4f8ffbf0ac"
+    },
+    "assets/komorebi-village-CJ8S8uXA.webp": {
+      "bytes": 272724,
+      "sha256": "b53b6648ee5207e73d498d3b56b5763a1a90b5bea769f68a344be8fd8130854d"
+    },
+    "index.html": {
+      "bytes": 452,
+      "sha256": "b39d1458b2df0a86b2c1ec13331f72788c60b62a7ae2c988dfaae547594c6515"
+    },
+    "yaneuraou/COPYING": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "yaneuraou/EVAL-LICENSE.txt": {
+      "bytes": 1239,
+      "sha256": "6a456efcc079d87bc3fd74637de7a8da3f170b0f58c707f70db9038fb45c3f85"
+    },
+    "yaneuraou/SOURCE.md": {
+      "bytes": 1158,
+      "sha256": "82cb3179b87c54f587cf7ae4aec226d93e0880293ae22ea86267a8c93851b71e"
+    },
+    "yaneuraou/engine-worker.js": {
+      "bytes": 4766,
+      "sha256": "ad11173f3d54943ace10765ad1f86bcccef2e51ef5f5347b171a3d7e61155794"
+    },
+    "yaneuraou/nn.data": {
+      "bytes": 7711372,
+      "sha256": "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508"
+    },
+    "yaneuraou/nn.data.packed": {
+      "bytes": 5144790,
+      "sha256": "e5f45954645c5886a08c0ecbfb7451fc434c93403b3e68a21f7a0c16e99ef204"
+    },
+    "yaneuraou/progress.data": {
+      "bytes": 1003104,
+      "sha256": "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1"
+    },
+    "yaneuraou/progress.data.packed": {
+      "bytes": 318640,
+      "sha256": "42920616a53966cc7cc33b8f07800c7544a27fbceff43a2f0cfb7f5e315a6ea3"
+    },
+    "yaneuraou/yaneuraou.mini.js": {
+      "bytes": 77276,
+      "sha256": "c1554353ca8291628a59af130909a0748e5599bec8caa61cb246d568dd30d554"
+    },
+    "yaneuraou/yaneuraou.mini.wasm": {
+      "bytes": 784639,
+      "sha256": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45"
+    }
+  },
+  "upstream": "ed791a9af1c7402703e6a8090326b09ec5dacedc",
+  "blobs": {
+    "yaneuraou.mini.js": "6bd98541b47fbcd7384e2818e72ce333a1d6f968",
+    "yaneuraou.mini.wasm": "b5263516caf7095226f899a22186d40e40186ccc"
+  },
+  "packages": [
+    "@tauri-apps/api 2.11.0",
+    "js-tokens 4.0.0",
+    "loose-envify 1.4.0",
+    "react 18.3.1",
+    "react-dom 18.3.1",
+    "scheduler 0.23.2"
+  ],
+  "mapping": {
+    "src/assets/komorebi-dojo.webp": {
+      "sha256": "a835732c863195657430197abd5740f22ad4622a78af510cce4826aa78539df1",
+      "aliases": [
+        "dojoBackground"
+      ],
+      "records": [
+        {
+          "id": "dojo",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/komorebi-village.webp": {
+      "sha256": "b53b6648ee5207e73d498d3b56b5763a1a90b5bea769f68a344be8fd8130854d",
+      "aliases": [
+        "boginBackground",
+        "silverEvent"
+      ],
+      "records": [
+        {
+          "id": "bogin_village",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/generated/badges/bogin-badge.svg": {
+      "sha256": "9368de373e34b2631e989ddc5a144fef3caed0318e35f08d234317be2772fcc2",
+      "aliases": [
+        "badgeBogin"
+      ],
+      "records": [
+        {
+          "id": "badge_bogin",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/generated/badges/first-win-badge.svg": {
+      "sha256": "d33ae50703d034a13598c02337beb7cc8a017d2c90968bfe1606121128855ebc",
+      "aliases": [
+        "badgeFirstWin"
+      ],
+      "records": []
+    },
+    "src/assets/generated/badges/review-badge.svg": {
+      "sha256": "0ecefe5133a59b342eae1eb285965eec2120031510f0f44d78585469cc26eac8",
+      "aliases": [
+        "badgeReview"
+      ],
+      "records": []
+    },
+    "src/assets/generated/events/castle-event.svg": {
+      "sha256": "7c7ebd547f201d80093a12abed97c321b9b35be91395e22e2d36f40341809ad3",
+      "aliases": [
+        "castleEvent"
+      ],
+      "records": []
+    },
+    "src/assets/generated/events/forest-event.svg": {
+      "sha256": "00191085ef599687c39496fdaf5a72b489083d09b2b4bcd1359f55ead3e8d642",
+      "aliases": [
+        "forestEvent"
+      ],
+      "records": [
+        {
+          "id": "forest_event",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/komorebi-ponta.webp": {
+      "sha256": "3de387c1a7e26536e50aea21bb50f61f3108b56afce2672aeea948528a6de4fd",
+      "aliases": [
+        "fuPontaHappy",
+        "fuPontaPortrait",
+        "fuPontaThinking"
+      ],
+      "records": [
+        {
+          "id": "fu_ponta",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/komorebi-shinobi.webp": {
+      "sha256": "8f2e66900d8ae959ec89fbb819242411c97d0b2b3a49f6f74ee5bb4f8ffbf0ac",
+      "aliases": [
+        "ginShinobiHappy",
+        "ginShinobiPortrait",
+        "ginShinobiThinking"
+      ],
+      "records": [
+        {
+          "id": "gin_shinobi",
+          "origin": "Project original generated asset"
+        }
+      ]
+    },
+    "src/assets/generated/events/mate-event.svg": {
+      "sha256": "343b3732bb54c110afbd2a78949825da5cf65f8e54871cb457292e42b44c879d",
+      "aliases": [
+        "mateEvent"
+      ],
+      "records": [
+        {
+          "id": "mate_event",
+          "origin": "Project original generated asset"
+        }
+      ]
+    }
+  },
+  "ownerReview": "pending"
+}

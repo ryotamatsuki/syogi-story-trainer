@@ -1,0 +1,19 @@
+{
+  "tabs": [
+    "学習道場",
+    "復習ノート",
+    "対局",
+    "ストーリー",
+    "レッスン",
+    "詰将棋",
+    "レビュー",
+    "検討",
+    "アセット",
+    "設定"
+  ],
+  "storyCards": 4,
+  "openedLessonTitle": "駒の動かし方",
+  "tsumePuzzles": 30,
+  "hasTsumeBoard": true,
+  "tsumeValidation": "検証済み: 1手詰、初手は一意です。"
+}

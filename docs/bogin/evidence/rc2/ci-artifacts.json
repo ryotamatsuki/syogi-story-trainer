@@ -1,0 +1,215 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "workflow_run_id": 53070825216,
+  "artifacts": {
+    "web": {
+      "id": 18373921449,
+      "sha256": "f37798534f1fcd94cbb91fbfa27c8d82478ca2c61b917f37685403eaa6dde68c",
+      "bytes": 11932341,
+      "entries": 25
+    },
+    "screens": {
+      "id": 18373847500,
+      "sha256": "5123dc81c3ce6c0849b99f96536ae5630657724f4214cd951854d39e41fd0278",
+      "bytes": 3607264,
+      "entries": 66
+    }
+  },
+  "files": {
+    "THIRD_PARTY_NOTICES.txt": {
+      "ci": "15e043eb214400a2d17b018ca2983cf1ec7d8e6d7e66e4bfabe2bc9fa1f94f04",
+      "local": "15e043eb214400a2d17b018ca2983cf1ec7d8e6d7e66e4bfabe2bc9fa1f94f04",
+      "comparison": "identical"
+    },
+    "assets/DojoPanel-Bt0_0oxM.js": {
+      "ci": "954ac5424f865c2227863e230d5d0d02c3fc60ccfb112f638b5d8e06b12985c3",
+      "local": "954ac5424f865c2227863e230d5d0d02c3fc60ccfb112f638b5d8e06b12985c3",
+      "comparison": "identical"
+    },
+    "assets/DojoPanel-CbkaS8uN.css": {
+      "ci": "5448d20941b82892b694ab084cb8a584f8d03aae1ecbcbc4890711072ac825ee",
+      "local": "5448d20941b82892b694ab084cb8a584f8d03aae1ecbcbc4890711072ac825ee",
+      "comparison": "identical"
+    },
+    "assets/EngineCoachReview-DaDqh-Uz.js": {
+      "ci": "935f88b856359ce4e735467d4d8b7c3cbf9c9f838d000fe3adf3b51448917afd",
+      "local": "935f88b856359ce4e735467d4d8b7c3cbf9c9f838d000fe3adf3b51448917afd",
+      "comparison": "identical"
+    },
+    "assets/PlayCoach-B8ewvYqu.js": {
+      "ci": "8c0894b7b3a1074a9fee3cdbcdd2796c8e75aab9eb4670d2fc7eef999c6ab28e",
+      "local": "8c0894b7b3a1074a9fee3cdbcdd2796c8e75aab9eb4670d2fc7eef999c6ab28e",
+      "comparison": "identical"
+    },
+    "assets/TrainingBoard-BFmmk0xc.js": {
+      "ci": "378a44a0398fadcc35253402287929e46bb96c2c6c5ed2ce31fe973170943d2a",
+      "local": "378a44a0398fadcc35253402287929e46bb96c2c6c5ed2ce31fe973170943d2a",
+      "comparison": "identical"
+    },
+    "assets/core-DhEqZVGG.js": {
+      "ci": "8261a5e51510afea7347ee6c40e783127639b88b158982711196012d6d50ceb3",
+      "local": "8261a5e51510afea7347ee6c40e783127639b88b158982711196012d6d50ceb3",
+      "comparison": "identical"
+    },
+    "assets/dojo-CqCNjZ3S.js": {
+      "ci": "8ce18cfa7fbca86c642b93c6e551964eaeea2908865a1ff8f1135b9fb84a5bdd",
+      "local": "8ce18cfa7fbca86c642b93c6e551964eaeea2908865a1ff8f1135b9fb84a5bdd",
+      "comparison": "identical"
+    },
+    "assets/index-CUG5AR6C.css": {
+      "ci": "acdc5781e15d40dbf382d6173b8eb65c8ac94cb34ad9a2dfd37f740f90d3d9e4",
+      "local": "acdc5781e15d40dbf382d6173b8eb65c8ac94cb34ad9a2dfd37f740f90d3d9e4",
+      "comparison": "identical"
+    },
+    "assets/index-kCe4UnVi.js": {
+      "ci": "1d1c31603348a4219453083afa1c83d67ff2d990c57ef3c0a8498df5d865b61d",
+      "local": "1d1c31603348a4219453083afa1c83d67ff2d990c57ef3c0a8498df5d865b61d",
+      "comparison": "identical"
+    },
+    "assets/komorebi-dojo-DaiFhf_z.webp": {
+      "ci": "a835732c863195657430197abd5740f22ad4622a78af510cce4826aa78539df1",
+      "local": "a835732c863195657430197abd5740f22ad4622a78af510cce4826aa78539df1",
+      "comparison": "identical"
+    },
+    "assets/komorebi-ponta-CRcHR6U_.webp": {
+      "ci": "3de387c1a7e26536e50aea21bb50f61f3108b56afce2672aeea948528a6de4fd",
+      "local": "3de387c1a7e26536e50aea21bb50f61f3108b56afce2672aeea948528a6de4fd",
+      "comparison": "identical"
+    },
+    "assets/komorebi-shinobi-B9WVDnlh.webp": {
+      "ci": "8f2e66900d8ae959ec89fbb819242411c97d0b2b3a49f6f74ee5bb4f8ffbf0ac",
+      "local": "8f2e66900d8ae959ec89fbb819242411c97d0b2b3a49f6f74ee5bb4f8ffbf0ac",
+      "comparison": "identical"
+    },
+    "assets/komorebi-village-CJ8S8uXA.webp": {
+      "ci": "b53b6648ee5207e73d498d3b56b5763a1a90b5bea769f68a344be8fd8130854d",
+      "local": "b53b6648ee5207e73d498d3b56b5763a1a90b5bea769f68a344be8fd8130854d",
+      "comparison": "identical"
+    },
+    "index.html": {
+      "ci": "b39d1458b2df0a86b2c1ec13331f72788c60b62a7ae2c988dfaae547594c6515",
+      "local": "b39d1458b2df0a86b2c1ec13331f72788c60b62a7ae2c988dfaae547594c6515",
+      "comparison": "identical"
+    },
+    "yaneuraou/COPYING": {
+      "ci": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "local": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "comparison": "identical"
+    },
+    "yaneuraou/EVAL-LICENSE.txt": {
+      "ci": "6a456efcc079d87bc3fd74637de7a8da3f170b0f58c707f70db9038fb45c3f85",
+      "local": "6a456efcc079d87bc3fd74637de7a8da3f170b0f58c707f70db9038fb45c3f85",
+      "comparison": "identical"
+    },
+    "yaneuraou/SOURCE.md": {
+      "ci": "5832aade17ab3c4796532acdff1c336698b911af323c8e5d14b86e0238ddcbb8",
+      "local": "82cb3179b87c54f587cf7ae4aec226d93e0880293ae22ea86267a8c93851b71e",
+      "comparison": "line-ending-only"
+    },
+    "yaneuraou/engine-worker.js": {
+      "ci": "a09d219ff05f444fcefdfc3a0489642e8799f7f288712079f1aae196ddffec13",
+      "local": "ad11173f3d54943ace10765ad1f86bcccef2e51ef5f5347b171a3d7e61155794",
+      "comparison": "line-ending-only"
+    },
+    "yaneuraou/nn.data": {
+      "ci": "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508",
+      "local": "45323c65135da65d6c2c364eea93a5af6a285c27ebfb07eab4afbe737ef74508",
+      "comparison": "identical"
+    },
+    "yaneuraou/nn.data.packed": {
+      "ci": "96cc836d9b996759fb2ce1c9dbb86e9d6c49d3fa542574e2472c19ab46d34312",
+      "local": "e5f45954645c5886a08c0ecbfb7451fc434c93403b3e68a21f7a0c16e99ef204",
+      "comparison": "gzip-platform-header-only"
+    },
+    "yaneuraou/progress.data": {
+      "ci": "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1",
+      "local": "a2d18f0564639c945b5d6469e9b437cd64a526ad4fbcef02ab1d8f547d08e5f1",
+      "comparison": "identical"
+    },
+    "yaneuraou/progress.data.packed": {
+      "ci": "1bd0690a96189d3c508108171e173d031f21507ec60f6048bc137dd76020bed3",
+      "local": "42920616a53966cc7cc33b8f07800c7544a27fbceff43a2f0cfb7f5e315a6ea3",
+      "comparison": "gzip-platform-header-only"
+    },
+    "yaneuraou/yaneuraou.mini.js": {
+      "ci": "c1554353ca8291628a59af130909a0748e5599bec8caa61cb246d568dd30d554",
+      "local": "c1554353ca8291628a59af130909a0748e5599bec8caa61cb246d568dd30d554",
+      "comparison": "identical"
+    },
+    "yaneuraou/yaneuraou.mini.wasm": {
+      "ci": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+      "local": "cf2c20ccda83b8488d11d6322472b1da3d07b0a13517483e6a7cb24627a46e45",
+      "comparison": "identical"
+    }
+  },
+  "ci": {
+    "platform": "linux",
+    "node": "v22.23.5",
+    "smokes": {
+      "sha": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+      "started": "2027-01-01T01:43:37.801Z",
+      "results": [
+        {
+          "script": "scripts/smoke-bogin-chapter.mjs",
+          "status": 0,
+          "ms": 20284
+        },
+        {
+          "script": "scripts/smoke-bogin.mjs",
+          "status": 0,
+          "ms": 52727
+        },
+        {
+          "script": "scripts/smoke-dojo.mjs",
+          "status": 0,
+          "ms": 7468
+        },
+        {
+          "script": "scripts/smoke-move-effects.mjs",
+          "status": 0,
+          "ms": 8539
+        },
+        {
+          "script": "scripts/smoke-browser-engine.mjs",
+          "status": 0,
+          "ms": 5449
+        },
+        {
+          "script": "scripts/smoke-coach-review.mjs",
+          "status": 0,
+          "ms": 7702
+        },
+        {
+          "script": "scripts/smoke-test.mjs",
+          "status": 0,
+          "ms": 5217
+        },
+        {
+          "script": "scripts/smoke-story-tsume.mjs",
+          "status": 0,
+          "ms": 2047
+        },
+        {
+          "script": "scripts/smoke-bogin-journey.mjs",
+          "status": 0,
+          "ms": 14528
+        },
+        {
+          "script": "scripts/smoke-bogin-levels.mjs",
+          "status": 0,
+          "ms": 17023
+        },
+        {
+          "script": "scripts/smoke-bogin-pc.mjs",
+          "status": 0,
+          "ms": 16771
+        },
+        {
+          "script": "scripts/smoke-bogin-availability.mjs",
+          "status": 0,
+          "ms": 3337
+        }
+      ]
+    }
+  }
+}

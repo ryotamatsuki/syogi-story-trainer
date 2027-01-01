@@ -6,6 +6,7 @@ on:
       - "src/**"
       - "scripts/**"
       - "public/**"
+      - "docs/bogin/**"
       - "package*.json"
       - ".github/workflows/bogin-checks.yml"
 
@@ -17,6 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,27 +34,41 @@ jobs:
           node scripts/test-bogin-domain.mjs
           node scripts/test-bogin-chapter.mjs
           python scripts/audit-bogin-independent.py
+          node scripts/test-bogin-rules.mjs
+          node scripts/test-bogin-records.mjs
+          python scripts/test-bogin-protocol.py
+          node scripts/test-bogin-coach.mjs
+          node scripts/test-bogin-claims.mjs
+          node scripts/test-bogin-mastery.mjs
+          python scripts/audit-bogin-independent.py .tmp/bogin-mastery-audit.json
           node scripts/audit-bogin-bank.mjs
           python scripts/audit-bogin-independent.py .tmp/bogin-bank-audit.json
+          node scripts/audit-bogin-assessment.mjs
+          python scripts/audit-bogin-independent.py .tmp/bogin-chapter-ledger.json
+          python scripts/check-bogin-judgments.py .tmp/bogin-chapter-ledger.json
+          node scripts/replay-bogin-rc.mjs
+          node scripts/audit-bogin-move-sets.mjs
+          python scripts/audit-bogin-move-sets.py
+          node scripts/audit-bogin-observations.mjs
+          python scripts/audit-bogin-observations.py
+          python scripts/verify-bogin-evidence.py
+          for cohort in test matches sensitivity; do
+            python scripts/audit-bogin-engines.py "$cohort" --dir docs/bogin/evidence/rc2/engine
+          done
           node scripts/validate-learning-data.mjs
       - run: npm run build:pages
+      - run: node scripts/audit-bogin-build.mjs
+        env:
+          BOGIN_EVIDENCE_DIR: reports/rc2-browser
       - run: npx playwright install --with-deps chromium
-      - name: Play the chapter and legacy dojo in Chromium
-        run: |
-          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --base=/syogi-story-trainer/ --port 4173 --strictPort > /tmp/bogin-preview.log 2>&1 &
-          preview_pid=$!
-          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-          curl --retry 8 --retry-connrefused --retry-delay 1 --fail --silent --show-error --output /dev/null http://127.0.0.1:4173/syogi-story-trainer/ || { cat /tmp/bogin-preview.log; exit 1; }
-          export APP_URL=http://127.0.0.1:4173/syogi-story-trainer/
-          node scripts/smoke-bogin-chapter.mjs
-          node scripts/smoke-bogin.mjs
-          node scripts/smoke-dojo.mjs
-          node scripts/smoke-coach-review.mjs
+      - name: Play all four chapters and verify real Wasm, recovery and game history
+        run: node scripts/run-bogin-smokes.mjs
+        timeout-minutes: 20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: bogin-chapter-screens
-          path: reports/bogin-chapter/
+          path: reports/rc2-browser/
       - uses: actions/upload-artifact@v4
         with:
           name: bogin-playtest-${{ github.event.pull_request.head.sha }}

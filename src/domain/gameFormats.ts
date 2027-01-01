@@ -6,6 +6,7 @@ import {
   applyMove,
   exportGameJson,
   generateLegalMoves,
+  getGameStart,
   importGameJson,
   initialState,
   moveToUsi,
@@ -78,7 +79,14 @@ export function importGameFileContent(text: string, fileName = ""): GameState {
   const lowerName = fileName.toLowerCase();
 
   if (lowerName.endsWith(".json") || trimmed.startsWith("{")) {
-    return importGameJson(JSON.parse(trimmed));
+    const file=JSON.parse(trimmed);
+    if (typeof file?.startedFrom==="string" && file.startedFrom!=="startpos") checkedStart(file.startedFrom);
+    const state=importGameJson(file);
+    if(typeof file.sfen==="string" && toSfen(state)!==toSfen(checkedStart(file.sfen)))
+      throw new Error("保存された最終局面と指し手が一致しません。");
+    if (file.moves.some((m:{color?:unknown},i:number)=>m?.color!==undefined && m.color!==state.history[i].color))
+      throw new Error("棋譜の手番が一致しません。");
+    return state;
   }
   if (
     lowerName.endsWith(".csa") ||
@@ -125,6 +133,17 @@ export function downloadGameFile(state: GameState, format: ExportFormat) {
   URL.revokeObjectURL(url);
 }
 
+// Keep composed positions (including incomplete sets of pieces) usable.
+// Do not accept malformed board symbols, unlimited hand counts or invalid turns.
+function checkedStart(text:string) {
+  const parts=text.trim().split(/\s+/);
+  if(parts.length<2 || parts.length>4 || !/^[bw]$/.test(parts[1]) ||
+    !parts[0].split("/").every(row=>/^(?:[1-9PLNSGBRK]|\+[PLNSBR])+$/i.test(row)) ||
+    (parts[2]!==undefined && !/^(?:-|(?:(?:[2-9]|1[0-8])?[PLNSGBR])+)$/i.test(parts[2])) ||
+    (parts[3]!==undefined && !/^[1-9]\d{0,8}$/.test(parts[3])))throw new Error("SFENの駒、手番、持ち駒または手数が不正です。");
+  return parseSfenPosition(text);
+}
+
 export function importSfen(text: string): GameState {
   const normalized = text.trim().split(/\r?\n/, 1)[0];
   if (normalized.startsWith("position startpos")) {
@@ -136,27 +155,32 @@ export function importSfen(text: string): GameState {
     /^position\s+sfen\s+(.+?)(?:\s+moves\s+(.+))?$/
   );
   if (positionSfen) {
-    const base = parseSfenPosition(positionSfen[1]);
+    const base = checkedStart(positionSfen[1]);
     const moves = positionSfen[2]?.trim().split(/\s+/) ?? [];
     return applyUsiMoves(base, moves);
   }
 
   const raw = normalized.replace(/^sfen\s+/, "");
-  return parseSfenPosition(raw.split(/\r?\n/)[0]);
+  return checkedStart(raw.split(/\r?\n/)[0]);
 }
 
 export function importCsa(text: string): GameState {
   let state = initialState();
-  let pendingComments: string[] = [];
+  const legacy = text.includes("N+Syogi Story Trainer") && text.includes("N-Syogi Story Trainer");
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (trimmed.startsWith("'SFEN ") && !state.history.length) {
-      state = parseSfenPosition(trimmed.slice(6));
+      state = checkedStart(trimmed.slice(6));
       continue;
     }
     if (trimmed.startsWith("'")) {
-      pendingComments.push(trimmed.slice(1).trim());
+      attachPendingComment(state,[trimmed.slice(1).trim()]);
       continue;
+    }
+    if (trimmed.startsWith("%")) {
+      if (!state.result && trimmed==="%TORYO") state.result=resignResult(state.turn);
+      if (!state.result && trimmed==="%SENNICHITE") state.result="千日手（指し直し）";
+      break;
     }
     if (!/^[+-]\d{4}[A-Z]{2}/.test(trimmed)) continue;
     const color: Color = trimmed[0] === "+" ? "black" : "white";
@@ -164,40 +188,46 @@ export function importCsa(text: string): GameState {
     const to = trimmed.slice(3, 5);
     const code = trimmed.slice(5, 7);
     const kind = CSA_TO_PIECE[code];
-    if (!kind) continue;
+    if (!kind || color!==state.turn || state.result) throw new Error("CSAの駒種または手番が一致しません。");
+    const source = from==="00"?null:csaSquare(from);
+    const piece = source ? state.board[source.y]?.[source.x] : null;
+    const promoted=PROMOTED_CSA.has(code);
+    if (source ? (!piece || piece.kind!==kind || (piece.promoted && !promoted && !legacy)) : promoted)
+      throw new Error("CSAの移動元と駒種が一致しません。");
     const move =
-      from === "00"
+      !source
         ? { drop: kind, to: csaSquare(to) }
         : {
-            from: csaSquare(from),
+            from: source,
             to: csaSquare(to),
-            promote: PROMOTED_CSA.has(code)
+            promote: promoted && !piece?.promoted
           };
-    state = applyMove({ ...state, turn: color }, move);
-    attachPendingComment(state, pendingComments);
-    pendingComments = [];
+    state = applyMove(state, move);
   }
   return state;
 }
 
 export function importKif(text: string): GameState {
   let state = initialState();
-  let pendingComments: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (trimmed.startsWith("# SFEN ") && !state.history.length) {
-      state = parseSfenPosition(trimmed.slice(7));
+      state = checkedStart(trimmed.slice(7));
       continue;
     }
     if (trimmed.startsWith("*") || trimmed.startsWith("#")) {
-      pendingComments.push(trimmed.replace(/^[*#]\s?/, "").trim());
+      if(trimmed.startsWith("*"))attachPendingComment(state,[trimmed.slice(1).trim()]);
       continue;
     }
+    if (/^\d+\s+投了|^まで\d+手 .*（投了）/.test(trimmed)) {
+      state.result??=resignResult(state.turn);
+      break;
+    }
+    if(trimmed.startsWith("まで") || trimmed.startsWith("変化："))break;
     const move = parseKifMoveLine(state, line);
     if (!move) continue;
+    if (state.result) throw new Error("終局後に指し手があります。");
     state = applyMove(state, move);
-    attachPendingComment(state, pendingComments);
-    pendingComments = [];
   }
   return state;
 }
@@ -206,7 +236,11 @@ export function importKif(text: string): GameState {
 function applyUsiMoves(state: GameState, moves: string[]): GameState {
   return moves
     .filter(Boolean)
-    .reduce((cursor, usi) => applyMove(cursor, parseUsiMove(usi)), state);
+    .reduce((cursor, usi) => {
+      const move = parseUsiMove(usi);
+      if(cursor.result || moveToUsi(move)!==usi)throw new Error("SFENの手順に不正な指し手があります。");
+      return applyMove(cursor, move);
+    }, state);
 }
 
 function parseKifMoveLine(state: GameState, line: string): Move | null {
@@ -255,11 +289,15 @@ function exportKif(state: GameState): string {
     const mark = record.color === "black" ? "▲" : "△";
     lines.push(`${index + 1} ${mark}${record.label} (${record.usi})`);
     if (record.comment?.trim()) {
-      lines.push(`*${record.comment.trim()}`);
+      lines.push(...record.comment.trim().split(/\r?\n/).map(line=>"*"+line));
     }
   });
   if (state.result) lines.push(`まで${state.history.length}手 ${state.result}`);
   return `${lines.join("\n")}\n`;
+}
+
+function resignResult(turn:Color) {
+  return (turn==="black"?"後手":"先手")+"の勝ち（投了）";
 }
 
 function exportCsa(state: GameState): string {
@@ -281,16 +319,28 @@ function exportCsa(state: GameState): string {
     }
     lines.push(start.turn === "black" ? "+" : "-");
   } else {
-    lines.push("PI");
+    lines.push("PI","+");
   }
+  const promoted=new Set<string>();
+  getGameStart(state).board.forEach((row,y)=>row.forEach((piece,x)=>{
+    if(piece?.promoted)promoted.add(squareToCsa({x,y}));
+  }));
   for (const record of state.history) {
     const sign = record.color === "black" ? "+" : "-";
-    lines.push(`${sign}${moveToCsa(record.move, record.piece)}`);
+    // CSA encodes the piece after moving, including earlier promotions.
+    const {from,to,promote}=record.move;
+    const already=from && promoted.delete(squareToCsa(from));
+    promoted.delete(squareToCsa(to));
+    if(promote || already)promoted.add(squareToCsa(to));
+    lines.push(sign+moveToCsa({...record.move,promote:promote||already},record.piece));
     if (record.comment?.trim()) {
-      lines.push(`'${record.comment.trim()}`);
+      lines.push(...record.comment.trim().split(/\r?\n/).map(line=>"'"+line));
     }
   }
-  if (state.result) lines.push("%TORYO");
+  if (state.result?.includes("投了"))lines.push("%TORYO");
+  else if(state.result?.includes("連続王手"))lines.push(state.result.startsWith("先手")?"%-ILLEGAL_ACTION":"%+ILLEGAL_ACTION");
+  else if(state.result?.includes("千日手"))lines.push("%SENNICHITE");
+  else if(state.result && generateLegalMoves(state).length===0)lines.push("%TSUMI");
   return `${lines.join("\n")}\n`;
 }
 

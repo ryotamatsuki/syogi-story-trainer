@@ -1,0 +1,16 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "review": {
+    "planned": 114,
+    "reviewers": 0,
+    "decided": 0,
+    "decisions": {
+      "pending": 114
+    },
+    "form_approvals": 0,
+    "all_approved": false,
+    "suitable_for_scoring": false
+  },
+  "responses": 0,
+  "scores": {}
+}

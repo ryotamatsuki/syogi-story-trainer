@@ -1,106 +1,79 @@
-# 検証結果
+# 第一章「棒銀の里」検証報告　RC2.1
 
-今回の開発者試遊は基準 e7c6a46 の新規状態から実施した。[問題と修正](GAMEPLAY_REVIEW.md) · [感想戦の改善前](evidence/r3-before-390-review.jpg) · [改善後](evidence/r3-final-390-review.jpg) · [修了画面の改善前](evidence/r3-before-390-ending.jpg) · [改善後](evidence/r3-final-390-ending.jpg)
+**2027-01-01 JST**。公開版 [27d2e852d37e946dd34ce739948cc1c09f54d5ea](https://github.com/ryotamatsuki/syogi-story-trainer/tree/27d2e852d37e946dd34ce739948cc1c09f54d5ea)、候補 [4c13cab13c135de84974e9147a49b948fafa4eaf](https://github.com/ryotamatsuki/syogi-story-trainer/tree/4c13cab13c135de84974e9147a49b948fafa4eaf)。時刻付きログはUTC。標準の開発環境は Windows NT 10.0.26300、Core i7-8550U、Edge 159.0.4402.78、Node 22.17.0、Python 3.12、python-shogi 1.1.1。Ubuntu 24.04のActionsではNode 22、Python 3.12とPlaywright Chromiumを使用。
 
-章とルールの17局面・688合法手に加え、事前・事後原案20局面・243合法手をpython-shogiで独立照合した。新規E2Eでは感想戦から関連稽古を完了して本譜へ戻る経路と、2三の成銀で金を取る別解を確認する。音量・消音・動き軽減は既存設定を共用。聴取評価、実機、独立査読、外部試遊は未実施。[棋風・難度の生データと結果](OPPONENT_BENCHMARK.md)
+[固定候補のCI](https://github.com/ryotamatsuki/syogi-story-trainer/actions/runs/53070825216) 成功。[追加の証拠照合を含むCI](https://github.com/ryotamatsuki/syogi-story-trainer/actions/runs/53074525946) も成功。 [試遊版の識別と準備](RELEASE_NOTES.md) / [証拠一覧](evidence/rc2/README.md) / [判定表](QUALITY_SCORE.md)。開発側の自動試験を行った。外部査読、初見参加者、物理端末での手動完了票はいずれも0。
 
-基準版は `62cf211`。改修後は作業ブランチの Pages 成果物。Windows の Edge（Playwright）で、モバイル幅にはタッチコンテキストを使用した。章13題、作戦選択、成・不成、ヒントを取得した後の保存・復元、5手の稽古、感想戦の分岐、本譜保存、章修了・次章解放を確認した。
+## 将棋・教材・対戦
 
-## 教材とルール
+|確認方法|分母と観測結果|参照先|
+|---|---|---|
+|アプリの全合法手集合を各局面でpython-shogiと比較|144局の初期状態と8,554手後の計8,698状態、異なる局面8,380、661,011手の集合。打ち377,913、成り17,315、王手中1,507、詰み144。別に反転を含む境界32例。差異0|[集計](evidence/rc2/teaching/legal-summary.json)、[境界・王手・千日手](../../scripts/test-bogin-rules.mjs)|
+|JSON、SFEN、KIF、CSAを出力・再読込|6局×4形式の24件、破損・不正入力11例、旧CSA、保存の一部破損時の復帰。盤・結果・履歴を各形式で保持できる範囲で照合|[試験条件](../../scripts/test-bogin-records.mjs)、[往復記録](evidence/rc2/teaching/bogin-records.json)|
+|教材の正答・別解・応手と合法手を照合|章内38題で1,188手。うち追加25題744手。非公開A/B20題389手を含めた58題は1,577手、正答・許容手と応手114組。旧D/E20題の243手は別集計。重複判定の類似候補36組は独立審査待ち|[出題記録](EXAM_REVIEW.md)、[原案](ORIGINAL_REVIEW.md)、[未知題](ASSESSMENT_BANK.md)|
+|感想戦の事前ラベルと説明|6分類×6例。内部の非保留30/30一致、6件保留。144局の先手4,314手と固定36例で駒名・取られる手・王手・詰み・受け等の盤上事実を照合し、機械的な差異0。指導として妥当か、誤断定0かの独立確認は未実施|[内部結果](evidence/rc2/teaching/coach-results.json)、[追加照合](evidence/rc2/teaching/bogin-observations.json)|
+|実Wasmと手順再生|調整16、最終40。攻め7→12/20、守り8→14/20、総合40/40第一候補。採用差は最大84cp。別試験の先後交換144局は決着144、引分0、打切り0。標準対やさしいは52勝20敗|[測定時のSHA、旧値、除外、長考確認と限界](OPPONENT_BENCHMARK.md)|
+|既存の教材・道場・評価|教材検査、見本・旧教材、通常対局、短期実戦、支援、初回独力、同一問題の重複除外、翌日以降の再評価、重複報酬・未承認授与の抑止を確認|[CIの手順](../../.github/workflows/bogin-checks.yml)、[称号条件](../../scripts/test-bogin-mastery.mjs)、[実戦技能](evidence/rc2/browser/bogin-levels.txt)|
 
-| 検証 | 結果 |
+## 画面と保存の回帰
+
+手元のEdgeと候補CIのChromiumで各12スイート成功。[手元の所要時間と結果](evidence/rc2/browser/smokes.json) / [CIと照合](evidence/rc2/ci-artifacts.json)。幅375、390、430、768、1440pxで章の地図、突破、判断、見送り、実戦、感想戦、修了の7場面を保存した。
+
+|範囲|確認した経路・結果|
 |---|---|
-| `test-bogin-chapter.mjs` | 13題の全導入棋譜、解答・応手、待つ課題の反例、応用題の位置の重複、作戦選択、初回判定、誤答、ヒント、二重計上防止、旧修了記録の復元が通過 |
-| `audit-bogin-independent.py` | python-shogi 1.1.1 と17局面の合法手688手が一致。13教材と二歩、打ち歩詰め・詰み、強制成り、王手放置の4境界 |
-| `test-bogin-domain.mjs` | 既存9棋譜220手、29モデル課題、新旧含む開始6局面、復習・章条件が通過 |
-| `test-dojo-domain.mjs` / `validate-learning-data.mjs` | 旧4コース8経路43題、個別復習、教材8件・詰将棋30件のデータ検証が通過 |
-| `npm run build:pages` | TypeScript、Pagesの配信パス、Wasm用評価データの圧縮が通過 |
+|[棒銀](evidence/rc2/browser/bogin-chapter.txt)・[既存画面](evidence/rc2/browser/bogin.txt)・[道場](evidence/rc2/browser/dojo.txt)|両入口→13題→短い実戦→感想戦→再戦→修了。任意ヒント、別解、誤答、会話省略、次の稽古と次章の経路。|
+|[4章](evidence/rc2/browser/bogin-journey.txt)・[評価](evidence/rc2/browser/bogin-levels.txt)|関連稽古後に本譜・結果・注目手を戻し同テーマで再戦。投了、解析失敗、再読込、旧保存、候補25題、ヒント有無と実USI技能判定。別の3章も基本・分岐・5手番・感想戦・再挑戦。|
+|[PC](evidence/rc2/browser/bogin-pc.txt)・[棋譜](evidence/rc2/browser/pc-natural-game.json)|キーボード、駒打ち、成り。対人モードで両側を自動操作し20手でJSON保存、再読込・棋譜取込後に31手で自然終局。CPU戦の投了、成績、復元、保存拒否時のタブ内継続。|
+|[Wasm](evidence/rc2/browser/browser-engine.txt)・[助言](evidence/rc2/browser/coach-review.txt)・[起動](evidence/rc2/browser/bogin-availability.txt)|実エンジン応手、解析、本譜保護。読み込み中、失敗中、再試行中にも稽古を進行。|
+|[演出](evidence/rc2/browser/move-effects.txt)・[全般](evidence/rc2/browser/test.txt)・[物語と詰将棋](evidence/rc2/browser/story-tsume.txt)|消音・動き軽減・演出設定、通常の画面切替、既存の物語・詰将棋を回帰。音の聞こえ方は実機担当が確認する。|
 
-対戦中に生じうる移動と打ちの全ケース、千日手、入玉、持将棋の独立照合は未実施。合法性の一致に加える教材の受入条件は、有段者のレビューと学習者が根拠を説明できること。
+[縦横・拡大の12条件](evidence/rc2/browser/layout-samples.json) は幅320pxから、文字100〜200%。42件の主要操作部で44 CSS px未満0。盤の81升は別確認。測定場面の横はみ出しなし。全ページ画像では固定ナビが本文の途中に写る。端末のバーやノッチと重なるか、拡大時の盤と持駒を誤操作しないかは実機で確認が必要。
 
-## ブラウザ回帰
+## 公開版と候補の同条件比較
 
-8本のスモークスクリプトを実行した。章と既存機能を含む8本すべてで最終通過を確認した。通常対局の感想戦の修正後、同スクリプトを実Wasm付きで再実行した。
+[サイト上での起点確認](GAMEPLAY_REVIEW.md) と分け、両SHAのPagesビルドを同じPCとViteプレビューで交互に測定。[計測コード](../../scripts/benchmark-bogin-route.mjs)。各幅・版・温度につき20件、入口ごと10件、計160行。各行は次の独立した3シナリオを持つ。coldはシナリオごとの新規Edgeコンテキスト、warmは同じコンテキストでブラウザー保存を初期化した2度目の移動。ファイルやOS全体のキャッシュは消去していない。
 
-| スクリプト | 確認範囲 |
-|---|---|
-| `smoke-bogin-chapter.mjs` | 5幅を通しでプレイ。390pxで誤答・ヒント・成と不成・起動失敗を模擬・再開。別コンテキストで保存拒否を模擬し、継続できることを確認 |
-| `smoke-bogin.mjs` | 既存入門3題、任意見本・分岐、巻き戻し、自動再生、通常のやねうら王応手 |
-| `smoke-dojo.mjs` | 道場の基本・変化・日替わり・間隔復習、別コース解放、実Wasm応手 |
-| `smoke-move-effects.mjs` | 320/390/430pxの突破・詰み・動き設定 |
-| `smoke-browser-engine.mjs` | 準備中の着手と実Wasm、起動失敗から継続、評価ファイルのフォールバック。実測サンプルのエンジン準備は約1.13秒、圧縮評価データの転送は5,463,430バイト |
-| `smoke-coach-review.mjs` | 通常対局の本譜・分岐、戻る、比較候補が実戦手と同じ場合、スコア欠落、失敗、取り消し・再試行、実やねうら王Wasm |
-| `smoke-test.mjs` | 通常対局の先後、検討、棋譜読込、レビュー、解説教材、設定 |
-| `smoke-story-tsume.mjs` | 旧ストーリーと教材の往復、詰将棋の局面 |
+- 盤と初成功はナビゲーション開始から、入口を押して2七が操作可能になるまでと、2七→2六で「次へ進む」が表示されるまで。自動操作であり読み・思考を含まない。
+- 初応手は同じ実戦の再開データから9七→9六の着手先を押す直前から、標準の実Wasm応手が保存されるまで。
+- 解析は同じ5手番の感想戦用データから「AIの候補と比較」を押す直前から「やねうら王の探索候補」が出るまで。代替CPUを混ぜない。
 
-通常対局の感想戦では、短時間探索で評価値が揃わないと比較の入口を出さないケースが観測された。合法な探索候補と評価値の有無を分離し、候補を盤上で確認できるよう修正した。評価差は両方の確定スコアが得られた場合にだけ表示する。公開版にあった通常対局の設定UIと、回帰試験の古いセレクタの不一致も修正した。
+数値はミリ秒。各セルは公開SHAのp50/p90 → 候補のp50/p90。昇順の切上げ順位を用いる。
 
-GitHub Actions の初回実行では教材検証と Pages ビルドが通過した。Playwright 1.60.0 が `ubuntu-latest` の Ubuntu 26.04 をサポートしていなかったため、Chromium 検証は Ubuntu 24.04 で実行する設定に変更した。
+|Edge幅・温度|盤操作可|自動初成功|CPU初応手|解析|
+|---|---:|---:|---:|---:|
+|1440 cold|372/479 → 422/494|503/636 → 558/659|1189/1295 → 1050/1100|1420/1430 → 1418/1459|
+|1440 warm|206/264 → 212/303|329/391 → 342/433|1094/1168 → 971/1046|1406/1429 → 1405/1448|
+|390 cold|370/474 → 391/483|526/660 → 553/641|1156/1211 → 1040/1122|1413/1439 → 1421/1445|
+|390 warm|194/228 → 195/242|345/426 → 332/398|1044/1140 → 958/1016|1405/1427 → 1415/1440|
 
-## 画面証拠
+候補のcold自動初成功を入口別に見ると、1440は初級520/659、経験者558/624、390は初級539/631、経験者553/641。初応手は両幅で短縮。cold盤p90は15ms、9ms長く、解析p90も増加した。1440測定の一部で別のアーカイブ・資料処理が同時進行。PCループバックでの記述値であり、統計的な差、速度の非劣化、通常回線の実機目標、初見者の180秒以内を証明しない。
 
-| 幅 | タイトル・地図 | 龍への成り込み | 応用試験 | 道場主 | 感想戦・分岐 | 修了 |
-|---:|---|---|---|---|---|---|
-| 375px | [地図](evidence/after-375-map.jpg) | [突破](evidence/after-375-breakthrough.jpg) | [試験](evidence/after-375-exam.jpg) | [実戦入口](evidence/after-375-trial.jpg) | [変化](evidence/after-375-review.jpg) | [結果](evidence/after-375-ending.jpg) |
-| 390px | [地図](evidence/after-390-map.jpg) | [突破](evidence/after-390-breakthrough.jpg) | [試験](evidence/after-390-exam.jpg) | [実戦入口](evidence/after-390-trial.jpg) | [変化](evidence/after-390-review.jpg) | [結果](evidence/after-390-ending.jpg) |
-| 430px | [地図](evidence/after-430-map.jpg) | [突破](evidence/after-430-breakthrough.jpg) | [試験](evidence/after-430-exam.jpg) | [実戦入口](evidence/after-430-trial.jpg) | [変化](evidence/after-430-review.jpg) | [結果](evidence/after-430-ending.jpg) |
-| 768px | [地図](evidence/after-768-map.jpg) | [突破](evidence/after-768-breakthrough.jpg) | [試験](evidence/after-768-exam.jpg) | [実戦入口](evidence/after-768-trial.jpg) | [変化](evidence/after-768-review.jpg) | [結果](evidence/after-768-ending.jpg) |
-| 1440px | [地図](evidence/after-1440-map.jpg) | [突破](evidence/after-1440-breakthrough.jpg) | [試験](evidence/after-1440-exam.jpg) | [実戦入口](evidence/after-1440-trial.jpg) | [変化](evidence/after-1440-review.jpg) | [結果](evidence/after-1440-ending.jpg) |
+[1440集計](evidence/rc2/timing/timing-1440.json)・[原記録](evidence/rc2/timing/timing-1440.jsonl) / [390集計](evidence/rc2/timing/timing-390.json)・[原記録](evidence/rc2/timing/timing-390.jsonl)
 
-いずれの幅も横方向のはみ出しと盤の幅を計測し、章開始から修了までプレイした。画像は全ページなので画面高を超える内容も含む。モバイル幅の比較に使った操作領域は CSS px。iPhone・Androidの実機、スクリーンリーダーの聴取試験、拡大文字での全画面巡回は未実施。[改善前の画像](BASELINE_AUDIT.md)
+## 配布物そのものを開く試験
 
-## 性能の比較
+[照合記録](evidence/rc2/ci-artifacts.json)。CIのWeb ZIPと画面ZIPを取得してSHA-256を確認。WindowsローカルとCIのWeb25ファイルは21件のバイト一致、2件の改行差、2件のgzipヘッダー差で、展開データ一致。試遊用はCIのZIPを保持。配信された25ファイルを照合し、担当者限定資料を配信しないことを確認した。
 
-Windows Edge、390 × 844 CSS px、ローカル配信。版ごとに新規コンテキスト10回と、そのコンテキストでの再表示10回を測定した。値は p50 / p90 のミリ秒。章の値には入口のボタンを押して盤の操作が可能になるまでの自動操作を含む。基準版と改修版は入口の内容が異なる。
+[配布試験](../../scripts/test-bogin-delivery.mjs) で、初期状態から13題、実エンジン、解析、関連稽古、本譜復帰、分岐、再戦の最初の応手までを確認した。以下は同じWeb ZIPの専用計時モード。各環境3指標×cold/warm×10回、計120値。単位はms、p50/p90。上の版間比較と配信方法・起点が異なる。
 
-| 画面 | 条件 | 改善前 | 改善後 |
-|---|---|---:|---:|
-| 起動から通常対局盤 | 初回 | 298 / 481 | 304 / 507 |
-| 起動から通常対局盤 | 再表示 | 112 / 137 | 124 / 147 |
-| 章への遷移から最初の稽古盤 | 初回 | 398 / 511 | 349 / 453 |
-| 章への遷移から最初の稽古盤 | 再表示 | 280 / 354 | 241 / 302 |
-
-章への遷移時の画像転送は116,570から389,594バイトに増加した。計測時は音を消しており、外部音源の転送は0バイト。EdgeのJavaScriptヒープ概算は初回p90で6から5MiB、再表示p90で10から9MiB。ブラウザ全体・Wasmメモリを含む値とは異なる。実機・ネットワーク制約を含むベンチマークとAI初回応手時間のp50/p90は未計測。
-
-追加の「待つ」課題の画面。 [375px](evidence/after-375-exam-wait.jpg) · [390px](evidence/after-390-exam-wait.jpg) · [430px](evidence/after-430-exam-wait.jpg) · [768px](evidence/after-768-exam-wait.jpg) · [1440px](evidence/after-1440-exam-wait.jpg)
-
-## 再現方法
-
-### 今回の棋風と難度の結果
-
-過去20局面のログを新しい判定で再点検し、第一候補が上下限付きの局面が6、比較できる別候補がない局面が7あることを確認した。後者などの除外候補の内訳は深さ違い7、候補の上下限9、評価差超過1。これらは候補単位の計数で、局面数とは分母が異なる。
-
-候補選択では、終了間際の上下限値に対し、同じ最終第一候補が出ていた直前の確定深さを参照する。王手・詰み、100の評価差上限を維持し、相手に直ちに取られる無償の大駒移動を除く。攻めの銀の前進は盤の中央以遠、守りの金銀移動は玉に近づくことを数える。この特徴定義は前回と異なるため、前回の増分との直接比較には使わない。
-
-| 実Wasm、各500ms、MultiPV 3 | 攻めの特徴率 | 守りの特徴率 | 選択が変わった局面 |
+|Windows自動試験|盤操作可|初応手|解析|
 |---|---:|---:|---:|
-| 既存20局面 | 5/20 → 6/20（+5ポイント） | 1/20 → 3/20（+10ポイント） | 攻め1、守り2 |
-| 追加12局面 | 1/12 → 1/12（0ポイント） | 0/12 → 0/12（0ポイント） | 攻め0、守り0 |
+|[Edge 1440](evidence/rc2/browser/distribution-edge-1440.json) cold|271/292|923/991|990/1018|
+|Edge 1440 warm|94/122|1071/1102|1131/1180|
+|[WebKit 26.4 390](evidence/rc2/browser/distribution-webkit-390.json) cold|319/403|1280/1360|1395/1566|
+|WebKit 26.4 390 warm|234/247|1437/1478|1456/1590|
 
-総合は各集合で第一候補と全件一致。正式目標の20ポイント増には未達。[局面、候補、除外理由、応手時間](evidence/bogin-opponents-r2.jsonl)
+[試験用ホストでの障害と対照起動](evidence/rc2/browser/operator.json)。Edge 390px、HTTP、secureContext=false。評価ファイルに15秒の遅延、HTTP 503、再試行時の遅延を入れ、各段階で1題ずつ進行。復帰後は実USIの5応手と解析に成功。対照も両入口と2七歩の着手を確認した。Windows WebKitをiOS Safariとして数えない。端末別の通常回線でのp90は [手動票](evidence/rc2/device-summary.json) が空のため未測定。
 
-難度のパイロットは2開始局面で先後交換、同じ各80ms、レベル別に標準と4件ずつ比較した。入門は4敗。やさしいは4件とも60手上限に達し打ち切った。打ち切りは引分と区別する。これは通常対局の難度差を確定する証拠ではない。目標100–200局、より多い独立開始局面、端末差と人間の難度評価は残る。[難度パイロットの棋譜](evidence/bogin-difficulty-pilot.jsonl)
+## 引き渡し用資料
 
-棋風の比較に難度パイロットも加える場合は、実行前に `BOGIN_DIFFICULTY=1` を環境変数に設定する。ブラウザーと同じ実エンジンを使った時間制探索のため、選択が実行ごとに変わる場合がある。
+試遊用は起動案内、参加案内、ローカル配信、実機担当用計時ページ、本体ZIPの5ファイル。[パッケージ試験](../../scripts/test-bogin-packages.py) で両キットを一時フォルダーに展開し、実際に配信試験した内容との一致、リンク、独立判定票15行、4集計の再現、非公開58題と原案20題の合法性を確認する。担当者用の `CHECKSUMS.json` は配布直後に全件照合し、作業中は指定の10票だけを変更対象とする。
 
-### 継続開発の追加検証
+[集計処理の単体・結合試験](../../scripts/test-bogin-protocol.py) は合成入力を使う8試験。合計80でも必須項目不足、判定の欠測、未解決の重大報告、時期外の再訪、比較の不成立、盲検の根拠不足、指導の不一致などで受入に進まないことを検査。合成した値は手元の記入票・実測値・独立証拠に使用しない。
 
-- 章の既習8題を間隔復習へ追加。応用試験と手本付き課題、同じ局面の対照題は復習ノートから除く。初回成績とは別に復習の日時を管理する。日時のない旧記録は復習可能として扱う。
-- 実戦を中断して別の復習を始めても、章の対局は専用の記録から再開できる。ブラウザの再読込を含む経路を章E2Eで確認する。
-- 9見本から後手番で重複しない20局面を抽出し、実際のやねうら王Wasmで各500ms、MultiPV 3を探索。同じ探索結果に各棋風を適用した。攻めの特徴を持つ応手は6/20から8/20、守りは4/20から6/20、総合は第一候補と20/20で一致した。攻めと守りの特徴率はともに10ポイント増で、ロードマップの20ポイント増の目標には未達。難度別の連続対局と人間の難度評価は未実施。[探索ログ](evidence/bogin-opponents.jsonl)
+## 再現と正式判定
 
-棋風比較は Vite 開発サーバーを起動し、別シェルで `node scripts/benchmark-bogin-opponents.mjs` を実行する。棋風変更数と特徴率を出力し、局面・エンジン候補・探索時間・選択手を `reports/bogin-opponents.jsonl` に保存する。
-
-```sh
-npm ci
-node scripts/test-bogin-chapter.mjs
-python -m pip install python-shogi==1.1.1
-python scripts/audit-bogin-independent.py
-npm run build:pages
-npx playwright install chromium
-node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --base=/syogi-story-trainer/ --port 4173
-```
-
-別のシェルで `APP_URL=http://127.0.0.1:4173/syogi-story-trainer/` を設定し、`node scripts/smoke-bogin-chapter.mjs` を実行する。 `BOGIN_EVIDENCE_DIR` を省略すると `reports/bogin-chapter/` に出力する。 `BROWSER_EXECUTABLE_PATH` を設定するとローカルの Edge 等を指定できる。 `node scripts/benchmark-bogin-entry.mjs` で390pxの同一ブラウザについて cold/warm を各10回計測する。改善前ビルドには `BOGIN_BASELINE=1` を設定する。
-
-独立査読者は [要件対応表](REQUIREMENTS_TRACEABILITY.md) の G2・G5 と、[品質評価](QUALITY_SCORE.md) のハードゲートから確認できる。
+1. 固定コードで `npm ci`、`python -m pip install python-shogi==1.1.1`、`npx playwright install chromium`。候補の [CI定義](https://github.com/ryotamatsuki/syogi-story-trainer/blob/4c13cab13c135de84974e9147a49b948fafa4eaf/.github/workflows/bogin-checks.yml) の順で教材・ルールとエンジンの再生、`npm run build:pages`、`node scripts/audit-bogin-build.mjs`、`node scripts/run-bogin-smokes.mjs` を実行。Edgeを指定する場合は `BROWSER_EXECUTABLE_PATH`。出力先は `BOGIN_EVIDENCE_DIR` で分離する。
+2. 速度比較は公開版のPagesビルドを `.tmp/rc2-base-dist`、候補を `dist` に用意。候補の作業ツリーで `WIDTH` を1440、390の順に指定し、各回 `SAMPLES=20` で `node scripts/benchmark-bogin-route.mjs`。実サイトのURLからの値は混ぜない。
+3. 追加の照合は [PRのCI定義](../../.github/workflows/bogin-checks.yml) の通り。`python scripts/verify-bogin-evidence.py` は各監査の再生成後に実行する。配布物の確認には展開済みの試遊用キットを `BOGIN_PLAYER_DIR`、対照用を `BOGIN_CONTROL_DIR` に指定し、`node scripts/test-bogin-operator.mjs`、`SAMPLES=10` で `node scripts/test-bogin-delivery.mjs` と同 `--webkit` を使う。WebKitは別途Playwrightで用意する。
+4. [手動検査](DEVICE_TEST_CHECKLIST.md)、[査読](INDEPENDENT_REVIEW_CHECKLIST.md)、[試遊と追跡](PLAYTEST_PROTOCOL.md) を同じ候補で実施。現在 [独立判定と統合集計](evidence/rc2/acceptance.json) は未判定。開発用の合成テストデータは実績に含めない。

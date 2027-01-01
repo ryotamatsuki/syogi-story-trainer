@@ -54,11 +54,6 @@ function samplePositions(positions: PositionToReview[]): PositionToReview[] {
   return [...selected.values()];
 }
 
-function evaluation(line: EngineLine): number {
-  if (line.mate) return Math.sign(line.mate) * (30_000 - Math.abs(line.mate));
-  return line.scoreCp ?? 0;
-}
-
 function exactLine(lines: EngineLine[] | undefined, usi: string) {
   return lines?.slice().reverse().find(line =>
     line.pv?.[0] === usi && !line.bound && (line.scoreCp !== undefined || Boolean(line.mate))
@@ -143,7 +138,12 @@ export function EngineCoachReview({ state, player, settings, onFocus, onClose }:
             : await analyzeGamePosition(position.position, settings, 700, position.usi);
           if (!active) return;
           item.actualLine = played.bestmove === position.usi ? exactLine(played.info, position.usi) : undefined;
-          if (candidateLine && item.actualLine) item.gap = evaluation(candidateLine) - evaluation(item.actualLine);
+          const actual = item.actualLine;
+          if (candidateLine && actual && Number.isInteger(candidateLine.depth) && candidateLine.depth === actual.depth
+              && candidateLine.mate === undefined && actual.mate === undefined
+              && Number.isFinite(candidateLine.scoreCp) && Number.isFinite(actual.scoreCp)) {
+            item.gap = candidateLine.scoreCp! - actual.scoreCp!;
+          }
         } catch (error) {
           errorMessage = error instanceof Error ? error.message : String(error);
           break;
