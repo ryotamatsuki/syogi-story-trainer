@@ -58,14 +58,15 @@ try {
   await click(page,"見本棋譜・定跡稽古へ");
   const mapButton="定跡分岐マップ（9ルート）";
   const openMap=async()=>{await page.locator(".boginTop").getByRole("button",{name:"全体像",exact:true}).click();await click(page,mapButton);};
+  await page.screenshot({path:output+"/map-overview-390.png"});
   await click(page,mapButton);
   assert.equal(await page.locator("[data-route]").count(),9);
   assert.equal(await page.locator(".boginMapForkLabel").count(),7);
   assert.equal(await page.getByRole("region",{name:"13課題一覧"}).getByRole("button").count(),13);
   const widths=[360,390,768,1024,1440];
   async function layout(label){
-    const v=await page.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll(".boginRouteMap button,.boginMapActions button,.boginCompare button,.boginDrillList button")].some(b=>b.getBoundingClientRect().right>innerWidth+1||b.getBoundingClientRect().left<0),board:document.querySelector(".boardGrid")?.getBoundingClientRect().width}));
-    assert(v.scroll<=v.w+1&&!v.overflow,JSON.stringify(v));
+    const v=await page.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll(".boginRouteMap button,.boginMapActions button,.boginCompare button,.boginDrillList button")].some(b=>b.getBoundingClientRect().right>innerWidth+1||b.getBoundingClientRect().left<0),board:document.querySelector(".boardGrid")?.getBoundingClientRect().width,overlap:(()=>{const b=document.querySelector(".boardGrid")?.getBoundingClientRect(),n=document.querySelector(".boginNotes")?.getBoundingClientRect();return !!(b&&n&&b.left<n.right&&b.right>n.left&&b.top<n.bottom&&b.bottom>n.top);})()}));
+    assert(v.scroll<=v.w+1&&!v.overflow&&!v.overlap,JSON.stringify(v));
     if(v.board)assert(v.board>=(v.w<600?v.w*.72:260),JSON.stringify(v));
     await page.screenshot({path:output+"/map-"+label+"-"+v.w+".png"});
   }
@@ -119,6 +120,13 @@ try {
   assert(await page.getByRole("button",{name:"この局面から5手稽古",exact:true}).isDisabled());
   await click(page,"一手進む");
   const watch=await stored(page,studyKey);
+  await page.getByLabel("マップ実戦の難易度").selectOption("normal");
+  await page.getByLabel("マップ実戦の棋風").selectOption("defense");
+  await click(page,"この局面から終局まで");
+  const full=await stored(page,mapKey);
+  assert.equal(full.difficulty,"normal");assert.equal(full.profile,"defense");assert.equal(full.target,null);
+  await click(page,"← 中断");
+  await page.getByLabel("マップ実戦の難易度").selectOption("intro");
   await click(page,"この局面から5手稽古");
   await click(page,"← 中断");
   await page.reload();
@@ -141,6 +149,40 @@ try {
   assert((await stored(page,mapKey)).mapReviewed);
   assert.deepEqual(await stored(page,studyKey),watch);
   await assertOriginal();
+  // A failed new map save cannot overwrite the prior durable map record.
+  await page.evaluate(key=>{
+    const set=Storage.prototype.setItem;window.rejectMap=true;
+    Storage.prototype.setItem=function(k,v){if(k===key&&window.rejectMap)throw new DOMException("quota","QuotaExceededError");return set.call(this,k,v);};
+  },mapKey);
+  const durable=await stored(page,mapKey);
+  await click(page,"この局面から5手稽古");
+  const warning=page.getByRole("alert").filter({hasText:/進捗を保存できません/});
+  await warning.waitFor();assert.equal(await warning.count(),1);
+  assert.deepEqual(await stored(page,mapKey),durable);
+  await page.evaluate(()=>{window.rejectMap=false;});
+  await click(page,"保存を再試行");await warning.waitFor({state:"hidden"});
+  assert.equal((await stored(page,mapKey)).humanTurns,0);
+  await click(page,"← 中断");await assertOriginal();
+  // Fresh user: map rehearsal is non-credit preview and the normal lesson links back.
+  const fresh=await browser.newContext({viewport:{width:360,height:800}});
+  try{
+    const p=await fresh.newPage();
+    await p.goto(base+"?mode=learn&course=bogin");
+    await click(p,"見本棋譜・定跡稽古へ");await click(p,mapButton);
+    const drill=d.chapterDrills[0];
+    await p.getByRole("region",{name:"13課題一覧"}).getByRole("button",{name:new RegExp(drill.name)}).click();
+    if(drill.strategy)await click(p,drill.strategy);
+    await move(p,drill.answers[0]);
+    const record=await stored(p,d.chapterKey);
+    assert(!record?.drills?.[drill.id]?.solved);
+    await click(p,"定跡マップへ戻る");await click(p,"← 道場");
+    await click(p,"里の門へ");
+    await p.getByRole("button",{name:/この課題の定跡を見る|関連する定跡を見る/}).click();
+    const link=d.mapDrills.find(x=>x.id===drill.id);
+    const position=await stored(p,studyKey);
+    assert.equal(position.line,link.line);assert.equal(position.cursor,link.cursor);
+    assert(!(await stored(p,d.chapterKey))?.drills?.[drill.id]?.solved);
+  }finally{await fresh.close();}
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("PASS 9 endpoint practice starts / 13 linked drills / 7 actual forks / five viewport sizes / odd-turn guard / pause-reload / practice-review-return / original records");
 }finally{

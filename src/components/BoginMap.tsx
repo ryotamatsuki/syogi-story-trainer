@@ -44,6 +44,9 @@ export function BoginRouteMap({progress,chapter,onWatch,onPractice,onDrill,compl
   }
   return <section className="dojoCard boginRouteMap" aria-label="定跡分岐マップ">
     <div className="boginMapIntro"><h2>定跡分岐マップ</h2><p>共通の手順は一度だけ表示。枝を選ぶと、その局面から見直せます。</p><small>9ルート · 教材の例であり、唯一の正解ではありません。</small></div>
+    <details className="boginMapIndex"><summary>9ルートから直接選ぶ</summary>
+      {boginMap.children.map(n=><div key={n.id}><strong>{mapMove(n.line,n.from)}からの展開</strong><div className="boginDrillList">{n.routes.map(id=><button key={id} className="dojoBtn" onClick={()=>onWatch(id,0)}>{boginLine(id).title}</button>)}</div></div>)}
+    </details>
     <ul className="boginMapRoot">{node(boginMap,true)}</ul>
     <BoginDrillLinks chapter={chapter} onDrill={onDrill}/>
   </section>;

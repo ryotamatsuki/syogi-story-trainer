@@ -8,6 +8,7 @@ import { readJson, writeJson } from "../domain/progress";
 import { TrainingBoard } from "./TrainingBoard";
 import { BoginRouteMap, BoginMapOverview, BoginDrillLinks, BoginForkCompare, RouteCoverage } from "./BoginMap";
 import { ChapterProgress } from "../domain/boginChapter";
+import { boginProfiles, BoginProfile } from "../engine/boginOpponent";
 import { MapPosition, nearestFork, mapForks } from "../domain/boginMap";
 
 type Mode="overview"|"watch"|"guided"|"recall"|"branches"|"practice";
@@ -25,12 +26,13 @@ const stages=[["全体像","overview"],["見本","watch"],["一緒に指す","gu
 const modeLabel={overview:"棒銀の全体像",watch:"お手本を見る",guided:"師匠と一緒に指す",recall:"自力で再現する",branches:"相手の変化に対応",practice:"実戦へ"};
 export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel,chapter,onDrill,onMapGuide,onMapResume,mapResumeLabel,entryPosition,onEntryConsumed}:{
   onBack:()=>void;onGuide:(start:BoginStart,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;onReview:()=>void;onResume?:()=>void;resumeLabel?:string;
-  chapter:ChapterProgress;onDrill:(id:string)=>void;onMapGuide:(position:MapPosition,full:boolean,difficulty:"intro"|"easy"|"normal")=>void;
+  chapter:ChapterProgress;onDrill:(id:string)=>void;onMapGuide:(position:MapPosition,full:boolean,difficulty:"intro"|"easy"|"normal",profile?:BoginProfile)=>void;
   onMapResume?:()=>void;mapResumeLabel?:string;entryPosition?:MapPosition;onEntryConsumed:()=>void;
 }){
   const breakthroughEffect = useMoveEffect(500);
   const [s,setS]=useState(loadStudy);
   const [forkFocus,setForkFocus]=useState<string>();
+  const [mapProfile,setMapProfile]=useState<BoginProfile>("balanced");
   const [mapDifficulty,setMapDifficulty]=useState<"intro"|"easy"|"normal">("intro");
   const [p,setP]=useState(()=>{const old=readJson<Progress>(PROGRESS,initialProgress);return old&&Array.isArray(old.branches)?old:initialProgress;});
   const [success, setSuccess] = useState("");
@@ -156,8 +158,9 @@ export function BoginPanel({onBack,onGuide,onReview,onResume,resumeLabel,chapter
             <h2>この局面から実戦</h2>
             <p>先手番の局面から開始。初回の称号・対局記録は変わりません。{onMapResume&&" 新しい実戦を始めると前回のマップ実戦を置き換えます。"}</p>
             <label>難易度 <select aria-label="マップ実戦の難易度" value={mapDifficulty} onChange={e=>setMapDifficulty(e.target.value as typeof mapDifficulty)}><option value="intro">入門</option><option value="easy">やさしい</option><option value="normal">標準</option></select></label>
-            <button className="dojoBtn primary" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},false,mapDifficulty)}>この局面から5手稽古</button>
-            <button className="dojoBtn" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},true,mapDifficulty)}>この局面から終局まで</button>
+            {mapDifficulty!=="intro"&&<label>道場主の棋風 <select aria-label="マップ実戦の棋風" value={mapProfile} onChange={e=>setMapProfile(e.target.value as BoginProfile)}>{Object.entries(boginProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
+            <button className="dojoBtn primary" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},false,mapDifficulty,mapDifficulty==="intro"?undefined:mapProfile)}>この局面から5手稽古</button>
+            <button className="dojoBtn" disabled={display%2!==0} onClick={()=>onMapGuide({line:s.line,cursor:display},true,mapDifficulty,mapDifficulty==="intro"?undefined:mapProfile)}>この局面から終局まで</button>
             {display%2!==0&&<small>先手番になるまで一手進めるか戻ってください。</small>}
             {onMapResume&&<button className="dojoBtn" onClick={onMapResume}>{mapResumeLabel}</button>}
           </div>}

@@ -139,11 +139,11 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     persist({type:"guide",courseId:"bogin",kind:"basic",modelStart:start,chapterTrial,replayId,profile,moves,startLength:moves.length,difficulty:diff,target:full?null:5,humanTurns:0,hintText:"",response:"ここから相手の応手を見て、自分で判断しよう。"});
     window.scrollTo(0,0);
   };
-  const startMapGuide=(position:MapPosition,full:boolean,diff:Guide["difficulty"])=>{
+  const startMapGuide=(position:MapPosition,full:boolean,diff:Guide["difficulty"],profile?:BoginProfile)=>{
     if(!validMapStart(position))return;
     const moves=boginMoves(position.line,position.cursor);
     setBoginActive(true);setBoginLibrary(true);setBoginReview(false);
-    persist({type:"guide",courseId:"bogin",kind:"basic",mapStart:position,moves,startLength:moves.length,difficulty:diff,target:full?null:5,humanTurns:0,hintText:"",response:"定跡の続きから、相手の応手を自分で判断しよう。"});
+    persist({type:"guide",courseId:"bogin",kind:"basic",mapStart:position,profile,moves,startLength:moves.length,difficulty:diff,target:full?null:5,humanTurns:0,hintText:"",response:"定跡の続きから、相手の応手を自分で判断しよう。"});
     window.scrollTo(0,0);
   };
   const resumeMapGuide=mapGuide?()=>{
@@ -204,7 +204,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
   if(session?.type==="guide"&&(session.modelStart||session.mapStart)&&session.complete&&boginReview)return <BoginReview moves={session.moves} startLength={session.startLength} engineSettings={engineSettings}
     replayMode={session.mapStart?"定跡マップ実戦":session.replayId==="free"?"自由再戦":session.replayId?"章の再攻略":undefined}
     alreadyReviewed={session.mapStart?(!!session.mapReviewed||session.humanTurns===0):!!session.replayId&&chapter.replay?.id===session.replayId&&chapter.replay.review}
-    onBack={returnFromReview} onRetry={()=>session.mapStart?startMapGuide(session.mapStart,session.target===null,session.difficulty):startBoginGuide(session.modelStart!,session.target===null,session.difficulty,session.chapterTrial,session.profile,session.replayId)} onReviewNote={openReviewNote}
+    onBack={returnFromReview} onRetry={()=>session.mapStart?startMapGuide(session.mapStart,session.target===null,session.difficulty,session.profile):startBoginGuide(session.modelStart!,session.target===null,session.difficulty,session.chapterTrial,session.profile,session.replayId)} onReviewNote={openReviewNote}
     onPractice={session.chapterTrial&&!session.replayId?task=>startQuiz([task],"感想戦からの復習",undefined,true):undefined}
     onComplete={session.mapStart?()=>{persist({...session,mapReviewed:true});returnFromReview();}:session.chapterTrial&&qualifiesForPractice(session)?()=>{
       if(session.replayId){
@@ -377,7 +377,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       return;
     }
     if(pending.current?.key!==key){
-      pending.current={key,promise:requestBestMove(state,{...engineSettings,multiPV:session.difficulty==="easy"||(session.replayId&&session.profile)?3:1})};
+      pending.current={key,promise:requestBestMove(state,{...engineSettings,multiPV:session.difficulty==="easy"||((session.replayId||session.mapStart)&&session.profile)?3:1})};
     }
     pending.current.promise.then(result=>{
       if(!live||current.current.moves.join(" ")!==key)return;
@@ -389,7 +389,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       }
       let move=legalAnswer(state,result.bestmove);
       let source=result.source==="usi"?"やねうら王":"練習CPU";
-      if(result.source==="usi"&&(session.difficulty==="easy"||(session.replayId&&session.profile))){
+      if(result.source==="usi"&&(session.difficulty==="easy"||((session.replayId||session.mapStart)&&session.profile))){
         const profile=session.profile;
         const alternative=profile?chooseBoginReply(state,result,profile):findEasyEngineMove(state,result);
         if(alternative){move=alternative;source=profile?`やねうら王（${boginProfiles[profile]}）`:"やねうら王（稽古候補）";}
