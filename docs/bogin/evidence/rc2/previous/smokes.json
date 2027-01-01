@@ -1,0 +1,61 @@
+{
+  "sha": "b7a99b235739c7c8ecbf38274a969da1703d46ab",
+  "started": "2026-12-31T19:11:22.332Z",
+  "results": [
+    {
+      "script": "scripts/smoke-bogin-chapter.mjs",
+      "status": 0,
+      "ms": 36633
+    },
+    {
+      "script": "scripts/smoke-bogin.mjs",
+      "status": 0,
+      "ms": 62883
+    },
+    {
+      "script": "scripts/smoke-dojo.mjs",
+      "status": 0,
+      "ms": 11642
+    },
+    {
+      "script": "scripts/smoke-move-effects.mjs",
+      "status": 0,
+      "ms": 13977
+    },
+    {
+      "script": "scripts/smoke-browser-engine.mjs",
+      "status": 0,
+      "ms": 10022
+    },
+    {
+      "script": "scripts/smoke-coach-review.mjs",
+      "status": 0,
+      "ms": 14162
+    },
+    {
+      "script": "scripts/smoke-test.mjs",
+      "status": 0,
+      "ms": 8548
+    },
+    {
+      "script": "scripts/smoke-story-tsume.mjs",
+      "status": 0,
+      "ms": 4860
+    },
+    {
+      "script": "scripts/smoke-bogin-journey.mjs",
+      "status": 0,
+      "ms": 25180
+    },
+    {
+      "script": "scripts/smoke-bogin-levels.mjs",
+      "status": 0,
+      "ms": 26895
+    },
+    {
+      "script": "scripts/smoke-bogin-pc.mjs",
+      "status": 0,
+      "ms": 40403
+    }
+  ]
+}

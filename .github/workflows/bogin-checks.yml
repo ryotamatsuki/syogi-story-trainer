@@ -36,6 +36,7 @@ jobs:
           python scripts/audit-bogin-independent.py
           node scripts/test-bogin-rules.mjs
           node scripts/test-bogin-records.mjs
+          python scripts/test-bogin-protocol.py
           node scripts/test-bogin-coach.mjs
           node scripts/test-bogin-claims.mjs
           node scripts/test-bogin-mastery.mjs
@@ -44,9 +45,13 @@ jobs:
           python scripts/audit-bogin-independent.py .tmp/bogin-bank-audit.json
           node scripts/audit-bogin-assessment.mjs
           python scripts/audit-bogin-independent.py .tmp/bogin-chapter-ledger.json
+          python scripts/check-bogin-judgments.py .tmp/bogin-chapter-ledger.json
           node scripts/replay-bogin-rc.mjs
           node scripts/audit-bogin-move-sets.mjs
           python scripts/audit-bogin-move-sets.py
+          node scripts/audit-bogin-observations.mjs
+          python scripts/audit-bogin-observations.py
+          python scripts/verify-bogin-evidence.py
           for cohort in test matches sensitivity; do
             python scripts/audit-bogin-engines.py "$cohort" --dir docs/bogin/evidence/rc2/engine
           done

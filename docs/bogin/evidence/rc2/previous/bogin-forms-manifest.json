@@ -1,0 +1,73 @@
+{
+  "designSha256": "2f94774ccb4832a0ffec3314a1abbc665dfde5162c7cb2d3f2a5ab576e0ec8d7",
+  "keySha256": "4a91879b6245404a8762040a225b8c81d478e3ee4758ca8345eeff908d2e348e",
+  "items": 20,
+  "legalMoves": 429,
+  "acceptedMovesAndReplies": 61,
+  "sameFirstMoveAcrossSets": 2,
+  "exactOverlaps": 0,
+  "overlapsIgnoringEdgePawns": 0,
+  "levels": {
+    "G": {
+      "n": 5,
+      "plans": {
+        "攻める": 2,
+        "受ける": 2,
+        "待つ": 1
+      },
+      "meanLegal": 31.6,
+      "meanKey": 1.2,
+      "checked": 2,
+      "withHands": 2
+    },
+    "T": {
+      "n": 10,
+      "plans": {
+        "攻める": 4,
+        "受ける": 3,
+        "待つ": 3
+      },
+      "meanLegal": 28,
+      "meanKey": 2,
+      "checked": 2,
+      "withHands": 1
+    },
+    "R": {
+      "n": 10,
+      "plans": {
+        "攻める": 4,
+        "受ける": 4,
+        "待つ": 2
+      },
+      "meanLegal": 30.6,
+      "meanKey": 1.3,
+      "checked": 2,
+      "withHands": 1
+    },
+    "form-A": {
+      "n": 10,
+      "plans": {
+        "攻める": 4,
+        "受ける": 3,
+        "待つ": 3
+      },
+      "meanLegal": 20.9,
+      "meanKey": 2.8,
+      "checked": 2,
+      "withHands": 3
+    },
+    "form-B": {
+      "n": 10,
+      "plans": {
+        "攻める": 4,
+        "受ける": 3,
+        "待つ": 3
+      },
+      "meanLegal": 22,
+      "meanKey": 3.3,
+      "checked": 2,
+      "withHands": 3
+    }
+  },
+  "status": "内部原案・独立査読待ち"
+}

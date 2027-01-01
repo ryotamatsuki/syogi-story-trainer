@@ -1,0 +1,4 @@
+PASS 320/390/430px, actual vs candidate, two trial plies, return to the same ply and unchanged original record
+PASS identical candidate and manual review after engine failure
+PASS cancel and retry while a review search is in progress
+PASS real YaneuraOu Wasm review

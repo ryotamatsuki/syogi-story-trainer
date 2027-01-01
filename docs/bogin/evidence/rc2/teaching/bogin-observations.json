@@ -1,0 +1,26 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "games": 144,
+  "positions_checked": 4350,
+  "classification_counts": {
+    "fixed": {
+      "loss": 6,
+      "exchange": 6,
+      "check": 6,
+      "mate": 6,
+      "defense": 6,
+      "defer": 6
+    },
+    "games": {
+      "defer": 1334,
+      "exchange": 506,
+      "loss": 210,
+      "defense": 763,
+      "check": 1357,
+      "mate": 144
+    }
+  },
+  "trace_sha256": "0e601b592c6e94526e8f52232b30e9532c147e6181456e3581b49085f2a36c9d",
+  "mechanical_discrepancies": [],
+  "independent_teaching_review": null
+}

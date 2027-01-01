@@ -1,14 +1,22 @@
 // Build the reviewer's local kit only after both legality checks have passed.
 // The private template and answer key are deliberately excluded from dist/.
 import assert from "node:assert/strict";
-import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from "node:fs";
+import {existsSync,mkdirSync,readFileSync,writeFileSync,copyFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {loadDomain} from "./test-bogin-chapter.mjs";
 const d=await loadDomain();
-const dir="reports/rc2-assessor/";
-const sha=process.env.BOGIN_RC_SHA??execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+const dir=(process.env.BOGIN_REVIEW_DIR??"reports/rc2-assessor")+"/";
+const sha=process.env.BOGIN_RC_SHA??"4c13cab13c135de84974e9147a49b948fafa4eaf";
 assert(/^[0-9a-f]{40}$/.test(sha));
+execFileSync("git",["diff","--exit-code",sha,"--","src","public","package.json","package-lock.json"]);
+for(const filename of ["REVIEW.csv","RESPONSES.csv","BLIND.csv"]){
+  const file=dir+"private/"+filename;
+  if(!existsSync(file))continue;
+  const rows=readFileSync(file,"utf8").trim().split(/\r?\n/).slice(1);
+  assert(!rows.some(line=>filename==="RESPONSES.csv"?line.trim():line.split(",").slice(2).some(Boolean)),
+    "Preserve existing observations. Choose a new BOGIN_REVIEW_DIR.");
+}
 const json=file=>JSON.parse(readFileSync(file,"utf8"));
 const ledger=json(".tmp/bogin-assessor-ledger.json");
 const forms=json(".tmp/bogin-forms-manifest.json");
@@ -83,6 +91,24 @@ for(const [version,indices] of Object.entries(order)){
 }
 const key=ledger.map((r,i)=>entry(r,i+1,true));
 deck("private/key.html","教材・評価問題の照合台帳",key,ledger.map(r=>r.id));
+// Deterministic, unlabeled order for first-pass review. Keep the mapping
+// out of each HTML document, including ids such as "loss-1".
+const scramble=list=>[...list].sort((a,b)=>digest(a.id)<digest(b.id)?-1:1);
+const blind={Q:scramble(ledger),C:scramble(coaches)};
+const map=Object.fromEntries(Object.entries(blind).flatMap(([prefix,list])=>
+  list.map((r,i)=>[prefix+String(i+1).padStart(2,"0"),r.id])));
+write("private/blind-map.json",JSON.stringify(map,null,2));
+write("private/BLIND.csv","\uFEFFcandidate_sha,card,reviewer_id,plan_or_class,usi,alternatives,confidence,difficulty,reason\n"+
+  Object.keys(map).map(card=>[sha,card,...Array(7).fill("")].join(",")).join("\n"));
+deck("private/unaided.html","先行判定 Q",blind.Q.map((r,i)=>entry(r," Q"+String(i+1).padStart(2,"0"),false)));
+deck("private/coach-blind.html","先行判定 C",blind.C.map((c,i)=>{
+  const position=d.parseSfenPosition(c.sfen),first=d.parseUsiMove(c.move);
+  const after=d.applyMove(position,first);
+  const second=c.reply?d.parseUsiMove(c.reply):null;
+  return '<article><h1>C'+String(i+1).padStart(2,"0")+'</h1><p>先手　'+escape(d.describeMove(position,first))+
+    '（'+escape(c.move)+'）'+(second?' → 後手　'+escape(d.describeMove(after,second))+'（'+escape(c.reply)+'）':'')+
+    '</p><p>この手順から確認できる事実と、保留すべき点を記録してください。</p>'+diagram(c.sfen)+'</article>';
+}));
 deck("private/original.html","D・E原図の先行査読",old.map((r,i)=>'<article><h1>第'+(i+1)+'問</h1><p>先手の方針と着手を、盤面だけで考えてください。</p>'+diagram(r.sfen)+'</article>'),old.map(r=>r.id));
 deck("private/coach.html","感想戦の分類・説明点検",coaches.map(c=>{
   const f=feedback.find(r=>r.id===c.id);

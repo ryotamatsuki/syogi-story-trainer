@@ -1,0 +1,6 @@
+Browser 159.0.4402.78 automatic
+PASS blocked-storage-keeps-progress-in-tab no JS exceptions or cross-origin requests
+PASS orientation-zoom-mute no JS exceptions or cross-origin requests
+PASS pc-keyboard-and-resume no JS exceptions or cross-origin requests
+PASS natural-end-drop-promotion-restore no JS exceptions or cross-origin requests
+PASS real-cpu-resign-review-stats no JS exceptions or cross-origin requests

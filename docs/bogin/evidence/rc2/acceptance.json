@@ -1,0 +1,73 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "archive": "f37798534f1fcd94cbb91fbfa27c8d82478ca2c61b917f37685403eaa6dde68c",
+  "result": "withheld",
+  "decision": {
+    "assessors": 0,
+    "points": {
+      "A": null,
+      "B": null,
+      "C": null,
+      "D": null,
+      "E": null,
+      "F": null,
+      "G": null,
+      "H": null
+    },
+    "total": null,
+    "gates": {
+      "HG1": null,
+      "HG2": null,
+      "HG3": null,
+      "HG4": null,
+      "HG5": null,
+      "HG6": null,
+      "HG7": null
+    },
+    "numerical_thresholds": null,
+    "all_gates": false
+  },
+  "unmet_or_unknown": [
+    "scores_and_mandatory_minima",
+    "seven_gates",
+    "all_reviews_approved",
+    "independent_coach_check",
+    "judgment_overlap_review",
+    "three_platforms",
+    "cohort_and_followup",
+    "observed_clear_and_retained_record"
+  ],
+  "review": {
+    "planned": 114,
+    "reviewers": 0,
+    "decided": 0,
+    "decisions": {
+      "pending": 114
+    },
+    "form_approvals": 0,
+    "all_approved": false,
+    "suitable_for_scoring": false
+  },
+  "blind": {
+    "answered": 0,
+    "total": 94,
+    "coach_labels": 0,
+    "coach_evaluated": 0,
+    "coach_matches": 0,
+    "coach_precision": null,
+    "model_deferred": 6,
+    "assertions_reviewed": 0,
+    "assertion_issues": null
+  },
+  "pairs": {
+    "pending": 36
+  },
+  "participants": 0,
+  "responses": 0,
+  "reason_records": 0,
+  "playtest_status": "unmeasured",
+  "manual_devices": 0,
+  "device_status": "unmeasured",
+  "issues_recorded": 0,
+  "unresolved_critical": 0
+}

@@ -1,0 +1,4 @@
+Browser 159.0.4402.78 automatic
+PASS chapter-during-loading no JS exceptions or cross-origin requests
+PASS chapter-during-failed no JS exceptions or cross-origin requests
+PASS chapter-during-retrying no JS exceptions or cross-origin requests

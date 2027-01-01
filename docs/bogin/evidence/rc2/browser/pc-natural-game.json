@@ -1,0 +1,286 @@
+{
+  "startedFrom": "startpos",
+  "sfen": "l1+R1k1snl/4g1gb1/p1pp1pppp/9/1p7/P2P5/B1P1+pPP1P/1S1G3R1/LN2KGSNL w SN2Pp 32",
+  "result": "先手の勝ち",
+  "moves": [
+    {
+      "ply": 1,
+      "color": "black",
+      "usi": "2g2f",
+      "label": "2六歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 2,
+      "color": "white",
+      "usi": "8c8d",
+      "label": "8四歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 3,
+      "color": "black",
+      "usi": "2f2e",
+      "label": "2五歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 4,
+      "color": "white",
+      "usi": "8d8e",
+      "label": "8五歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 5,
+      "color": "black",
+      "usi": "6i7h",
+      "label": "7八金",
+      "piece": "G",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 6,
+      "color": "white",
+      "usi": "4a3b",
+      "label": "3二金",
+      "piece": "G",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 7,
+      "color": "black",
+      "usi": "2e2d",
+      "label": "2四歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 8,
+      "color": "white",
+      "usi": "2c2d",
+      "label": "2四歩",
+      "piece": "P",
+      "captured": "P",
+      "comment": ""
+    },
+    {
+      "ply": 9,
+      "color": "black",
+      "usi": "2h2d",
+      "label": "2四飛",
+      "piece": "R",
+      "captured": "P",
+      "comment": ""
+    },
+    {
+      "ply": 10,
+      "color": "white",
+      "usi": "P*2c",
+      "label": "2三歩打",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 11,
+      "color": "black",
+      "usi": "2d2h",
+      "label": "2八飛",
+      "piece": "R",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 12,
+      "color": "white",
+      "usi": "8e8f",
+      "label": "8六歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 13,
+      "color": "black",
+      "usi": "8g8f",
+      "label": "8六歩",
+      "piece": "P",
+      "captured": "P",
+      "comment": ""
+    },
+    {
+      "ply": 14,
+      "color": "white",
+      "usi": "8b8f",
+      "label": "8六飛",
+      "piece": "R",
+      "captured": "P",
+      "comment": ""
+    },
+    {
+      "ply": 15,
+      "color": "black",
+      "usi": "9g9f",
+      "label": "9六歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 16,
+      "color": "white",
+      "usi": "8f8h+",
+      "label": "8八飛成",
+      "piece": "R",
+      "captured": "B",
+      "comment": ""
+    },
+    {
+      "ply": 17,
+      "color": "black",
+      "usi": "7i8h",
+      "label": "8八銀",
+      "piece": "S",
+      "captured": "R",
+      "comment": ""
+    },
+    {
+      "ply": 18,
+      "color": "white",
+      "usi": "B*6h",
+      "label": "6八角打",
+      "piece": "B",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 19,
+      "color": "black",
+      "usi": "7h6h",
+      "label": "6八金",
+      "piece": "G",
+      "captured": "B",
+      "comment": ""
+    },
+    {
+      "ply": 20,
+      "color": "white",
+      "usi": "P*8e",
+      "label": "8五歩打",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 21,
+      "color": "black",
+      "usi": "B*9g",
+      "label": "9七角打",
+      "piece": "B",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 22,
+      "color": "white",
+      "usi": "5c5d",
+      "label": "5四歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 23,
+      "color": "black",
+      "usi": "6g6f",
+      "label": "6六歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 24,
+      "color": "white",
+      "usi": "5d5e",
+      "label": "5五歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 25,
+      "color": "black",
+      "usi": "R*5d",
+      "label": "5四飛打",
+      "piece": "R",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 26,
+      "color": "white",
+      "usi": "6a5b",
+      "label": "5二金",
+      "piece": "G",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 27,
+      "color": "black",
+      "usi": "5d8d",
+      "label": "8四飛",
+      "piece": "R",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 28,
+      "color": "white",
+      "usi": "5e5f",
+      "label": "5六歩",
+      "piece": "P",
+      "captured": null,
+      "comment": ""
+    },
+    {
+      "ply": 29,
+      "color": "black",
+      "usi": "8d8a+",
+      "label": "8一飛成",
+      "piece": "R",
+      "captured": "N",
+      "comment": ""
+    },
+    {
+      "ply": 30,
+      "color": "white",
+      "usi": "5f5g+",
+      "label": "5七歩成",
+      "piece": "P",
+      "captured": "P",
+      "comment": ""
+    },
+    {
+      "ply": 31,
+      "color": "black",
+      "usi": "8a7a",
+      "label": "7一龍",
+      "piece": "R",
+      "captured": "S",
+      "comment": ""
+    }
+  ]
+}

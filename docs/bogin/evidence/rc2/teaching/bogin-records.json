@@ -1,0 +1,170 @@
+[
+  {
+    "id": "mate",
+    "format": "json",
+    "plies": 31,
+    "sfen": "l1+R1k1snl/4g1gb1/p1pp1pppp/9/1p7/P2P5/B1P1+pPP1P/1S1G3R1/LN2KGSNL w SN2Pp 32",
+    "result": "先手の勝ち"
+  },
+  {
+    "id": "mate",
+    "format": "sfen",
+    "plies": 31,
+    "sfen": "l1+R1k1snl/4g1gb1/p1pp1pppp/9/1p7/P2P5/B1P1+pPP1P/1S1G3R1/LN2KGSNL w SN2Pp 32",
+    "result": "先手の勝ち"
+  },
+  {
+    "id": "mate",
+    "format": "kif",
+    "plies": 31,
+    "sfen": "l1+R1k1snl/4g1gb1/p1pp1pppp/9/1p7/P2P5/B1P1+pPP1P/1S1G3R1/LN2KGSNL w SN2Pp 32",
+    "result": "先手の勝ち"
+  },
+  {
+    "id": "mate",
+    "format": "csa",
+    "plies": 31,
+    "sfen": "l1+R1k1snl/4g1gb1/p1pp1pppp/9/1p7/P2P5/B1P1+pPP1P/1S1G3R1/LN2KGSNL w SN2Pp 32",
+    "result": "先手の勝ち"
+  },
+  {
+    "id": "resign",
+    "format": "json",
+    "plies": 1,
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL w - 2",
+    "result": "先手の勝ち（投了）"
+  },
+  {
+    "id": "resign",
+    "format": "sfen",
+    "plies": 1,
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL w - 2",
+    "result": null
+  },
+  {
+    "id": "resign",
+    "format": "kif",
+    "plies": 1,
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL w - 2",
+    "result": "先手の勝ち（投了）"
+  },
+  {
+    "id": "resign",
+    "format": "csa",
+    "plies": 1,
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL w - 2",
+    "result": "先手の勝ち（投了）"
+  },
+  {
+    "id": "promoted",
+    "format": "json",
+    "plies": 1,
+    "sfen": "4k4/9/9/2+R6/9/9/9/9/4K4 w - 2",
+    "result": null
+  },
+  {
+    "id": "promoted",
+    "format": "sfen",
+    "plies": 1,
+    "sfen": "4k4/9/9/2+R6/9/9/9/9/4K4 w - 2",
+    "result": null
+  },
+  {
+    "id": "promoted",
+    "format": "kif",
+    "plies": 1,
+    "sfen": "4k4/9/9/2+R6/9/9/9/9/4K4 w - 2",
+    "result": null
+  },
+  {
+    "id": "promoted",
+    "format": "csa",
+    "plies": 1,
+    "sfen": "4k4/9/9/2+R6/9/9/9/9/4K4 w - 2",
+    "result": null
+  },
+  {
+    "id": "repeated",
+    "format": "json",
+    "plies": 12,
+    "sfen": "9/4k4/9/9/9/9/9/4K4/9 b - 13",
+    "result": "千日手（指し直し）"
+  },
+  {
+    "id": "repeated",
+    "format": "sfen",
+    "plies": 12,
+    "sfen": "9/4k4/9/9/9/9/9/4K4/9 b - 13",
+    "result": "千日手（指し直し）"
+  },
+  {
+    "id": "repeated",
+    "format": "kif",
+    "plies": 12,
+    "sfen": "9/4k4/9/9/9/9/9/4K4/9 b - 13",
+    "result": "千日手（指し直し）"
+  },
+  {
+    "id": "repeated",
+    "format": "csa",
+    "plies": 12,
+    "sfen": "9/4k4/9/9/9/9/9/4K4/9 b - 13",
+    "result": "千日手（指し直し）"
+  },
+  {
+    "id": "perpetual",
+    "format": "json",
+    "plies": 12,
+    "sfen": "4k4/9/5R3/9/9/9/9/9/K8 b - 13",
+    "result": "後手の勝ち（連続王手の千日手）"
+  },
+  {
+    "id": "perpetual",
+    "format": "sfen",
+    "plies": 12,
+    "sfen": "4k4/9/5R3/9/9/9/9/9/K8 b - 13",
+    "result": "後手の勝ち（連続王手の千日手）"
+  },
+  {
+    "id": "perpetual",
+    "format": "kif",
+    "plies": 12,
+    "sfen": "4k4/9/5R3/9/9/9/9/9/K8 b - 13",
+    "result": "後手の勝ち（連続王手の千日手）"
+  },
+  {
+    "id": "perpetual",
+    "format": "csa",
+    "plies": 12,
+    "sfen": "4k4/9/5R3/9/9/9/9/9/K8 b - 13",
+    "result": "後手の勝ち（連続王手の千日手）"
+  },
+  {
+    "id": "interrupted",
+    "format": "json",
+    "plies": 20,
+    "sfen": "lnsgk1snl/6gb1/p1ppppppp/9/1p7/P8/2PPPPP1P/1S1G3R1/LN2KGSNL b RB2P 21",
+    "result": null
+  },
+  {
+    "id": "interrupted",
+    "format": "sfen",
+    "plies": 20,
+    "sfen": "lnsgk1snl/6gb1/p1ppppppp/9/1p7/P8/2PPPPP1P/1S1G3R1/LN2KGSNL b RB2P 21",
+    "result": null
+  },
+  {
+    "id": "interrupted",
+    "format": "kif",
+    "plies": 20,
+    "sfen": "lnsgk1snl/6gb1/p1ppppppp/9/1p7/P8/2PPPPP1P/1S1G3R1/LN2KGSNL b RB2P 21",
+    "result": null
+  },
+  {
+    "id": "interrupted",
+    "format": "csa",
+    "plies": 20,
+    "sfen": "lnsgk1snl/6gb1/p1ppppppp/9/1p7/P8/2PPPPP1P/1S1G3R1/LN2KGSNL b RB2P 21",
+    "result": null
+  }
+]

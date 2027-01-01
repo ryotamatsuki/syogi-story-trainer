@@ -1,0 +1,215 @@
+{
+  "candidate": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "status": "unmeasured",
+  "criteria_descriptive_only": {
+    "cohort": null,
+    "success_180s": null,
+    "unassisted_80pct": null,
+    "fun_4": null,
+    "voluntary_return_50pct": null,
+    "transfer_15pp": null,
+    "explanation_80pct": null,
+    "zero_fatal": null,
+    "improved_operations": null
+  },
+  "cohort": {
+    "registered": 0,
+    "beginners": 0,
+    "baseline_records": 0,
+    "age_band": {},
+    "experience": {},
+    "platform": {},
+    "network": {},
+    "entry": {},
+    "pre_set": {},
+    "form_state": {},
+    "difficulty": {},
+    "last_without_help": {},
+    "help_kind": {},
+    "missing_reason": {}
+  },
+  "outcomes": {
+    "registered": 0,
+    "first_success_seconds": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "pre": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "post": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "change_pp": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "fun": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "play_again": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "decision_mattered": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "difficulty_rating": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "hints": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "taps": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "mis_taps": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "backs": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "stops": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "wait_seconds": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "operations": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "unassisted": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "chapter": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "related": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "retry": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "main_line_ok": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "oral_help": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "explained": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "disagreement": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    },
+    "revisit": {
+      "yes": 0,
+      "observed": 0,
+      "registered": 0,
+      "missing": 0,
+      "share_observed": null,
+      "share_registered": null
+    }
+  },
+  "pending_followup": 0,
+  "enrolment_gaps": [],
+  "fatal": {
+    "observed": 0,
+    "events": null
+  },
+  "operations": {
+    "baseline": "27d2e852d37e946dd34ce739948cc1c09f54d5ea",
+    "matched": 0,
+    "planned": 4,
+    "base_events_per_100": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "candidate_events_per_100": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "paired_change": {
+      "n": 0,
+      "missing": 0,
+      "median": null
+    },
+    "improved": null
+  },
+  "subgroups": {},
+  "change_histogram_pp": {},
+  "missing_transfer_as_minus_100pp_sensitivity": {
+    "n": 0,
+    "missing": 0,
+    "median": null
+  }
+}

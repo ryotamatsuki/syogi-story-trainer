@@ -1,0 +1,243 @@
+{
+  "sha": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "artifact": "f37798534f1fcd94cbb91fbfa27c8d82478ca2c61b917f37685403eaa6dde68c",
+  "started": "2027-01-01T02:04:08.314Z",
+  "engine": "webkit",
+  "browser": "26.4",
+  "width": 390,
+  "automated": true,
+  "physicalDeviceCertification": false,
+  "measurements": [
+    {
+      "i": 1,
+      "task": "board",
+      "cold": 391,
+      "warm": 234
+    },
+    {
+      "i": 1,
+      "task": "reply",
+      "cold": 1360,
+      "warm": 1314
+    },
+    {
+      "i": 1,
+      "task": "analysis",
+      "cold": 1343,
+      "warm": 1456
+    },
+    {
+      "i": 2,
+      "task": "board",
+      "cold": 432,
+      "warm": 241
+    },
+    {
+      "i": 2,
+      "task": "reply",
+      "cold": 1280,
+      "warm": 1349
+    },
+    {
+      "i": 2,
+      "task": "analysis",
+      "cold": 1697,
+      "warm": 1544
+    },
+    {
+      "i": 3,
+      "task": "board",
+      "cold": 403,
+      "warm": 235
+    },
+    {
+      "i": 3,
+      "task": "reply",
+      "cold": 1289,
+      "warm": 1505
+    },
+    {
+      "i": 3,
+      "task": "analysis",
+      "cold": 1566,
+      "warm": 1590
+    },
+    {
+      "i": 4,
+      "task": "board",
+      "cold": 388,
+      "warm": 247
+    },
+    {
+      "i": 4,
+      "task": "reply",
+      "cold": 1245,
+      "warm": 1466
+    },
+    {
+      "i": 4,
+      "task": "analysis",
+      "cold": 1343,
+      "warm": 1580
+    },
+    {
+      "i": 5,
+      "task": "board",
+      "cold": 318,
+      "warm": 213
+    },
+    {
+      "i": 5,
+      "task": "reply",
+      "cold": 1353,
+      "warm": 1388
+    },
+    {
+      "i": 5,
+      "task": "analysis",
+      "cold": 1439,
+      "warm": 1408
+    },
+    {
+      "i": 6,
+      "task": "board",
+      "cold": 373,
+      "warm": 238
+    },
+    {
+      "i": 6,
+      "task": "reply",
+      "cold": 1355,
+      "warm": 1475
+    },
+    {
+      "i": 6,
+      "task": "analysis",
+      "cold": 1361,
+      "warm": 1641
+    },
+    {
+      "i": 7,
+      "task": "board",
+      "cold": 304,
+      "warm": 219
+    },
+    {
+      "i": 7,
+      "task": "reply",
+      "cold": 1361,
+      "warm": 1478
+    },
+    {
+      "i": 7,
+      "task": "analysis",
+      "cold": 1395,
+      "warm": 1450
+    },
+    {
+      "i": 8,
+      "task": "board",
+      "cold": 319,
+      "warm": 247
+    },
+    {
+      "i": 8,
+      "task": "reply",
+      "cold": 1267,
+      "warm": 1312
+    },
+    {
+      "i": 8,
+      "task": "analysis",
+      "cold": 1270,
+      "warm": 1451
+    },
+    {
+      "i": 9,
+      "task": "board",
+      "cold": 302,
+      "warm": 214
+    },
+    {
+      "i": 9,
+      "task": "reply",
+      "cold": 1229,
+      "warm": 1437
+    },
+    {
+      "i": 9,
+      "task": "analysis",
+      "cold": 1429,
+      "warm": 1446
+    },
+    {
+      "i": 10,
+      "task": "board",
+      "cold": 303,
+      "warm": 201
+    },
+    {
+      "i": 10,
+      "task": "reply",
+      "cold": 1278,
+      "warm": 1463
+    },
+    {
+      "i": 10,
+      "task": "analysis",
+      "cold": 1514,
+      "warm": 1464
+    }
+  ],
+  "served": 25,
+  "rehearsal": {
+    "drills": 13,
+    "realReplies": 5,
+    "analysis": "usi",
+    "related": true,
+    "historyPreserved": true,
+    "branch": true,
+    "retryReply": "usi",
+    "retryGoal": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。"
+  },
+  "ended": "2027-01-01T02:06:27.109Z",
+  "stats": {
+    "board": {
+      "cold": {
+        "n": 10,
+        "p50": 319,
+        "p90": 403
+      },
+      "warm": {
+        "n": 10,
+        "p50": 234,
+        "p90": 247
+      }
+    },
+    "reply": {
+      "cold": {
+        "n": 10,
+        "p50": 1280,
+        "p90": 1360
+      },
+      "warm": {
+        "n": 10,
+        "p50": 1437,
+        "p90": 1478
+      }
+    },
+    "analysis": {
+      "cold": {
+        "n": 10,
+        "p50": 1395,
+        "p90": 1566
+      },
+      "warm": {
+        "n": 10,
+        "p50": 1456,
+        "p90": 1590
+      }
+    }
+  },
+  "errors": []
+}

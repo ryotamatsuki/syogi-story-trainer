@@ -1,0 +1,319 @@
+{
+  "stats": {
+    "n": 36,
+    "classified": 30,
+    "deferred": 6,
+    "precision": 1,
+    "matrix": {
+      "loss": {
+        "loss": 6
+      },
+      "exchange": {
+        "exchange": 6
+      },
+      "check": {
+        "check": 6
+      },
+      "mate": {
+        "mate": 6
+      },
+      "defense": {
+        "defense": 6
+      },
+      "defer": {
+        "defer": 6
+      }
+    },
+    "mismatches": []
+  },
+  "rows": [
+    {
+      "id": "loss-1",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "3六歩で3六の銀を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "loss-2",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "7八飛成で7八の飛を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "loss-3",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "4六銀で4六の角を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "loss-4",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "2六歩で2六の金を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "loss-5",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "6五香で6五の桂を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "loss-6",
+      "expected": "loss",
+      "kind": "loss",
+      "fact": "6六歩で6六の銀を取られました。同じ升ですぐには取り返せません。犠牲の成否は未判定です。",
+      "question": "その駒を支えるか、相手の利きから外す手はあるかな？",
+      "drill": "block"
+    },
+    {
+      "id": "exchange-1",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "2四歩で2四の歩を取られました。ここでは2四飛と取り返せます。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "take"
+    },
+    {
+      "id": "exchange-2",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "6六飛で6六の銀を取られました。その前の6六銀でこちらも歩を取りました。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "open"
+    },
+    {
+      "id": "exchange-3",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "3三銀で3三の馬を取られました。その前の3三角成でこちらも角を取りました。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "open"
+    },
+    {
+      "id": "exchange-4",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "4五歩で4五の金を取られました。ここでは4五銀と取り返せます。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "open"
+    },
+    {
+      "id": "exchange-5",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "5五歩で5五の桂を取られました。ここでは5五飛と取り返せます。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "open"
+    },
+    {
+      "id": "exchange-6",
+      "expected": "exchange",
+      "kind": "exchange",
+      "fact": "2三金で2三の全を取られました。ここでは2三飛と取り返せます。",
+      "question": "交換の先まで見よう。飛車の道や次に狙う場所はどう変わった？",
+      "drill": "open"
+    },
+    {
+      "id": "check-1",
+      "expected": "check",
+      "kind": "check",
+      "fact": "5四飛は王手。相手は4一玉で受けました。",
+      "question": "王手のあと、攻めに加われる駒はあるかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "check-2",
+      "expected": "check",
+      "kind": "check",
+      "fact": "3三角は王手。相手は6一玉で受けました。",
+      "question": "王手のあと、攻めに加われる駒はあるかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "check-3",
+      "expected": "check",
+      "kind": "check",
+      "fact": "2二銀は王手。相手は2二玉で受けました。",
+      "question": "王手のあと、攻めに加われる駒はあるかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "check-4",
+      "expected": "check",
+      "kind": "check",
+      "fact": "8二歩成は王手。相手は8二玉で受けました。",
+      "question": "王手のあと、攻めに加われる駒はあるかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "check-5",
+      "expected": "check",
+      "kind": "check",
+      "fact": "5三桂は王手。相手は5一玉で受けました。",
+      "question": "王手のあと、攻めに加われる駒はあるかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "check-6",
+      "expected": "check",
+      "kind": "check",
+      "fact": "相手の5二飛が王手。",
+      "question": "次は指す前に、自分の玉に届く相手の利きを探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "mate-1",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "2二金で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "mate-2",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "8二金で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "mate-3",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "5二飛打で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "mate-4",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "1二金打で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "mate-5",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "9二金打で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "mate-6",
+      "expected": "mate",
+      "kind": "mate",
+      "fact": "3二飛打で詰み。王手を解く合法手がありません。",
+      "question": "相手の玉が逃げられないのは、どの駒の利きかな？",
+      "drill": "dragon"
+    },
+    {
+      "id": "defense-1",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "4九玉で王手を解きました。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defense-2",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "5八金打で王手を解きました。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defense-3",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "6九玉で王手を解きました。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defense-4",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "5八金で王手を解きました。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defense-5",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "6八玉で王手を解きました。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defense-6",
+      "expected": "defense",
+      "kind": "defense",
+      "fact": "2七で取られそうだった駒は、4七飛の直後には取られません。",
+      "question": "相手の次の狙いはどこかな？ 受けたあと、もう一度攻める場所を探そう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defer-1",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "2六歩の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "8筋の次の一手で、取られそうな駒があるか確かめよう。",
+      "drill": "counter"
+    },
+    {
+      "id": "defer-2",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "7六歩の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
+      "drill": "push"
+    },
+    {
+      "id": "defer-3",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "4六銀の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
+      "drill": "push"
+    },
+    {
+      "id": "defer-4",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "7八金の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
+      "drill": "push"
+    },
+    {
+      "id": "defer-5",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "6八飛の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
+      "drill": "push"
+    },
+    {
+      "id": "defer-6",
+      "expected": "defer",
+      "kind": "defer",
+      "fact": "5八金の良し悪しは、ここまでの手順だけでは判断を保留します。",
+      "question": "仕掛けの前に、同じ場所を飛車と銀で支えられるか数えてみよう。",
+      "drill": "push"
+    }
+  ]
+}

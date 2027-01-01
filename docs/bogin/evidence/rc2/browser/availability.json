@@ -1,0 +1,11 @@
+{
+  "sha": "4c13cab13c135de84974e9147a49b948fafa4eaf",
+  "started": "2027-01-01T01:42:34.833Z",
+  "results": [
+    {
+      "script": "scripts/smoke-bogin-availability.mjs",
+      "status": 0,
+      "ms": 10672
+    }
+  ]
+}

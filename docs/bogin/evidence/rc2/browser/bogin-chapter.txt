@@ -1,0 +1,10 @@
+Edge 375px first click through correct move 677ms
+PASS chapter 375px map → drills → trial → review variation → ending → next chapter
+PASS chapter 390px map → drills → trial → review variation → ending → next chapter
+Edge 430px first click through correct move 257ms
+PASS chapter 430px map → drills → trial → review variation → ending → next chapter
+Edge 768px first click through correct move 322ms
+PASS chapter 768px map → drills → trial → review variation → ending → next chapter
+Edge 1440px first click through correct move 264ms
+PASS chapter 1440px map → drills → trial → review variation → ending → next chapter
+PASS chapter remains playable when storage rejects writes

@@ -1,0 +1,9 @@
+PASS preloading + legal first move during loading + real Wasm reply + one worker {
+  packed: true,
+  evaluationBytes: 5463430,
+  wasmReadyMs: 202.70000004768372,
+  evalReadyMs: 1420,
+  readyMs: 1713.4000000953674
+}
+PASS failed startup + two practice CPU turns + explicit retry + real Wasm reply
+PASS missing packed asset -> raw eval compatibility + real Wasm reply
