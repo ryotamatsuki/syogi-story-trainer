@@ -17,6 +17,7 @@ interface BoardProps {
   onSquareClick: (square: Square) => void;
   guideMove?: Move;
   focusSquares?: Square[];
+  kingSafetySquares?: Square[];
   readOnly?: boolean;
   animateMove?: boolean;
   flipped?: boolean;
@@ -27,7 +28,7 @@ export function Board({
   selectedSquare,
   legalTargets,
   lastMove,
-  onSquareClick, guideMove, focusSquares = [], readOnly = false, animateMove = false, flipped = false
+  onSquareClick, guideMove, focusSquares = [], kingSafetySquares = [], readOnly = false, animateMove = false, flipped = false
 }: BoardProps) {
   const displayIndex = (index: number) => flipped ? 8 - index : index;
   const grid=useRef<HTMLDivElement>(null);
@@ -71,6 +72,7 @@ export function Board({
               isLast(square) ? "last" : "",
               piece && piece.color === (flipped ? "black" : "white") ? "gotePiece" : "",
               lastMove?.to.x === x && lastMove.to.y === y ? "lastDestination" : "",
+              kingSafetySquares.some(p=>p.x===x&&p.y===y)?"kingSafetyFocus":"",
               focusSquares.some(p=>p.x===x&&p.y===y)?"studyFocus":"",
               guideMove?.from?.x===x&&guideMove.from.y===y?"studyFrom":"",
               guideMove?.to.x===x&&guideMove.to.y===y?"studyTo":""

@@ -23,6 +23,7 @@ import {
   applyMove,
   colorLabels,
   generateLegalMoves,
+  explainMoveRestriction,
   getPiece,
   initialState,
   isInCheck,
@@ -141,6 +142,8 @@ export default function App() {
     if (selectedSquare) return legalMovesForSquare(state, selectedSquare);
     return [];
   }, [selectedDrop, selectedSquare, state]);
+
+  const moveRestriction = useMemo(() => view === "play" && selectedSquare ? explainMoveRestriction(state, selectedSquare) : undefined, [view, selectedSquare, state]);
 
   const lastRecord = state.history[state.history.length - 1];
   const lastMove = lastRecord?.move;
@@ -331,7 +334,8 @@ export default function App() {
       (move) => move.to.x === square.x && move.to.y === square.y
     );
     if (candidates.length === 0) {
-      setSelectedSquare(null);
+      // Keep the explanation visible when a king-safety-restricted move is attempted.
+      if (!moveRestriction || (selectedSquare.x === square.x && selectedSquare.y === square.y)) setSelectedSquare(null);
       return;
     }
 
@@ -554,6 +558,7 @@ export default function App() {
             <p className="gameConditions">{describeSetup({
               mode: playMode, color: humanColor, difficulty: cpuDifficulty, handicap: activeHandicap
             })}</p>
+            {moveRestriction && <p className="kingSafetyNotice" role="status">{moveRestriction.message}</p>}
             <PieceStand
               state={state}
               color={topColor}
@@ -568,6 +573,7 @@ export default function App() {
               state={state}
               selectedSquare={selectedSquare}
               legalTargets={legalTargets}
+              kingSafetySquares={moveRestriction?.focus}
               lastMove={lastMove}
               onSquareClick={handleSquareClick}
               flipped={bottomColor === "white"}

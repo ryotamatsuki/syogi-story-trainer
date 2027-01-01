@@ -606,6 +606,42 @@ export function legalMovesForSquare(state: GameState, square: Square): Move[] {
   );
 }
 
+/** Explain king-safety restrictions without changing the legal-move generator. */
+export function explainMoveRestriction(state: GameState, square: Square): { message: string; focus: Square[] } | undefined {
+  const piece = getPiece(state.board, square);
+  const king = findKing(state.board, state.turn);
+  if (!piece || piece.color !== state.turn || !king || state.result) return;
+  const unsafe = pieceMoves(state.board, square, piece).some(move =>
+    getPiece(state.board, move.to)?.kind !== "K" && isInCheck(applyMoveUnchecked(state, move, state.turn), state.turn)
+  );
+  if (!unsafe) return;
+  const attackers = (board: Board): Square[] => {
+    const result: Square[] = [];
+    board.forEach((row, y) => row.forEach((p, x) => {
+      if (p && p.color !== state.turn && pieceMoves(board, { x, y }, p).some(m =>
+        m.to.x === king.x && m.to.y === king.y)) result.push({ x, y });
+    }));
+    return result;
+  };
+  if (isInCheck(state, state.turn)) {
+    return { message: "王手です。玉（おうさま）を守る手だけ指せます。", focus: [king, ...attackers(state.board)] };
+  }
+  if (piece.kind === "K") {
+    return { message: "相手の駒がきいているマスには、玉を動かせません。", focus: [king] };
+  }
+  const board = state.board.map(row => row.slice());
+  board[square.y][square.x] = null;
+  const threats = attackers(board);
+  const threat = threats[0];
+  if (!threat) return;
+  const enemy = getPiece(board, threat)!;
+  const name = enemy.kind === "R" && !enemy.promoted ? "飛車" : enemy.kind === "L" && !enemy.promoted ? "香車" : pieceText(enemy);
+  return {
+    message: `${pieceText(piece)}は${squareLabel(threat)}の${name}から${squareLabel(king)}の玉を守っています。王手になる手は指せません。`,
+    focus: [king, ...threats]
+  };
+}
+
 export function legalDropsForPiece(state: GameState, kind: PieceKind): Move[] {
   return generateLegalMoves(state).filter((move) => move.drop === kind);
 }
