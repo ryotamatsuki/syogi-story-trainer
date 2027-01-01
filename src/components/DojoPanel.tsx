@@ -95,7 +95,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     const next={...chapterRef.current,...patch,version:2 as const};
     chapterRef.current=next;
     setChapter(next);
-    try{if(!writeJson(chapterKey,next))throw Error("保存不可");}catch{setNotice("端末に章の進捗を保存できません。この画面を開いている間は続けられます。");}
+    writeJson(chapterKey,next); // App owns the single pending-save warning.
   }
   const [lastBogin,setLastBogin]=useState(()=>{
     const previous=loadSession(BOGIN_LAST_KEY);
@@ -122,7 +122,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
     if(next?.type==="guide"&&next.replayId){
       if(next.replayId==="free")setFreeGuide(next);
       else setReplayGuide(next);
-      if(!writeJson(next.replayId==="free"?BOGIN_FREE_REPLAY_KEY:BOGIN_REPLAY_KEY,next))setNotice("再攻略の対局を端末に保存できませんでした。");
+      writeJson(next.replayId==="free"?BOGIN_FREE_REPLAY_KEY:BOGIN_REPLAY_KEY,next);
       return;
     }
     setSaved(next);
@@ -214,7 +214,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
   if(session?.type==="guide"&&session.complete&&boginReview){
     const course=courses.find(c=>c.id===session.courseId)!;
     return <BoginReview moves={session.moves} startLength={session.startLength} engineSettings={engineSettings}
-      place={reviewPlace} outcome={session.outcome??replayUsi(session.moves).result??"5手の稽古を完了"}
+      place={session.replayId && chapter.replay?.id===session.replayId && chapter.replay.review ? {index:0,tried:true} : reviewPlace} outcome={session.outcome??replayUsi(session.moves).result??"5手の稽古を完了"}
       otherCourse={session.modelStart?undefined:course.objective} reducedMotion={chapter.reducedMotion}
       onBack={returnFromReview} onRetry={goal=>session.modelStart
         ?startBoginGuide(session.modelStart,session.target===null,session.difficulty,session.chapterTrial,session.profile,goal,session.replayId)
@@ -479,7 +479,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
         {state.turn==="white"?<button className="dojoBtn" onClick={()=>applyReply(chooseFallbackMove(state,engineSettings),"練習CPU（手動切替）")}>待たずに練習CPUで応手</button>:
           <button className="dojoBtn" disabled={hintBusy} onClick={()=>void hint()}>{hintBusy?"候補を確認中…":"師匠に候補を聞く"}</button>}
         {session.hintText&&<p className="dojoHint">{session.hintText}</p>}
-        {(error||notice)&&<p role="status">{error||notice}</p>}
+        {error&&<p role="status">{error}</p>}
         {session.target===null&&state.turn==="black"&&<div className="dojoSwitch">
           {session.humanTurns>=5&&<button onClick={()=>onFinish({...session,outcome:"途中で稽古を終了しました。"})}>稽古を終える</button>}
           <button onClick={()=>onFinish({...session,outcome:"自分から投了"})}>投了</button>
