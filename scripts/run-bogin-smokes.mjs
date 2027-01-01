@@ -5,7 +5,7 @@ import {spawn} from "node:child_process";
 import {mkdir,writeFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
 
-const all=["bogin-chapter","bogin","dojo","move-effects","browser-engine","coach-review","test","story-tsume","bogin-journey","bogin-levels","bogin-pc","bogin-availability"];
+const all=["bogin-chapter","bogin","dojo","move-effects","browser-engine","coach-review","test","story-tsume","bogin-journey","bogin-levels","bogin-pc","bogin-availability","bogin-replay"];
 const base="/syogi-story-trainer/";
 const output=process.env.BOGIN_EVIDENCE_DIR??"reports/rc2-browser";
 await mkdir(output,{recursive:true});

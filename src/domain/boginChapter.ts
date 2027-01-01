@@ -53,7 +53,20 @@ export type DrillRecord = {
   solvedAt?: number;
   firstIndependent?: boolean;
 };
+export type ChapterReplay = {
+  id: string;
+  cursor: number;
+  drills: Record<string, DrillRecord>;
+  practice: boolean;
+  review: boolean;
+};
+export type DrillReplay = { count: number; last: DrillRecord };
+export const newChapterReplay = (id: string): ChapterReplay => ({id,cursor:0,drills:{},practice:false,review:false});
+export const replayComplete = (replay: ChapterReplay) => chapterDrills.every(d=>replay.drills[d.id]?.solved) && replay.practice && replay.review;
 export type ChapterProgress = {
+  replay?: ChapterReplay;
+  drillReplays?: Record<string, DrillReplay>;
+  replayClears?: number;
   mastery?: Mastery;
   entry?: "first" | "experienced";
   version?: 2;
@@ -70,12 +83,11 @@ export type ChapterProgress = {
 export const emptyDrill: DrillRecord = {hint:0,maxHint:0,mistakes:0,attempted:false};
 export const emptyChapter: ChapterProgress = {cursor:0,drills:{},practice:false,review:false,volume:0,ambience:0,reducedMotion:false,skipStory:false};
 
-export function restoreChapter(raw: unknown): ChapterProgress {
-  if (!raw || typeof raw !== "object") return emptyChapter;
-  const saved = raw as Partial<ChapterProgress>;
-  const drills: ChapterProgress["drills"] = {};
+function restoreCursor(cursor?: number) { return Number.isInteger(cursor) ? Math.max(0,Math.min(chapterDrills.length,cursor!)) : 0; }
+function restoreDrills(raw?: Record<string, DrillRecord | undefined>): Record<string, DrillRecord> {
+  const drills: Record<string, DrillRecord> = {};
   for (const drill of chapterDrills) {
-    const item = saved.drills?.[drill.id];
+    const item = raw?.[drill.id];
     if (!item || typeof item !== "object") continue;
     const solved = item.solved && drill.answers.includes(item.solved) ? item.solved : undefined;
     const hint = Number.isInteger(item.hint) ? Math.max(0, Math.min(3, item.hint)) : 0;
@@ -90,14 +102,31 @@ export function restoreChapter(raw: unknown): ChapterProgress {
       firstIndependent: Boolean(solved && drill.id !== "silver" && item.firstIndependent === true && !item.maxHint && !hint && !item.mistakes)
     };
   }
+  return drills;
+}
+
+export function restoreChapter(raw: unknown): ChapterProgress {
+  if (!raw || typeof raw !== "object") return emptyChapter;
+  const saved = raw as Partial<ChapterProgress>;
+  const drills = restoreDrills(saved.drills);
+  const replay = saved.replay;
+  const drillReplays: Record<string, DrillReplay> = {};
+  for (const drill of chapterDrills) {
+    const item = saved.drillReplays?.[drill.id];
+    const last = restoreDrills({[drill.id]:item?.last})[drill.id];
+    if (item && Number.isSafeInteger(item.count) && item.count>0 && last?.solved) drillReplays[drill.id]={count:item.count,last};
+  }
   return {
+    ...(replay && typeof replay.id==="string" && replay.id.length>0 ? {replay:{id:replay.id,cursor:restoreCursor(replay.cursor),drills:restoreDrills(replay.drills),practice:replay.practice===true,review:replay.review===true}} : {}),
+    ...(Object.keys(drillReplays).length ? {drillReplays} : {}),
+    ...(Number.isSafeInteger(saved.replayClears) && saved.replayClears!>0 ? {replayClears:saved.replayClears} : {}),
     ...(saved.entry==="first"||saved.entry==="experienced"?{entry:saved.entry}:{}),
     ...(saved.mastery?{mastery:restoreMastery(saved.mastery)}:{}),
     ...(saved.version===2?{version:2 as const}:{}),
     ...((saved.legacyComplete===true || (saved.version!==2 && !drills["exam-wait"]?.solved)) &&
       saved.practice===true && saved.review===true && chapterDrills.every(d=>d.id==="exam-wait"||drills[d.id]?.solved)
       ? {legacyComplete:true} : {}),
-    cursor: Number.isInteger(saved.cursor) ? Math.max(0,Math.min(chapterDrills.length,saved.cursor!)) : 0,
+    cursor: restoreCursor(saved.cursor),
     drills,
     practice: saved.practice === true,
     review: saved.review === true,

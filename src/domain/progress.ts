@@ -27,6 +27,13 @@ export interface GameStats {
 const unsaved = new Map<string,string>();
 const unreadable = new Set<string>();
 export const hasUnsavedProgress = () => unsaved.size > 0;
+// Retry only writes whose original data was readable. Never overwrite an unknown save.
+export function retryUnsavedProgress() {
+  for (const [key, raw] of [...unsaved]) {
+    if (unreadable.has(key)) continue;
+    writeJson(key, JSON.parse(raw));
+  }
+}
 export function subscribeToProgress(onChange: () => void) {
   window.addEventListener(PROGRESS_EVENT, onChange);
   return () => window.removeEventListener(PROGRESS_EVENT, onChange);

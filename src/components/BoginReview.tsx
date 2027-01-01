@@ -6,9 +6,9 @@ import { comparisonScores, observeDecision } from "../domain/boginCoach";
 import { TrainingBoard } from "./TrainingBoard";
 
 export type ReviewPlace = {index:number;tried:boolean};
-export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onReviewNote,onPractice,onComplete,place,outcome,otherCourse,reducedMotion}:{
+export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onReviewNote,onPractice,onComplete,place,outcome,otherCourse,reducedMotion,replayMode}:{
   moves:string[];startLength:number;engineSettings:EngineSettings;onBack:()=>void;onRetry:(goal:string)=>void;onReviewNote:()=>void;onComplete?:()=>void;
-  onPractice?:(task:Task,place:ReviewPlace)=>void;place?:ReviewPlace;outcome:string;otherCourse?:string;reducedMotion?:boolean;
+  onPractice?:(task:Task,place:ReviewPlace)=>void;place?:ReviewPlace;outcome:string;otherCourse?:string;reducedMotion?:boolean;replayMode?:string;
 }){
   const own=useMemo(()=>Array.from({length:Math.max(0,moves.length-startLength)},(_,i)=>i+startLength).filter(i=>i%2===0),[moves,startLength]);
   const [index,setIndex]=useState(()=>place && Number.isSafeInteger(place.index) && place.index>=0 && place.index<own.length ? place.index:0),[view,setView]=useState<"before"|"actual"|"candidate"|"branch">("before");
@@ -52,7 +52,7 @@ export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onR
     }catch{if(id===token.current)setError("解析を取得できませんでした。棋譜の見直しはできます。");}
     finally{if(id===token.current)setBusy(false);}
   }
-  return <section className="dojo boginStudy"><header className="boginTop"><button className="dojoBtn" onClick={onBack}>{otherCourse?"← 学習道場":"← 棒銀"}</button><div><small>実戦の振り返り</small><strong>指した手を見直す</strong></div></header>
+  return <section className="dojo boginStudy"><header className="boginTop"><button className="dojoBtn" onClick={onBack}>{otherCourse?"← 学習道場":"← 棒銀"}</button><div><small>{replayMode?replayMode+" · ":""}実戦の振り返り</small><strong>指した手を見直す</strong></div></header>
     <div className="dojoCard"><h1>感想戦</h1><p>本譜 · {outcome}　自分の手 {own.length}手</p>
       {own.length>0&&<p>{tried?"指し直しを確認しました。本譜はそのままです。":"「この局面から指し直す」で別の一手を試そう。AIの解析は任意です。"}</p>}</div>
     {own.length>0?<><div className="boginPlayerLayout"><div className="boginBoardArea">
@@ -71,7 +71,7 @@ export function BoginReview({moves,startLength,engineSettings,onBack,onRetry,onR
           {onPractice&&practice&&<button className="dojoBtn" onClick={()=>onPractice(practice,{index,tried})}>関連稽古「{practice.title}」</button>}
         </div></div></div>
     </>:<p>まだ稽古で指した手がありません。</p>}
-    {onComplete&&<button className="dojoBtn primary" disabled={!tried} onClick={onComplete}>感想戦を終えて章へ</button>}
+    {onComplete&&<>{!tried&&<p className="dojoMuted">感想戦を終えるには、上の盤で実戦と別の合法手を1回試してください。</p>}<button className="dojoBtn primary" disabled={!tried} onClick={onComplete}>感想戦を終えて章へ</button></>}
     <div className="dojoSwitch"><button onClick={()=>onRetry(goal)}>同じ局面から再挑戦</button><button onClick={onReviewNote}>復習ノートへ</button></div>
   </section>;
 }
