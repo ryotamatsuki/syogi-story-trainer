@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { assets } from "../data/assets";
 import { BoginStart } from "../domain/bogin";
-import { answerDrill, ChapterProgress, chapterDrills, chapterResults, chapterScenes, drillFocus, emptyDrill, showReply, strategies, vulnerableMove } from "../domain/boginChapter";
+import { answerDrill, ChapterProgress, chapterDrills, chapterResults, chapterScenes, drillFocus, emptyDrill, newChapterReplay, replayComplete, showReply, strategies, vulnerableMove } from "../domain/boginChapter";
 import { replayUsi } from "../domain/dojo";
 import { applyMove, describeMove, GameState, Move, moveToUsi, parseUsiMove } from "../domain/shogi";
 import { TrainingBoard } from "./TrainingBoard";
@@ -89,14 +89,18 @@ type Props = {
   onLibrary: () => void;
   onReviewNote: () => void;
   dueReviews: number;
-  onGuide: (start: BoginStart, full: boolean, difficulty: "intro"|"easy"|"normal", profile: BoginProfile) => void;
+  onGuide: (start: BoginStart, full: boolean, difficulty: "intro"|"easy"|"normal", profile: BoginProfile, replayId?: string) => void;
   onResume?: () => void;
   resumeLabel?: string;
+  onReplayResume?: () => void;
+  onFreeResume?: () => void;
+  freeResumeLabel?: string;
+  replayResumeLabel?: string;
   onNextChapter: () => void;
   notice: string;
 };
 
-export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueReviews,onGuide,onResume,resumeLabel,onNextChapter,notice}: Props) {
+export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueReviews,onGuide,onResume,resumeLabel,onReplayResume,replayResumeLabel,onFreeResume,freeResumeLabel,onNextChapter,notice}: Props) {
   const [screen,setScreen] = useState<"map"|"drill"|"trial"|"ending">("map");
   const [trialStart,setTrialStart] = useState<BoginStart>("before");
   const [branch,setBranch] = useState<GameState>();
@@ -105,15 +109,31 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
   const [rehearsal,setRehearsal] = useState<typeof emptyDrill>();
   const [difficulty,setDifficulty] = useState<"intro"|"easy"|"normal">("intro");
   const [profile,setProfile] = useState<BoginProfile>("attack");
+  const [rehearsalCursor,setRehearsalCursor] = useState<number>();
+  const [fullReplay,setFullReplay] = useState(false);
+  const [freeReplay,setFreeReplay] = useState(false);
+  const replay = fullReplay ? progress.replay : undefined;
   const results = chapterResults(progress);
-  const drill = chapterDrills[progress.cursor];
-  const record = rehearsal ?? progress.drills[drill?.id] ?? emptyDrill;
+  const cursor = rehearsalCursor ?? replay?.cursor ?? progress.cursor;
+  const drill = chapterDrills[cursor];
+  const record = rehearsal ?? (replay ? replay.drills[drill?.id] : progress.drills[drill?.id]) ?? emptyDrill;
   const state = useMemo(() => drill && replayUsi(drill.moves),[drill]);
   const played = state && record.solved ? showReply(state,record.solved,replyShown ? drill.reply : undefined) : state;
   const guide = drill && !record.solved && (drill.id === "silver" || record.hint === 3) ? parseUsiMove(drill.answers[0]) : undefined;
   const firstUnsolved = chapterDrills.findIndex(d => !progress.drills[d.id]?.solved);
+  const revisit = (item:typeof chapterDrills[number]) => {
+    open("drill");
+    setFullReplay(false);
+    setRehearsalCursor(chapterDrills.indexOf(item));
+    setRehearsal({...emptyDrill});
+  };
   const saveRecord = (next: typeof record) => {
-    if (rehearsal) setRehearsal(next);
+    if (rehearsal) {
+      setRehearsal(next);
+      if(next.solved&&!rehearsal.solved) update({drillReplays:{...progress.drillReplays,[drill.id]:{
+        count:(progress.drillReplays?.[drill.id]?.count??0)+1,last:next
+      }}});
+    } else if(replay) update({replay:{...replay,drills:{...replay.drills,[drill.id]:next}}});
     else update({drills:{...progress.drills,[drill.id]:next}});
   };
   useEffect(() => () => villageWind(0),[]);
@@ -123,7 +143,12 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
     setFeedback("");
     setReplyShown(false);
     setRehearsal(undefined);
-    if (cursor !== undefined) update({cursor});
+    setRehearsalCursor(undefined);
+    if (next==="map"||next==="ending") {setFullReplay(false);setFreeReplay(false);}
+    if (cursor !== undefined) {
+      if(replay) update({replay:{...replay,cursor}});
+      else update({cursor});
+    }
     sound(progress.volume,next==="trial"?"trial":next==="ending"?"ending":"select");
     villageWind(next === "map" || next === "trial" ? progress.ambience : 0);
     setScreen(next);
@@ -154,14 +179,52 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
   }
 
   function nextDrill() {
-    if (rehearsal) {open("ending");return;}
-    const next = progress.cursor+1;
+    if (rehearsal) {open(results.complete?"ending":"map");return;}
+    const next = cursor+1;
     open(next < chapterDrills.length ? "drill" : "trial",next);
   }
 
+  function startReplay() {
+    const id=globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+    update({replay:newChapterReplay(id)});
+    open("drill");
+    setFullReplay(true);
+  }
+  function resumeReplay() {
+    const saved=progress.replay;
+    if(!saved||replayComplete(saved)) return;
+    const next=chapterDrills.findIndex(d=>!saved.drills[d.id]?.solved);
+    if(next<0&&onReplayResume) {onReplayResume();return;}
+    update({replay:{...saved,cursor:next<0?chapterDrills.length:next}});
+    open(next<0?"trial":"drill");
+    setFullReplay(true);
+  }
+  const replayMenu = results.solved.length>0 && <section className="dojoCard silverReplay" aria-label="遊び直す">
+    <h2>好きな稽古を遊び直す</h2>
+    <p>初回の記録・称号を残したまま、解答前の盤面から再挑戦できます。</p>
+    <div className="silverReplayGrid">{chapterDrills.filter(d=>progress.drills[d.id]?.solved).map(item=>{
+      const previous=progress.drillReplays?.[item.id];
+      return <button className="dojoBtn" key={item.id} onClick={()=>revisit(item)}>
+        <span>{item.name}</span><small>{previous?`再挑戦 ${previous.count}回 · 前回${previous.last.firstIndependent?"独力":"達成"}`:"再挑戦"}</small>
+      </button>;
+    })}</div>
+    {results.complete&&<div className="silverReplayRun">
+      <h3>第一章を最初から遊び直す</h3>
+      <p>13題・道場主戦・感想戦をもう一度。修了回数：{progress.replayClears??0}回</p>
+      {progress.replay&&!replayComplete(progress.replay)
+        ? <button className="dojoBtn primary" onClick={resumeReplay}>章の再攻略を再開 ({chapterDrills.filter(d=>progress.replay?.drills[d.id]?.solved).length}/13題)</button>
+        : <button className="dojoBtn primary" onClick={startReplay}>章の再攻略を始める</button>}
+      {progress.replay&&!replayComplete(progress.replay)&&<button className="dojoBtn" onClick={()=>{
+        if(window.confirm("今回の再攻略だけを最初からやり直しますか？ 初回の記録・称号は変わりません。")) startReplay();
+      }}>再攻略を最初からやり直す</button>}
+      {progress.replay&&replayComplete(progress.replay)&&onReplayResume&&<button className="dojoBtn" onClick={onReplayResume}>前回の再攻略の感想戦</button>}
+      <button className="dojoBtn" onClick={()=>{open("trial");setFreeReplay(true);}}>道場主と自由に再戦する</button>
+      {onFreeResume&&<button className="dojoBtn" onClick={onFreeResume}>{freeResumeLabel}</button>}
+    </div>}
+  </section>;
   return <section className={`dojo boginStudy silverChapter ${screen === "drill" ? "boginPlaying" : ""} ${progress.reducedMotion ? "silverReduced" : ""}`}>
     <header className="boginTop"><button className="dojoBtn" onClick={screen === "map" ? onBack : () => open("map")}>{screen === "map" ? "← 道場" : "← 章の地図"}</button>
-      <div><small>第一章</small><strong>棒銀の里</strong></div><span>{results.percent}%</span></header>
+      <div><small>第一章</small><strong>棒銀の里</strong></div><span>{replay?`再攻略 ${chapterDrills.filter(d=>replay.drills[d.id]?.solved).length}/13`:results.percent+"%"}</span></header>
     {notice && <p role="alert">{notice}</p>}
     {screen === "map" && <>
       <div className="silverHero" style={{backgroundImage:`linear-gradient(90deg,#122c2a 5%,#122c2ac7 42%,#122c2a20),url(${assets.boginBackground})`}}>
@@ -182,11 +245,20 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
           const index = chapterDrills.findIndex(d => d.scene === scene);
           const available = scene === 7 ? results.complete : scene === 6 ? results.complete || firstUnsolved < 0 : firstUnsolved < 0 || chapterDrills[firstUnsolved].scene >= scene;
           const done = scene === 7 ? results.complete : scene === 6 ? progress.practice : chapterDrills.filter(d=>d.scene===scene).every(d=>progress.drills[d.id]?.solved);
-          return <button className="dojoBtn" key={label} disabled={!available} onClick={() => open(scene === 7 ? "ending" : scene === 6 ? "trial" : "drill",index < 0 ? undefined : index)}>
+          return <button className="dojoBtn" key={label} disabled={!available} onClick={() => {
+            if(scene===7) open("ending");
+            else if(scene===6) open("trial");
+            else {
+              const unsolved=chapterDrills.findIndex(d=>d.scene===scene&&!progress.drills[d.id]?.solved);
+              if(unsolved>=0) open("drill",unsolved);
+              else if(index>=0) revisit(chapterDrills[index]);
+            }
+          }}>
             <span>{done ? "✓" : scene+1}</span>{label}
           </button>;
         })}
       </nav>
+      {replayMenu}
       <details className="dojoCard"><summary>音量と演出</summary><label>効果音 <input type="range" min="0" max="1" step=".05" value={progress.volume} onChange={event=>{
         const volume = Number(event.target.value); update({volume}); sound(volume,"select");
       }}/></label><button className="dojoBtn" onClick={() => {update({volume:0,ambience:0});villageWind(0);}}>消音</button>
@@ -200,7 +272,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
       {results.solved.length>0&&<button className="dojoBtn" onClick={onReviewNote}>復習ノートへ{dueReviews>0?` · ${dueReviews}題`:""}</button>}
     </>}
     {screen === "drill" && drill && played && <>
-      <div className="silverLessonHeading"><small>{chapterScenes[drill.scene]} · {progress.cursor+1}/{chapterDrills.length}</small><h1>{drill.name}</h1><p>{drill.goal}</p></div>
+      <div className="silverLessonHeading"><small>{chapterScenes[drill.scene]} · {cursor+1}/{chapterDrills.length}{rehearsal?" · 個別再挑戦":replay?" · 章の再攻略":""}</small><h1>{drill.name}</h1><p>{drill.goal}</p></div>
       {!progress.skipStory&&<div className="silverCoach"><img alt="" src={drill.scene === 0 ? (record.solved?assets.fuPontaHappy:assets.fuPontaPortrait) : record.solved?assets.ginShinobiHappy:feedback?assets.ginShinobiThinking:assets.ginShinobiPortrait}/><div><p>{record.solved
         ? drill.id==="dragon"?"ポン太「龍ができた！ でも向こうの飛車も動きそうだね」":"しのび丸「その判断、覚えておこう。次は相手も変えてくる」"
         : feedback?"しのび丸「一度盤を戻そう。相手の次の手を見つければ、やり直せる」":scenes[drill.scene]}</p></div></div>}
@@ -220,7 +292,8 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
           {record.solved ? <>
             <p role="status" className="dojoFeedback solved"><strong>{drill.id === "dragon" ? "突破！ 龍が敵陣へ" : "課題達成"}</strong> {drill.lessonByAnswer?.[record.solved]??drill.lesson}</p>
             {drill.reply && <button className="dojoBtn" onClick={() => {setReplyShown(!replyShown);sound(progress.volume,"move");}}>{replyShown ? "自分の手に戻す" : "相手の応手を見る"}</button>}
-            <button className="dojoBtn primary" onClick={nextDrill}>次へ進む</button>
+            <button className="dojoBtn primary" onClick={nextDrill}>{rehearsal?(results.complete?"修了記録へ戻る":"章の地図へ戻る"):"次へ進む"}</button>
+            {rehearsal&&<button className="dojoBtn" onClick={()=>revisit(drill)}>同じ稽古をもう一度</button>}
           </> : <>
             <button className="dojoBtn" disabled={record.hint === 3} onClick={() => saveRecord({...record,hint:record.hint+1,maxHint:Math.max(record.maxHint,record.hint+1),attempted:true})}>ヒント {record.hint}/3</button>
             {record.hint > 0 && <p className="dojoHint" role="status">{record.hint === 3 && state ? describeMove(state,parseUsiMove(drill.answers[0])) : drill.hints[record.hint-1]}</p>}
@@ -231,19 +304,22 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
     {screen === "trial" && <div className="dojoCard silverTrial">
       <img src={assets.ginShinobiThinking} alt="盤を前にした道場主しのび丸"/>
       <div><h1>道場主との一局</h1><p>「今度は私が相手だ。途中で作戦を変えてもいい。指した手は、あとで一緒に見直そう」</p>
-        <label>開始局面 <select value={trialStart} onChange={e=>setTrialStart(e.target.value as BoginStart)}><option value="before">仕掛けの直前</option><option value="counter">8筋を受けた後</option><option value="block">飛車を遮られた局面</option></select></label>
+        <label>開始局面 <select value={trialStart} onChange={e=>setTrialStart(e.target.value as BoginStart)}><option value="before">仕掛けの直前</option><option value="counter">8筋を受けた後</option><option value="block">飛車を遮られた局面</option>{freeReplay&&<><option value="bishop">角で受けられた局面</option><option value="after">突破後の中盤</option><option value="initial">初期局面</option></>}</select></label>
         <label>難易度 <select value={difficulty} onChange={e=>setDifficulty(e.target.value as typeof difficulty)}><option value="intro">入門（練習CPU）</option><option value="easy">やさしい</option><option value="normal">標準</option></select></label>
-        {difficulty==="easy"&&<label>道場主の棋風 <select value={profile} onChange={e=>setProfile(e.target.value as BoginProfile)}>
+        {(difficulty==="easy"||((replay||freeReplay)&&difficulty==="normal"))&&<label>道場主の棋風 <select value={profile} onChange={e=>setProfile(e.target.value as BoginProfile)}>
           {Object.entries(boginProfiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>}
-        {difficulty==="easy"&&<p className="silverProfileNote">{{
+        {(difficulty==="easy"||((replay||freeReplay)&&difficulty==="normal"))&&<p className="silverProfileNote">{{
           attack:"しのび丸「さあ、仕掛けの前に私の反撃も見てごらん」",
           defense:"しのび丸「受けを固めたら、別の道を探せるかな？」",
           balanced:"しのび丸「攻めも受けも、いまの盤から決めよう」"
         }[profile]}</p>}
-        <button className="dojoBtn primary" onClick={() => {sound(progress.volume,"select");onGuide(trialStart,false,difficulty,profile);}}>5手の実戦稽古を始める</button>
-        <button className="dojoBtn" onClick={() => onGuide("initial",true,difficulty,profile)}>初期局面から通常対局</button>
-        {onResume && <button className="dojoBtn" onClick={onResume}>{resumeLabel}</button>}
+        {freeReplay&&difficulty==="intro"&&<p className="silverProfileNote">棋風は「やさしい」「標準」で選択できます。入門は練習CPUです。</p>}{freeReplay&&difficulty!=="intro"&&<p className="silverProfileNote">探索候補の中から棋風に合う安全な手を選び、条件に合う候補がなければ最善手を指します。</p>}
+        {(replay||freeReplay)&&<p className="silverInstruction">遊び直しの対局です。元の棋譜・称号・学習評価は変わりません。</p>}
+        <p className="silverPrivacy">自分で5手指したら、感想戦で別の一手を試そう。{replay||freeReplay?"今回は技能・称号の判定には加えません。":""}</p>
+        <button className="dojoBtn primary" onClick={() => {sound(progress.volume,"select");onGuide(trialStart,false,difficulty,profile,replay?.id??(freeReplay?"free":undefined));}}>5手の実戦稽古を始める</button>
+        <button className="dojoBtn" onClick={() => onGuide("initial",true,difficulty,profile,replay?.id??(freeReplay?"free":undefined))}>初期局面から通常対局</button>
+        {replay ? onReplayResume&&<button className="dojoBtn" onClick={onReplayResume}>{replayResumeLabel}</button> : freeReplay ? onFreeResume&&<button className="dojoBtn" onClick={onFreeResume}>{freeResumeLabel}</button> : onResume && <button className="dojoBtn" onClick={onResume}>{resumeLabel}</button>}
       </div>
     </div>}
     {screen === "ending" && <div className="dojoCard silverEnding">
@@ -252,6 +328,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
       <p>{results.review.some(task=>task.strategy==="待つ")
         ?"しのび丸「巻物は君に預けよう。次は、仕掛けを見送った局面を一つ指し直してみよう」"
         :"しのび丸「巻物を持って港へ。次は飛車が違う筋に動く。今日と同じ守りで足りるかな？」"}</p>
+      {replayMenu}
       <ul className="silverSkills" aria-label="技能別の初回結果">
         {([["飛車と銀の連携",["take","open"]],["仕掛けの判断",["push","exam-attack"]],["反撃への対応",["counter","exam-defend"]],["攻めの見送り",["block","exam-wait"]]] as const)
           .map(([label,ids])=><li key={label}><span>{label}</span><strong>{ids.filter(id=>progress.drills[id]?.firstIndependent).length}/{ids.length} 初回独力</strong></li>)}
@@ -262,8 +339,7 @@ export function BoginChapter({progress,update,onBack,onLibrary,onReviewNote,dueR
         <dt>実戦稽古・感想戦</dt><dd>{progress.practice && progress.review ? "実施済み" : "続きあり"}</dd></dl>
       <details><summary>称号の取得条件</summary><p>銅は基本修行と実戦稽古の修了。銀は基本5題の初回独力正答率80%以上。称号は道場内の稽古の記録です。</p></details>
       {results.review.length > 0 && <div className="silverChoices">{results.review.map(d=><button className="dojoBtn" key={d.id} onClick={() => {
-        open("drill",chapterDrills.indexOf(d));
-        setRehearsal({...emptyDrill,attempted:true});
+        revisit(d);
       }}>{d.name}を復習</button>)}</div>}
       <button className="dojoBtn primary" onClick={onNextChapter}>次章「四間飛車の港」へ</button>
     </div>}

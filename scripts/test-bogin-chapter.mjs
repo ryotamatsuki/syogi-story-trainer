@@ -79,6 +79,17 @@ if (process.argv[1]?.endsWith("test-bogin-chapter.mjs")) {
   assert.equal(d.chapterResults(legacy).complete,true);
   assert.equal(legacy.drills["exam-wait"],undefined);
   assert.equal(d.chapterResults(ranked).title,"銀");
+  const freshReplay=d.newChapterReplay("replay-1");
+  assert.equal(d.replayComplete(freshReplay),false);
+  const replay={...freshReplay,cursor:d.chapterDrills.length,drills:solved,practice:true,review:true};
+  const extended={...ranked,replay,drillReplays:{gate:{count:2,last:solved.gate}},replayClears:1};
+  const restored=d.restoreChapter(JSON.parse(JSON.stringify(extended)));
+  assert.deepEqual(restored,extended);
+  assert.equal(d.replayComplete(restored.replay),true);
+  assert.equal(d.chapterResults(restored).title,"銀");
+  assert.equal(d.chapterResults({...extended,replay:freshReplay}).complete,true);
+  assert.equal(d.restoreChapter({...extended,drillReplays:{gate:{count:-1,last:solved.gate}}}).drillReplays,undefined);
+
   assert.equal(d.chapterResults({...ranked,review:false}).complete,false);
   assert.equal(d.chapterResults({...ranked,drills:{}}).title,null);
   assert.deepEqual(d.restoreChapter(null),base);

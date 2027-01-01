@@ -106,9 +106,9 @@ export const defaultEngineSettings: EngineSettings = {
 const SETTINGS_KEY = "syogi-story-trainer.engine-settings";
 
 export function loadLocalEngineSettings(): EngineSettings {
-  const raw = localStorage.getItem(SETTINGS_KEY);
-  if (!raw) return defaultEngineSettings;
   try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return defaultEngineSettings;
     const parsed = JSON.parse(raw) as Partial<EngineSettings> & {
       hashMb?: number;
       multiPv?: number;

@@ -21,9 +21,30 @@ export interface GameStats {
   lastPlayedAt?: string;
 }
 
+// A blocked store must not make the first board unusable. Keep only writes
+// from this tab in memory and warn before navigation can lose them. Never
+// overwrite an older save that this session was not allowed to read.
+const unsaved = new Map<string,string>();
+const unreadable = new Set<string>();
+export const hasUnsavedProgress = () => unsaved.size > 0;
+// Retry only writes whose original data was readable. Never overwrite an unknown save.
+export function retryUnsavedProgress() {
+  for (const [key, raw] of [...unsaved]) {
+    if (unreadable.has(key)) continue;
+    writeJson(key, JSON.parse(raw));
+  }
+}
+export function subscribeToProgress(onChange: () => void) {
+  window.addEventListener(PROGRESS_EVENT, onChange);
+  return () => window.removeEventListener(PROGRESS_EVENT, onChange);
+}
 export function readJson<T>(key: string, fallback: T): T {
+  let raw = unsaved.get(key);
+  if (raw === undefined) {
+    try { raw = localStorage.getItem(key) ?? undefined; }
+    catch { unreadable.add(key); return fallback; }
+  }
   try {
-    const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -31,9 +52,17 @@ export function readJson<T>(key: string, fallback: T): T {
 }
 
 export function writeJson<T>(key: string, value: T) {
-  localStorage.setItem(key, JSON.stringify(value, null, 2));
-  persistToTauriStore(key, value);
+  const raw = JSON.stringify(value, null, 2);
+  try {
+    if (unreadable.has(key)) throw new Error("Progress unavailable");
+    localStorage.setItem(key, raw);
+    unsaved.delete(key);
+    void persistToTauriStore(key, value);
+  } catch {
+    unsaved.set(key, raw);
+  }
   window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: { key } }));
+  return !unsaved.has(key);
 }
 
 export function recordGameResult(result: string | undefined, moveCount: number) {
