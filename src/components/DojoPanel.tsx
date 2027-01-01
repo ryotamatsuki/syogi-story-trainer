@@ -214,7 +214,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
   if(session?.type==="guide"&&session.complete&&boginReview){
     const course=courses.find(c=>c.id===session.courseId)!;
     return <BoginReview moves={session.moves} startLength={session.startLength} engineSettings={engineSettings}
-      place={session.replayId && chapter.replay?.id===session.replayId && chapter.replay.review ? {index:0,tried:true} : reviewPlace} outcome={session.outcome??replayUsi(session.moves).result??"5手の稽古を完了"}
+      place={session.replayId && chapter.replay?.id===session.replayId && chapter.replay.review ? {index:0,tried:true} : reviewPlace} replayMode={session.replayId==="free"?"自由再戦":session.replayId?"章の再攻略":undefined} outcome={session.outcome??replayUsi(session.moves).result??"5手の稽古を完了"}
       otherCourse={session.modelStart?undefined:course.objective} reducedMotion={chapter.reducedMotion}
       onBack={returnFromReview} onRetry={goal=>session.modelStart
         ?startBoginGuide(session.modelStart,session.target===null,session.difficulty,session.chapterTrial,session.profile,goal,session.replayId)
@@ -460,7 +460,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
     const shownSkill=session.modelStart?observedSkill(session.modelStart,session.moves.slice(session.startLength)):undefined;
     return <section className="dojo dojoComplete"><img src={assets.fuPontaHappy} alt="ポン太"/>
       <h1>{qualifiesForPractice(session)?"実戦稽古、達成！":"実戦稽古を終了"}</h1>
-      <p>{course.title}で自分の手を{session.humanTurns}手指しました。{session.outcome??state.result??"5手の稽古を終えました。"}</p>
+      <p>{session.replayId==="free"?"自由再戦 · ":session.replayId?"章の再攻略 · ":""}{course.title}で自分の手を{session.humanTurns}手指しました。{session.outcome??state.result??"5手の稽古を終えました。"}</p>
       {session.chapterTrial&&<p>{shownSkill
         ? "しのび丸「"+shownSkill+"。相手の次の手も、本譜で見てみよう」"
         : "しのび丸「予定を変えたのはどこかな？　感想戦でもう一つの手を比べよう」"}</p>}
@@ -470,7 +470,7 @@ function GuideScreen({session,engineSettings,onUpdate,onPause,onClear,onFinish,n
       <button className="dojoBtn" onClick={onClear}>学習道場に戻る</button>
     </section>;
   }
-  return <section className="dojo dojoSession"><div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{course.title}の実戦</strong><span>{session.target===null?`${session.humanTurns}手`:`${session.humanTurns}/5`}</span></div>
+  return <section className="dojo dojoSession"><div className="dojoSessionHeader"><button className="dojoBtn" onClick={onPause}>← 中断</button><strong>{session.replayId==="free"?"自由再戦":session.replayId?"章の再攻略":course.title+"の実戦"}</strong><span>{session.target===null?`${session.humanTurns}手`:`${session.humanTurns}/5`}</span></div>
     {session.target!==null&&<progress max={5} value={session.humanTurns}/>}
     <div className="dojoExercise"><div className="dojoPrompt"><img src={assets.ginShinobiPortrait} alt="師匠"/><div><span className="dojoEyebrow">{session.difficulty==="intro"?"入門稽古":session.difficulty==="easy"?"やさしい稽古":"標準稽古"}{session.retryGoal?" · 再挑戦":""}</span><h2>{isInCheck(state,state.turn)?"王手に注意":session.retryGoal??course.objective}</h2></div></div>
       <TrainingBoard key={toSfen(state)} compact state={state} onMove={m=>own(m)} disabled={state.turn!=="black"||Boolean(warnMove)}/>

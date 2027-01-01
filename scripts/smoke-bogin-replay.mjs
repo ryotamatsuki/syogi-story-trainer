@@ -11,6 +11,7 @@ const replayKey="syogi-story-trainer.bogin-replay-trial-v1";
 const output=process.env.BOGIN_EVIDENCE_DIR??"reports/replay";
 await mkdir(output,{recursive:true});
 const sessionKey="syogi-story-trainer.dojo-session-v1";
+const freeKey="syogi-story-trainer.bogin-free-trial-v1";
 const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||undefined,args:["--no-proxy-server"]});
 const click=(page,name)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
 const stored=(page,key)=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -23,22 +24,35 @@ const move=async(page,usi)=>{
   if(await page.getByRole("dialog").isVisible())await click(page,parsed.promote?"成る":"成らない");
 };
 const solved=Object.fromEntries(d.chapterDrills.map(drill=>[drill.id,d.answerDrill(drill,{...d.emptyDrill,strategy:drill.strategy},d.parseUsiMove(drill.answers[0]),1000)]));
-const chapter=JSON.parse(JSON.stringify(d.restoreChapter({...d.emptyChapter,version:2,cursor:13,drills:solved,practice:true,review:true,entry:"experienced",mastery:d.emptyMastery()})));
+const chapter=JSON.parse(JSON.stringify(d.restoreChapter({...d.emptyChapter,version:2,cursor:13,drills:solved,practice:true,review:true,entry:"experienced",mastery:d.emptyMastery(),reducedMotion:true,skipStory:true})));
 const start=d.boginStart("before");
 const prior={type:"guide",gameId:"prior-original",courseId:"bogin",kind:"basic",moves:start,startLength:start.length,difficulty:"intro",humanTurns:0,hintText:"",response:"",target:5,modelStart:"before",chapterTrial:true,complete:true};
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage();
+await context.tracing.start({screenshots:true,snapshots:true,sources:true});
 try {
-  const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
+  page.on("requestfailed",r=>{if(r.failure()?.errorText!=="net::ERR_ABORTED")errors.push(r.url()+": "+r.failure()?.errorText);});
+  page.on("response",r=>{if(r.status()>=400)errors.push(r.url()+": "+r.status());});
   await page.goto(base+"?mode=learn&course=bogin");
-  await page.evaluate(({chapter,chapterKey,prior,keys})=>{
+  const settingsKey="syogi-story-trainer.engine-settings";
+  const settings={moveTimeMs:400,randomness:0,hashMB:32,multiPV:3};
+  const dojo={...d.emptyProgress(),guides:{bogin:2,shiken:1},recall:{"bogin:chapter:gate":{attempts:2,independent:1,assisted:1,mistakes:0,streak:1,due:1000}},daily:{"2026-12-31":["bogin:chapter:gate"]}};
+  await page.evaluate(({chapter,chapterKey,prior,keys,dojo,dojoKey,settings,settingsKey})=>{
     localStorage.setItem(chapterKey,JSON.stringify(chapter));
     for(const key of keys)localStorage.setItem(key,JSON.stringify(prior));
-  },{chapter,chapterKey:d.chapterKey,prior,keys:[originalKey,lastKey,sessionKey]});
+    localStorage.setItem(dojoKey,JSON.stringify(dojo));
+    localStorage.setItem(settingsKey,JSON.stringify(settings));
+  },{chapter,chapterKey:d.chapterKey,prior,keys:[originalKey,lastKey,sessionKey],dojo,dojoKey:d.DOJO_KEY,settings,settingsKey});
   await page.reload();
   const assertOriginal=async()=>{
     assert.deepEqual(original(await stored(page,d.chapterKey)),chapter);
     for(const key of [originalKey,lastKey,sessionKey])assert.deepEqual(await stored(page,key),prior);
+    assert.deepEqual(await stored(page,d.DOJO_KEY),dojo);
+    assert.deepEqual(await stored(page,settingsKey),settings);
+    assert.equal(d.chapterResults(await stored(page,d.chapterKey)).title,d.chapterResults(chapter).title);
+    assert.equal(d.chapterResults(await stored(page,d.chapterKey)).complete,true);
   };
   await page.getByRole("heading",{name:"好きな稽古を遊び直す"}).waitFor();
   assert.equal(await page.locator(".silverReplayGrid button").count(),13);
@@ -74,8 +88,25 @@ try {
   await click(page,"← 中断");
   await page.reload();
   await click(page,"自由再戦を再開");
-  assert.equal((await stored(page,"syogi-story-trainer.bogin-free-trial-v1")).replayId,"free");
-  await click(page,"← 中断");
+  assert.equal((await stored(page,freeKey)).replayId,"free");
+  async function playTurn(key){
+    const guide=await stored(page,key);
+    const position=d.replayUsi(guide.moves);
+    const legal=d.generateLegalMoves(position);
+    const best=legal.find(candidate=>!d.generateLegalMoves(d.applyMove(position,candidate)).some(reply=>reply.to.x===candidate.to.x&&reply.to.y===candidate.to.y))??legal[0];
+    await move(page,d.moveToUsi(best));
+    if(await page.getByRole("button",{name:"この手を指す",exact:true}).isVisible()) await click(page,"この手を指す");
+    await page.waitForFunction(({key,count})=>{const g=JSON.parse(localStorage.getItem(key));return g.complete||g.moves.length>=g.startLength+count*2;},{key,count:guide.humanTurns+1});
+  }
+  for(let turn=0;turn<5;turn++){await playTurn(freeKey);if((await stored(page,freeKey)).complete)break;}
+  const freeFinished=await stored(page,freeKey);
+  assert.equal(freeFinished.complete,true);
+  await click(page,"感想戦へ進む");
+  await click(page,"この局面から指し直す");
+  const freeBefore=d.replayUsi(freeFinished.moves.slice(0,freeFinished.startLength));
+  await move(page,d.moveToUsi(d.generateLegalMoves(freeBefore).find(m=>d.moveToUsi(m)!==freeFinished.moves[freeFinished.startLength])));
+  await click(page,"感想戦を終えて章へ");
+  assert.deepEqual(await stored(page,freeKey),freeFinished);
   await assertOriginal();
   await click(page,"章の再攻略を始める");
   await page.getByRole("heading",{name:d.chapterDrills[0].name,exact:true}).waitFor();
@@ -92,13 +123,7 @@ try {
   await page.getByRole("heading",{name:"道場主との一局"}).waitFor();
   await click(page,"5手の実戦稽古を始める");
   for(let turn=0;turn<5;turn++){
-    const guide=await stored(page,replayKey);
-    const position=d.replayUsi(guide.moves);
-    const legal=d.generateLegalMoves(position);
-    const best=legal.find(candidate=>!d.generateLegalMoves(d.applyMove(position,candidate)).some(reply=>reply.to.x===candidate.to.x&&reply.to.y===candidate.to.y))??legal[0];
-    await move(page,d.moveToUsi(best));
-    if(await page.getByRole("button",{name:"この手を指す",exact:true}).isVisible()) await click(page,"この手を指す");
-    await page.waitForFunction(({key,count})=>{const g=JSON.parse(localStorage.getItem(key));return g.complete||g.moves.length>=g.startLength+count*2;},{key:replayKey,count:turn+1});
+    await playTurn(replayKey);
     if(turn===0){
       await click(page,"← 中断");
       await page.reload();
@@ -116,12 +141,14 @@ try {
   assert(alternative);
   await move(page,d.moveToUsi(alternative));
   await page.getByRole("button",{name:"感想戦を終えて章へ"}).waitFor();
+  await page.screenshot({path:output+"/replay-review-390.jpg",fullPage:true});
   await click(page,"感想戦を終えて章へ");
   const result=await stored(page,d.chapterKey);
   assert.equal(d.replayComplete(result.replay),true);
   assert.equal(result.replayClears,1);
   await assertOriginal();
   assert.deepEqual(await stored(page,replayKey),game);
+  assert.deepEqual(await stored(page,freeKey),freeFinished);
   await page.reload();
   await click(page,"前回の再攻略の感想戦");
   await click(page,"感想戦を終えて章へ");
@@ -157,9 +184,17 @@ try {
     await page.screenshot({path:output+"/replay-map-"+width+".jpg",fullPage:true});
     await page.locator(".silverReplayGrid button").first().click();
     await page.locator(".trainingBoard").waitFor();
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "board overflow "+width);
+    assert(await page.evaluate(()=>{
+      const board=document.querySelector(".boginBoardArea").getBoundingClientRect();
+      const actions=document.querySelector(".silverActions").getBoundingClientRect();
+      const intersects=board.left<actions.right&&board.right>actions.left&&board.top<actions.bottom&&board.bottom>actions.top;
+      return !intersects&&document.documentElement.scrollWidth<=innerWidth+1;
+    }), "board/action overlap or overflow "+width);
     await page.screenshot({path:output+"/replay-drill-"+width+".jpg",fullPage:true});
     await click(page,"← 章の地図");
   }
   console.log("PASS all 13 replays, individual retry count, full replay, reload, resume match, original record preservation, no duplicate completion");
-}finally{await browser.close();}
+}catch(error){
+  await page.screenshot({path:output+"/replay-failed.jpg",fullPage:true});
+  throw error;
+}finally{await context.tracing.stop({path:output+"/replay-trace.zip"});await browser.close();}
