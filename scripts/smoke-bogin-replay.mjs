@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { chromium } from "@playwright/test";
+import { loadDomain } from "./test-bogin-chapter.mjs";
+
+const d=await loadDomain();
+const base=process.env.APP_URL??"http://127.0.0.1:4173/syogi-story-trainer/";
+const originalKey="syogi-story-trainer.bogin-chapter-trial-v1";
+const lastKey="syogi-story-trainer.bogin-last-game-v1";
+const replayKey="syogi-story-trainer.bogin-replay-trial-v1";
+const sessionKey="syogi-story-trainer.dojo-session-v1";
+const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE_PATH||undefined,args:["--no-proxy-server"]});
+const click=(page,name)=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
+const stored=(page,key)=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+const original=(chapter)=>{const {replay,drillReplays,replayClears,...rest}=chapter;return rest;};
+const move=async(page,usi)=>{
+  const parsed=d.parseUsiMove(usi),board=page.locator(".trainingBoard");
+  if(parsed.drop) await board.locator(".stand").last().getByRole("button",{name:new RegExp("^"+d.pieceLabels[parsed.drop]+" ")}).click();
+  else await board.getByRole("button",{name:new RegExp("^"+d.squareLabel(parsed.from)+" ")}).click();
+  await board.getByRole("button",{name:new RegExp("^"+d.squareLabel(parsed.to)+" ")}).click();
+  if(await page.getByRole("dialog").isVisible())await click(page,parsed.promote?"成る":"成らない");
+};
+const solved=Object.fromEntries(d.chapterDrills.map(drill=>[drill.id,d.answerDrill(drill,{...d.emptyDrill,strategy:drill.strategy},d.parseUsiMove(drill.answers[0]),1000)]));
+const chapter=JSON.parse(JSON.stringify(d.restoreChapter({...d.emptyChapter,version:2,cursor:13,drills:solved,practice:true,review:true,entry:"experienced",mastery:d.emptyMastery()})));
+const start=d.boginStart("before");
+const prior={type:"guide",gameId:"prior-original",courseId:"bogin",kind:"basic",moves:start,startLength:start.length,difficulty:"intro",humanTurns:0,hintText:"",response:"",target:5,modelStart:"before",chapterTrial:true,complete:true};
+try {
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(base+"?mode=learn&course=bogin");
+  await page.evaluate(({chapter,chapterKey,prior,keys})=>{
+    localStorage.setItem(chapterKey,JSON.stringify(chapter));
+    for(const key of keys)localStorage.setItem(key,JSON.stringify(prior));
+  },{chapter,chapterKey:d.chapterKey,prior,keys:[originalKey,lastKey,sessionKey]});
+  await page.reload();
+  const assertOriginal=async()=>{
+    assert.deepEqual(original(await stored(page,d.chapterKey)),chapter);
+    for(const key of [originalKey,lastKey,sessionKey])assert.deepEqual(await stored(page,key),prior);
+  };
+  await page.getByRole("heading",{name:"好きな稽古を遊び直す"}).waitFor();
+  assert.equal(await page.locator(".silverReplayGrid button").count(),13);
+  await click(page,/^敵陣へ突破 再挑戦/);
+  await page.getByRole("heading",{name:"敵陣へ突破",exact:true}).waitFor();
+  await click(page,"ヒント 0/3");
+  await move(page,"2h2c+");
+  await click(page,"同じ稽古をもう一度");
+  await click(page,"ヒント 0/3");
+  await move(page,"2h2c+");
+  assert.equal((await stored(page,d.chapterKey)).drillReplays.dragon.count,2);
+  await assertOriginal();
+  await click(page,"修了記録へ戻る");
+  await click(page,"道場主と自由に再戦する");
+  await click(page,"5手の実戦稽古を始める");
+  await click(page,"← 中断");
+  await page.reload();
+  await click(page,"自由再戦を再開");
+  assert.equal((await stored(page,"syogi-story-trainer.bogin-free-trial-v1")).replayId,"free");
+  await click(page,"← 中断");
+  await assertOriginal();
+  await click(page,"章の再攻略を始める");
+  await page.getByRole("heading",{name:d.chapterDrills[0].name,exact:true}).waitFor();
+  await move(page,d.chapterDrills[0].answers[0]);
+  await click(page,"次へ進む");
+  await page.reload();
+  await click(page,/^章の再攻略を再開/);
+  for(const drill of d.chapterDrills.slice(1)){
+    await page.getByRole("heading",{name:drill.name,exact:true}).waitFor();
+    if(drill.strategy) await click(page,drill.strategy);
+    await move(page,drill.answers[0]);
+    await click(page,"次へ進む");
+  }
+  await page.getByRole("heading",{name:"道場主との一局"}).waitFor();
+  await click(page,"5手の実戦稽古を始める");
+  for(let turn=0;turn<5;turn++){
+    const guide=await stored(page,replayKey);
+    const position=d.replayUsi(guide.moves);
+    const legal=d.generateLegalMoves(position);
+    const best=legal.find(candidate=>!d.generateLegalMoves(d.applyMove(position,candidate)).some(reply=>reply.to.x===candidate.to.x&&reply.to.y===candidate.to.y))??legal[0];
+    await move(page,d.moveToUsi(best));
+    if(await page.getByRole("button",{name:"この手を指す",exact:true}).isVisible()) await click(page,"この手を指す");
+    await page.waitForFunction(({key,count})=>{const g=JSON.parse(localStorage.getItem(key));return g.complete||g.moves.length>=g.startLength+count*2;},{key:replayKey,count:turn+1});
+    if(turn===0){
+      await click(page,"← 中断");
+      await page.reload();
+      await click(page,/^章の再攻略を再開/);
+      assert.equal((await stored(page,replayKey)).humanTurns,1);
+    }
+    if((await stored(page,replayKey)).complete) break;
+  }
+  await click(page,"感想戦へ進む");
+  const game=await stored(page,replayKey);
+  await click(page,"感想戦を終えて章へ");
+  const result=await stored(page,d.chapterKey);
+  assert.equal(d.replayComplete(result.replay),true);
+  assert.equal(result.replayClears,1);
+  await assertOriginal();
+  assert.deepEqual(await stored(page,replayKey),game);
+  await page.reload();
+  await click(page,"前回の再攻略の感想戦");
+  await click(page,"感想戦を終えて章へ");
+  assert.equal((await stored(page,d.chapterKey)).replayClears,1);
+  await click(page,"章の再攻略を始める");
+  assert.equal(Object.keys((await stored(page,d.chapterKey)).replay.drills).length,0);
+  assert.equal((await stored(page,d.chapterKey)).replayClears,1);
+  await assertOriginal();
+  assert.deepEqual(errors,[]);
+  console.log("PASS all 13 replays, individual retry count, full replay, reload, resume match, original record preservation, no duplicate completion");
+}finally{await browser.close();}
