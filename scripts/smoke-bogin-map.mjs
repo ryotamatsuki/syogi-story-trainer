@@ -85,6 +85,16 @@ try {
     await assertOriginal();
     await openMap();
   }
+  // Playback, guided and independent practice retain the selected variation.
+  const variation=d.boginLine("hold");
+  await page.locator('[data-route="hold"]').getByRole("button",{name:"手順を見る",exact:true}).click();
+  await click(page,"分岐から師匠と指す");
+  let variationStudy=await stored(page,studyKey);
+  assert.equal(variationStudy.line,"hold");assert.equal(variationStudy.mode,"guided");assert.equal(variationStudy.cursor,variation.fork);
+  await page.locator(".boginStages").getByRole("button",{name:/自力$/}).click();
+  variationStudy=await stored(page,studyKey);
+  assert.equal(variationStudy.line,"hold");assert.equal(variationStudy.mode,"recall");assert.equal(variationStudy.cursor,variation.fork);
+  await openMap();
   // All thirteen existing drills open from the map as fresh challenges.
   for(const drill of d.chapterDrills){
     await page.getByRole("region",{name:"13課題一覧"}).getByRole("button",{name:new RegExp(drill.name)}).click();
