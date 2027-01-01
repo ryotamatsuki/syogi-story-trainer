@@ -59,8 +59,8 @@ function qualifiesForPractice(guide:Guide) {
   return guide.humanTurns>=5 || (guide.humanTurns>0 && (Boolean(replayUsi(guide.moves).result) || guide.outcome==="やねうら王が投了しました。"));
 }
 
-export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpenStory,openBogin=false,onReturnToStory}:{
-  engineSettings:EngineSettings;reviewOnly?:boolean;onLegacyLesson:()=>void;onOpenStory:()=>void;openBogin?:boolean;onReturnToStory?:()=>void;
+export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpenStory,onHasami,openBogin=false,onReturnToStory}:{
+  engineSettings:EngineSettings;reviewOnly?:boolean;onLegacyLesson:()=>void;onOpenStory:()=>void;onHasami?:()=>void;openBogin?:boolean;onReturnToStory?:()=>void;
 }){
   const [p,setP]=useState(loadDojo);
   const [session,setSession]=useState<Session|null>(null);
@@ -267,6 +267,7 @@ export function DojoPanel({engineSettings,reviewOnly=false,onLegacyLesson,onOpen
       <button className={section==="review"?"active":""} onClick={()=>setSection("review")}>復習・記録</button>
     </div>
     {section==="home"?<>
+      {onHasami&&<button className="dojoBtn dojoStoryEntry" onClick={onHasami}>こども向け・はさみ将棋で遊ぶ</button>}
       <div className="dojoCard dojoDaily">
         <div><span className="dojoEyebrow">今日の3問</span><h2>{dailyCount===3?"今日の稽古、達成！":"すきま時間に一手ずつ"}</h2><p>約3分 · {dailyCount}/3問</p><progress max={3} value={dailyCount}/></div>
         <button className="dojoBtn primary" onClick={()=>startQuiz(today.filter(t=>!(p.daily[day]??[]).includes(t.id)).length?today.filter(t=>!(p.daily[day]??[]).includes(t.id)):today,"今日の3問",day)}>{dailyCount===3?"もう一度":"挑戦する"}</button>
