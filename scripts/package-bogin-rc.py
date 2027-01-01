@@ -5,6 +5,8 @@ import hashlib
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+import posixpath
+import re
 import subprocess
 import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
@@ -52,6 +54,34 @@ def folder_files(folder):
     return {path.relative_to(folder).as_posix():path.read_bytes() for path in folder.rglob("*") if path.is_file()}
 
 
+def link_documents(files):
+    """Keep working links in both the repository and the standalone folder."""
+    for name in list(files):
+        if not name.endswith(".md"):
+            continue
+        source = "docs/bogin/FACILITATOR_START.md" if name == "START.md" else name
+
+        def resolve(match):
+            href = match.group(1)
+            if href.startswith(("https://", "http://", "#", "mailto:")):
+                return match.group(0)
+            filename, sep, anchor = href.partition("#")
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(source), filename))
+            require(not target.startswith(("/", "../")) and Path(target).exists(), "Broken document link: " + target)
+            if target == "docs/bogin/FACILITATOR_START.md":
+                target = "START.md"
+            elif target.startswith("docs/bogin/") and "records/"+posixpath.basename(target) in files:
+                target = "records/"+posixpath.basename(target)
+            if target in files or any(k.startswith(target+"/") for k in files):
+                url = posixpath.relpath(target, posixpath.dirname(name) or ".")
+            else:
+                ref = RC if target.startswith(("src/", "public/")) else "feature/bogin-acceptance-rc2"
+                url = "https://github.com/ryotamatsuki/syogi-story-trainer/blob/" + ref + "/" + target
+            return "](" + url + sep + anchor + ")"
+
+        files[name] = re.sub(r"\]\(([^)\s]+)\)", resolve, files[name].decode("utf-8")).encode("utf-8")
+
+
 def write(path, data, replace):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_bytes() != data and not replace:
@@ -62,7 +92,8 @@ def write(path, data, replace):
 def main(args):
     out = args.out
     require(out.resolve().is_relative_to(Path("reports").resolve()), "Write kits inside reports/")
-    subprocess.run(["git", "diff", "--exit-code", RC, "--", "src", "public", "package.json", "package-lock.json"],
+    subprocess.run(["git", "diff", "--exit-code", RC, "--", "src", "public", "src-tauri", "index.html",
+                    "vite.config.ts", "package.json", "package-lock.json", "scripts/pack-browser-eval.mjs"],
                    check=True)
     ci = json.loads((evidence/"ci-artifacts.json").read_text(encoding="utf-8"))
     web = (args.archives/"web.zip").read_bytes()
@@ -80,6 +111,8 @@ def main(args):
     require(all(k.startswith(("assets/", "yaneuraou/")) or k == "index.html" for k in control), "Extra control content")
     control_zip = pack(control)
     control_manifest = {"commit": BASE, "sha256": sha(control_zip), "files": {k:sha(v) for k,v in sorted(control.items())}}
+    require(control_manifest == json.loads((evidence/"control-manifest.json").read_bytes()),
+            "Use the exact measured comparison archive")
     control_files = {"serve.py":game["serve.py"], "serve-control.py":(scripts/"serve-bogin-control.py").read_bytes(),
                      "control.zip":control_zip, "control.json":encode(control_manifest), "THIRD_PARTY_NOTICES.txt":notice}
     for folder, payload in (("play", game), ("control", control_files)):
@@ -96,6 +129,8 @@ def main(args):
     status = json.loads(check.stdout)
     require(status["responses"] == 0 and status["review"]["decided"] == 0, "Assessor records must be blank")
     files = {"START.md":(docs/"FACILITATOR_START.md").read_bytes(), "GAME_QUALITY_80_ROADMAP.md":Path("GAME_QUALITY_80_ROADMAP.md").read_bytes()}
+    files["LICENSE_NOTICES.md"] = Path("LICENSE_NOTICES.md").read_bytes()
+    files["docs/bogin/PLAYER_START.txt"] = (docs/"PLAYER_START.txt").read_bytes()
     files.update({"control/"+name:data for name,data in control_files.items()})
     for name in ["assignment.json", "answer-key.json", "blind-map.json", "bogin-assessor-ledger.json",
                  "bogin-bank-audit.json", "bogin-overlap.json", "coach-results.json",
@@ -109,18 +144,28 @@ def main(args):
     for sheet in blank:
         raw = (docs/(sheet+".csv")).read_bytes()
         empty_sheet(raw, 0)
+        if sheet == "INDEPENDENT_DECISION":
+            fields = raw.decode("utf-8-sig").strip().split(",")
+            criteria = list("ABCDEFGH")+[f"HG{i}" for i in range(1, 8)]
+            raw = raw.rstrip() + b"\n" + "".join(
+                RC + "," + key + ","*(len(fields)-2) + "\n" for key in criteria
+            ).encode("ascii")
+            empty_sheet(raw, 2)
         files["records/"+sheet+".csv"] = b"\xef\xbb\xbf"+raw.removeprefix(b"\xef\xbb\xbf")
     for name in ["score-bogin-forms.py", "summarize-bogin-playtest.py", "summarize-bogin-devices.py",
-                 "check-bogin-acceptance.py", "bogin_protocol.py", "audit-bogin-independent.py", "check-bogin-judgments.py"]:
+                 "check-bogin-acceptance.py", "bogin_protocol.py", "audit-bogin-independent.py", "check-bogin-judgments.py",
+                 "verify-bogin-kit.py"]:
         files["scripts/"+name] = (scripts/name).read_bytes()
     for name in ["ORIGINAL_REVIEW", "INDEPENDENT_REVIEW_CHECKLIST", "EXAM_REVIEW", "ASSESSMENT_BANK",
                  "PLAYTEST_PROTOCOL", "DEVICE_TEST_CHECKLIST", "PLAYTEST_INVITATION", "RELEASE_NOTES", "QUALITY_SCORE",
-                 "REQUIREMENTS_TRACEABILITY", "QA_REPORT", "OPPONENT_BENCHMARK", "RC2_PLAN", "RC2_PREREGISTRATION"]:
+                 "REQUIREMENTS_TRACEABILITY", "QA_REPORT", "OPPONENT_BENCHMARK", "RC2_PLAN", "RC2_PREREGISTRATION",
+                 "GAMEPLAY_REVIEW", "COMPETITOR_RESEARCH"]:
         files["docs/bogin/"+name+".md"] = (docs/(name+".md")).read_bytes()
     files["docs/bogin/evidence/assessment-bank-de.json"] = (docs/"evidence/assessment-bank-de.json").read_bytes()
     for name, data in folder_files(evidence).items():
-        if name.endswith((".json", ".jsonl", ".jpg", ".txt")):
+        if name.endswith((".json", ".jsonl", ".jpg", ".txt", ".md")):
             files["docs/bogin/evidence/rc2/"+name] = data
+    link_documents(files)
     files["CHECKSUMS.json"] = encode({k:sha(v) for k,v in sorted(files.items())})
     assessor = pack(files)
     write(out/staff, assessor, args.replace)

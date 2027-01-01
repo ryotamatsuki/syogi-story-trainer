@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from bogin_protocol import BASE, RC, require
 
@@ -101,5 +102,9 @@ require(len(lines("engine/profiles-test")) == 40 and len(lines("engine/profiles-
 for name in ("review-summary", "device-summary", "playtest-summary", "acceptance"):
     require(data(name)["candidate"] == RC, "Unpinned report " + name)
 require(data("acceptance")["result"] == "withheld", "This archived report predates any independent verdict")
+for document in ROOT.parents[1].rglob("*.md"):
+    for link in re.findall(r"\]\(([^)\s]+)\)", document.read_text(encoding="utf-8-sig")):
+        if not link.startswith(("http://", "https://", "#", "mailto:")):
+            require((document.parent/link.split("#")[0]).exists(), f"Broken link in {document.name}: {link}")
 print("PASS frozen RC, 2 x 12 suites, 35 key screens, 160 timing rows, 4 route traces, "
       "2 x 60 operator times, curriculum, legal moves, 144 games and evidence boundaries")

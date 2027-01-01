@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from argparse import ArgumentParser
 from collections import Counter
-from bogin_protocol import ANSWER, RC, anonymous, records, code, number, order_for, date_value, emit, require
+from bogin_protocol import ANSWER, RC, anonymous, records, code, number, order_for, date_value, emit, require, pin_json
 
 REVIEW = ("candidate_sha,item_id,reviewer_id,review_date,qualification,legality,goal_and_plan,allowed_alternatives,"
           "reply_and_reason,hint_leak,overlap,difficulty_pair,assertion_accuracy,decision,severity,finding_code,"
@@ -29,6 +29,7 @@ def load_kit(base):
         require(hashlib.sha256((base/file).read_bytes()).hexdigest() == lock["files"][file], "Changed " + file)
     routes = data("assignment.json")
     require(routes["candidate"] == RC and routes["manifest"] == lock["forms"], "Wrong assignment")
+    pin_json(routes["order"], "60ddace7ba4a217af554da0969a448fb846e06fbe1f04a481af8d3532a5ac8b6", "A/B order")
     keys = data("answer-key.json")
     canonical = json.dumps(keys, ensure_ascii=False, separators=(",", ":")) + "\n"
     require(hashlib.sha256(canonical.encode("utf-8")).hexdigest() == EXPECTED_KEY == lock["forms"]["keySha256"],

@@ -13,7 +13,7 @@
 1. `private/original.html` のD/E原図20題を盤だけで解き、方針・手・考えた応手・難度を手元に控える。原図の開発者所見はこの時点では開かない。
 2. `private/unaided.html` のQ01〜Q58を順に解く。題の属する集合と正答を伏せている。`private/BLIND.csv` の対応行に `reviewer_id`、`plan_or_class`（攻める、受ける、待つ、未確定）、`usi`、`alternatives`、`confidence`（1〜3）、`difficulty`（易1〜難5）、`reason`（利き・相手の応手）を記す。指示のない学習図では複数の答えがあることも記録する。
 3. `private/coach-blind.html` のC01〜C36は表示された本譜だけを読む。同じ票のC行に分類と、確定できる事実・保留すべき推測を記録。詰み `mate`、王手 `check`、脅威の解消 `defense`、取り合いや犠牲の可能性 `exchange`、直後に取り返せなかった捕獲 `loss`、根拠が足りない `defer` の順で優先。犠牲の意図や手の優劣は確定事実と区別する。
-4. 先行票を保存してから `private/blind-map.json` で元のIDへ対応付ける。先行判定を模範解答に合わせて後から変更しない。
+4. 先行票を保存してから `private/blind-map.json` で元のIDへ対応付ける。先行判定を模範解答に合わせて後から変更しない。集計時は全94行の分類と `reason`、Q行の `confidence` と `difficulty` を確認する。類似判定36組の左5列、カードの対応、A/B提示順は固定している。行の並べ替えによる取り違えに注意する。
 
 ## 台帳を開いて点検
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import json
 import re
 from bogin_protocol import (
-    RC, DEVICE, TIMING, PARTICIPANT, date_value, code, emit, number, records, require,
+    RC, DEVICE, TIMING, PARTICIPANT, date_value, code, emit, number, records, require, pin_json,
 )
 
 LIMITS = dict(zip("ABCDEFGH", [15, 20, 15, 15, 10, 10, 10, 5]))
@@ -111,11 +111,12 @@ def reconcile(rows, scores, reasons):
 
 def blind(private, review):
     mapping = json.loads((private/"blind-map.json").read_text(encoding="utf-8-sig"))
+    pin_json(mapping, "3547ad92d259a31dbda1eed3c8d73c985d534385622c9f32cafc0461c7ce83e6", "blind card mapping")
     model = {r["id"]: r["kind"] for r in json.loads((private/"coach-results.json").read_text(encoding="utf-8-sig"))["rows"]}
     rows = records(private/"BLIND.csv", BLIND)
     require(len(rows) == len(set(mapping.values())) == 94 and {r["card"] for r in rows} == set(mapping),
             "Check blind card list")
-    labels = {}
+    labels, judged = {}, 0
     for row in rows:
         require(row["candidate_sha"] == RC, "Wrong blind review version")
         if not row["plan_or_class"]:
@@ -124,11 +125,18 @@ def blind(private, review):
         item = mapping[row["card"]]
         labels[item] = code(row["plan_or_class"], CLASSES if item in model else
                             ("攻める", "受ける", "待つ", "未確定"), "blind label")
+        if item not in model:
+            confidence = number(row, "confidence", 1, 3)
+            difficulty = number(row, "difficulty", 1, 5)
+            judged += bool(confidence and difficulty and row["reason"])
+        else:
+            judged += bool(row["reason"])
     evaluated = [k for k in model if k in labels and model[k] != "defer"]
     matches = sum(labels[k] == model[k] for k in evaluated)
     complete = len(model.keys() & labels.keys()) == len(model) == 36
     verified = [row["assertion_accuracy"] for row in review if row["item_id"] in model and row["decision"]]
-    return {"answered": len(labels), "total": len(mapping), "coach_labels": len(model.keys() & labels.keys()),
+    return {"answered": len(labels), "with_rationale": judged, "total": len(mapping),
+            "coach_labels": len(model.keys() & labels.keys()),
             "coach_evaluated": len(evaluated), "coach_matches": matches,
             "coach_precision": matches / len(evaluated) if complete and evaluated else None,
             "model_deferred": sum(k == "defer" for k in model.values()),
@@ -141,8 +149,12 @@ def run(base):
     review = records(private/"REVIEW.csv", forms.REVIEW)
     ratings = blind(private, review)
     pairs = records(private/"PAIRS.csv", PAIRS)
+    pin_json(sorted([row[k] for k in PAIRS[:5]] for row in pairs),
+             "f2109f9df438b93cc7e31ea0433d379cb51141f1357b1eb3201323abf256a4ae", "36 comparison pairs")
     for row in pairs:
         code(row["decision"], ("distinct", "overlap", "hold"), "decision pair", optional=True)
+        if row["decision"] in ("overlap", "hold"):
+            require(row["finding_code"], "Give a finding ID for a disputed pair")
     comparisons = Counter(r["decision"] or "pending" for r in pairs)
     participants = records(folder/"PLAYTEST_RECORD.csv", PARTICIPANT)
     play = study.summarize(participants)
@@ -157,6 +169,7 @@ def run(base):
         "scores_and_mandatory_minima": verdict["numerical_thresholds"],
         "seven_gates": verdict["all_gates"],
         "all_reviews_approved": results["review"]["all_approved"],
+        "blind_review_complete": ratings["with_rationale"] == ratings["total"],
         "independent_coach_check": ratings["coach_precision"] is not None and ratings["coach_precision"] >= .8
                                   and ratings["assertions_reviewed"] == 36 and ratings["assertion_issues"] == 0,
         "judgment_overlap_review": comparisons["distinct"] == len(pairs) == 36,

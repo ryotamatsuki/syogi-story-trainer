@@ -31,6 +31,7 @@
     "scores_and_mandatory_minima",
     "seven_gates",
     "all_reviews_approved",
+    "blind_review_complete",
     "independent_coach_check",
     "judgment_overlap_review",
     "three_platforms",
@@ -50,6 +51,7 @@
   },
   "blind": {
     "answered": 0,
+    "with_rationale": 0,
     "total": 94,
     "coach_labels": 0,
     "coach_evaluated": 0,

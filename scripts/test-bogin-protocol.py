@@ -1,5 +1,6 @@
 """Synthetic tests only. All cases are in memory and never become pilot evidence."""
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from importlib.util import spec_from_file_location, module_from_spec
 from bogin_protocol import PARTICIPANT, TIMING, DEVICE, RC, BASE, order_for, records
@@ -50,6 +51,63 @@ def device_case():
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_complete_protocol_and_single_point_failures(self):
+        # Synthetic boundary values only. No filled-in files, actual questions or keys.
+        cohort = [example(i) for i in range(1, 13)] + [example(i, True) for i in range(1, 5)]
+        scores = {r["anonymous_id"]: dict(form_state="valid", pre_correct=4, post_correct=int(r["post_correct"]))
+                  for r in cohort[:12]}
+        reasons = [dict(anonymous_id=p, candidate_sha=RC, prompt=pr, board_fact="fixture")
+                   for p in scores for pr in ("attack", "wait")]
+        decisions = [dict(candidate_sha=RC, criterion=k, reviewer_id="R03", independent="1",
+                          decision_date="2031-04-04", value=str(acceptance.TARGETS.get(k, "pass")),
+                          evidence_ref="fixture", reason_code="test")
+                     for k in [*acceptance.TARGETS, *acceptance.GATES]]
+        hardware, timings = [], []
+        for i, platform in enumerate(("ios-safari", "android-chrome", "pc"), 1):
+            hw, obs = device_case()
+            hw.update(device_id=f"D{i:02d}", platform=platform)
+            hardware.append(hw)
+            timings.extend([{**r, "device_id":hw["device_id"]} for r in obs])
+        grades = {"all_approved":True}
+        review = dict(total=94, with_rationale=94, coach_precision=.8, assertions_reviewed=36, assertion_issues=0)
+        pairs = [dict(left=str(i), right="example", reason="fixture", left_goal="a", right_goal="b",
+                      decision="distinct", finding_code="") for i in range(36)]
+        tables = dict(REVIEW=[], PAIRS=pairs, PLAYTEST_RECORD=cohort, PLAYTEST_REASONS=reasons, DEVICE_RECORD=hardware,
+                      DEVICE_TIMINGS=timings, INDEPENDENT_DECISION=decisions, ISSUE_RECORD=[])
+        with patch.object(acceptance, "records", side_effect=lambda path, fields: tables[path.stem]), \
+             patch.object(acceptance.forms, "run", return_value=dict(review=grades, scores=scores, responses=240)), \
+             patch.object(acceptance, "pin_json"), patch.object(acceptance, "blind", return_value=review):
+            def verdict():
+                return acceptance.run(Path("synthetic"))
+
+            self.assertEqual(verdict()["result"], "recorded_pass")
+            for record, key, value, criterion in [
+                (review, "coach_precision", .79, "independent_coach_check"),
+                (review, "assertion_issues", 1, "independent_coach_check"),
+                (review, "with_rationale", 93, "blind_review_complete"),
+                (cohort[0], "main_line_ok", "0", "observed_clear_and_retained_record"),
+                (cohort[0], "fatal", "1", "cohort_and_followup"),
+                (cohort[0], "return_day", "2031-03-05", "cohort_and_followup"),
+                (cohort[-1], "platform", "ios-safari", "cohort_and_followup"),
+                (timings[0], "board_ms", "17000", "three_platforms"),
+                (grades, "all_approved", False, "all_reviews_approved"),
+                (decisions[-1], "value", "", "seven_gates"),
+                (decisions[0], "value", "12", "scores_and_mandatory_minima"),
+            ]:
+                with self.subTest(field=key, value=value), patch.dict(record, {key:value}):
+                    current = verdict()
+                    self.assertEqual(current["result"], "withheld")
+                    self.assertIn(criterion, current["unmet_or_unknown"])
+            tables["ISSUE_RECORD"].append(dict(issue_id="I001", candidate_sha=RC, record_date="2031-04-04",
+                                                area="test", repro_code="fixture", evidence_ref="fixture", severity="P1",
+                                                fix_sha=BASE, recheck_date="2031-04-05", recheck_result="pass"))
+            self.assertIn("no_open_critical_reports", verdict()["unmet_or_unknown"])
+            pairs[0]["decision"] = "hold"
+            with self.assertRaises(ValueError):
+                verdict()
+            pairs[0]["finding_code"] = "I001"
+            self.assertIn("judgment_overlap_review", verdict()["unmet_or_unknown"])
+
     def test_independent_scoring_and_gates(self):
         self.assertIsNone(acceptance.decisions([])["total"])
         self.assertFalse(acceptance.decisions([])["all_gates"])

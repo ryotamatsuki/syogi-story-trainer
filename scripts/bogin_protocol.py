@@ -1,5 +1,6 @@
 """Offline-only definitions for RC2. Never upload raw records."""
 import csv
+import hashlib
 import json
 import math
 import re
@@ -21,6 +22,11 @@ MISSING = ("declined", "exit", "device", "time", "dispute", "tracking", "pending
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def pin_json(value, expected, label):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    require(hashlib.sha256(canonical).hexdigest() == expected, "Recheck the original " + label)
 
 
 def records(path, fields):
